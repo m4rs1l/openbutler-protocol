@@ -11,7 +11,8 @@
 //! TypeScript implementation is cross-checked against the same vectors.
 //!
 //! Layout: shared leaves live at the root (`auth`, `constants`, `util`,
-//! `error`, `frame`, `envelope`, `payload`); domains that carry several
+//! `error`, `frame`, `envelope`, `payload`, `endpoint`); domains that carry
+//! several
 //! authorities live in their own folder — [`session`] (record, run state,
 //! patches, transcript entries, reads, attach) and [`runtime`] (status,
 //! runtime view).
@@ -20,6 +21,7 @@
 
 pub mod auth;
 pub mod constants;
+pub mod endpoint;
 pub mod envelope;
 pub mod error;
 pub mod frame;
