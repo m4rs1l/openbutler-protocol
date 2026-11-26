@@ -22,5 +22,6 @@ pub use run::{
     ToolData, ToolEffect, ToolNetwork, ToolOutbound, ToolReversible,
 };
 pub use view::{
-    SessionEntriesRange, SessionMeta, SessionRecordWindow, SessionSummary, SessionView,
+    SessionEntriesRange, SessionListAnswer, SessionMeta, SessionRecordWindow, SessionSummary,
+    SessionView,
 };

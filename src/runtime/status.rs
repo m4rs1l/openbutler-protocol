@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::screen::ScreenLine;
 use crate::util::{de_trio_option, trio_absent};
 
 /// Telegram channel state as reported by `status`
@@ -62,4 +63,9 @@ pub struct DaemonStatus {
         skip_serializing_if = "trio_absent"
     )]
     pub build_id: Option<Option<String>>,
+    /// The status screen, composed by the host. Defaulted and skipped while
+    /// empty so a host that predates the field still round-trips its own
+    /// shape; a client prints it and decides nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lines: Vec<ScreenLine>,
 }

@@ -28,6 +28,7 @@ pub mod frame;
 pub mod ledger;
 pub mod payload;
 pub mod runtime;
+pub mod screen;
 pub mod session;
 pub mod sidecar;
 pub mod util;
@@ -35,6 +36,7 @@ pub mod util;
 // Historical module paths stay valid: these now live inside their domain
 // folder, re-exported here so no caller changes.
 pub use runtime::status;
+pub use screen::{ScreenLine, Tone};
 pub use session::{attach, entry};
 
 pub use auth::{AUTH_FAILED, PAIR_FAILED, REMOTE_FIRST_FRAME_REFUSED};
@@ -49,5 +51,6 @@ pub use frame::FrameDecoder;
 pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, TelegramStatus};
 pub use session::{
     AttachResult, EntriesRangeRequest, InlineAttachment, SessionEntriesPatch, SessionEntriesRange,
-    SessionPatch, SessionRecordWindow, SessionSnapshotData, SessionSummary, SessionView,
+    SessionListAnswer, SessionPatch, SessionRecordWindow, SessionSnapshotData, SessionSummary,
+    SessionView,
 };

@@ -6,6 +6,7 @@ use serde_json::{Map, Value};
 
 use super::entry::{SessionEntry, SessionProject};
 use crate::runtime::{ReasoningLabel, ReasoningSupport};
+use crate::screen::ScreenLine;
 
 /// Saved-record fields shared by a full view and a patch view: everything
 /// `SavedSession` carries except `entries`, `conversation`, and
@@ -214,4 +215,14 @@ pub struct SessionRecordWindow {
         rename = "totalEntries"
     )]
     pub total_entries: Option<i64>,
+}
+
+/// Answer to `session.list`: the picker rows plus the screen the host
+/// composed. A client prints `lines`; `sessions` stays for programmatic
+/// consumers that want the data rather than the screen.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionListAnswer {
+    pub sessions: Vec<SessionSummary>,
+    pub lines: Vec<ScreenLine>,
 }
