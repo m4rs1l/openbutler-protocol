@@ -57,6 +57,10 @@ pub struct DaemonStatus {
     pub unresponsive: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub entry: Option<String>,
+    /// The browser surface, when this host serves it. Absent means no web
+    /// server is running, so a client never guesses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub web: Option<WebStatus>,
     #[serde(
         default,
         deserialize_with = "de_trio_option",
@@ -68,4 +72,13 @@ pub struct DaemonStatus {
     /// shape; a client prints it and decides nothing.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lines: Vec<ScreenLine>,
+}
+
+/// The web server's published surface: where it listens and the one URL a
+/// browser needs (the pair token travels inside it, as the source's did).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WebStatus {
+    pub bind: String,
+    #[serde(rename = "pairUrl")]
+    pub pair_url: String,
 }
