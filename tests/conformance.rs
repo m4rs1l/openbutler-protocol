@@ -6,8 +6,8 @@
 use openbutler_protocol::{
     AttachResult, DAEMON_PROTOCOL_VERSION, DaemonEvent, DaemonRequest, DaemonResponse,
     DaemonStatus, FrameDecoder, MAX_DAEMON_FRAME_BYTES, RuntimeViewData, SessionEntriesPatch,
-    SessionEntriesRange, SessionEntry, SessionPatch, SessionSnapshotData, ValidationError,
-    validate_request, validate_response,
+    SessionEntriesRange, SessionEntry, SessionPatch, SessionRecordWindow, SessionSnapshotData,
+    ValidationError, validate_request, validate_response,
 };
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -39,6 +39,7 @@ fn fixture(name: &str) -> &'static str {
         "entries-all-kinds" => include_str!("../conformance/entries-all-kinds.json"),
         "attach-result" => include_str!("../conformance/attach-result.json"),
         "entries-range" => include_str!("../conformance/entries-range.json"),
+        "session-window" => include_str!("../conformance/session-window.json"),
         "ledger-event" => include_str!("../conformance/ledger-event.json"),
         "ledger-event-nulls" => include_str!("../conformance/ledger-event-nulls.json"),
         "ledger-action" => include_str!("../conformance/ledger-action.json"),
@@ -377,6 +378,39 @@ fn absent_build_id_stays_absent() {
 fn entries_range_round_trip() {
     let range: SessionEntriesRange = roundtrip(fixture("entries-range"));
     assert_eq!((range.from, range.to, range.total), (0, 2, 40));
+}
+
+#[test]
+fn session_load_window_round_trip() {
+    let window: SessionRecordWindow = roundtrip(fixture("session-window"));
+    assert_eq!(window.entries_from, Some(41));
+    assert_eq!(window.total_entries, Some(43));
+    assert_eq!(window.session.entries.len(), 1);
+    assert_eq!(
+        window.session.meta.id,
+        "9b2f1c44-0f2e-4f6d-9d8b-5f5e5d1a0002"
+    );
+    // Metadata sits flat next to the body, like the snapshot frame.
+    assert_eq!(
+        window.session.entries[0].meta().turn_id.as_deref(),
+        Some("turn-9")
+    );
+}
+
+#[test]
+fn an_unwindowed_record_carries_no_markers() {
+    // The markers' absence *means* the full transcript: a record that was
+    // never windowed must not grow the keys on the wire.
+    let mut value: Value = serde_json::from_str(fixture("session-window")).unwrap();
+    let object = value.as_object_mut().unwrap();
+    object.remove("entriesFrom");
+    object.remove("totalEntries");
+    let window: SessionRecordWindow = serde_json::from_value(value).unwrap();
+    assert_eq!(window.entries_from, None);
+    assert_eq!(window.total_entries, None);
+    let encoded = serde_json::to_value(&window).unwrap();
+    assert!(encoded.get("entriesFrom").is_none());
+    assert!(encoded.get("totalEntries").is_none());
 }
 
 // --- Required-key strictness --------------------------------------------------

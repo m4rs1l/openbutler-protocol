@@ -49,5 +49,5 @@ pub use frame::FrameDecoder;
 pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, TelegramStatus};
 pub use session::{
     AttachResult, EntriesRangeRequest, InlineAttachment, SessionEntriesPatch, SessionEntriesRange,
-    SessionPatch, SessionSnapshotData, SessionSummary, SessionView,
+    SessionPatch, SessionRecordWindow, SessionSnapshotData, SessionSummary, SessionView,
 };

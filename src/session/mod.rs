@@ -21,4 +21,6 @@ pub use run::{
     PendingQuestion, QueuedMessage, QueuedMessageBrief, RunState, ToolCallRequest, ToolChange,
     ToolData, ToolEffect, ToolNetwork, ToolOutbound, ToolReversible,
 };
-pub use view::{SessionEntriesRange, SessionMeta, SessionSummary, SessionView};
+pub use view::{
+    SessionEntriesRange, SessionMeta, SessionRecordWindow, SessionSummary, SessionView,
+};

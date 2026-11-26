@@ -187,3 +187,31 @@ pub struct SessionEntriesRange {
     pub total: i64,
     pub entries: Vec<SessionEntry>,
 }
+
+/// A saved record with a transcript tail window (`session.load`).
+///
+/// `entriesFrom`/`totalEntries` are present only when the caller asked
+/// for a window; their absence means the full transcript — the shape an
+/// older client always received. A record that outgrows the frame cap
+/// can therefore still be opened: the tail travels in the load answer and
+/// older pages come from `session.entries-range`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionRecordWindow {
+    #[serde(flatten)]
+    pub session: SessionView,
+    /// Absolute host index of `session.entries[0]` for a windowed answer.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "entriesFrom"
+    )]
+    pub entries_from: Option<i64>,
+    /// Full transcript length when `entries_from` is present.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "totalEntries"
+    )]
+    pub total_entries: Option<i64>,
+}
