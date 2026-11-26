@@ -28,4 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   host's own screen, and a host serving the web surface publishes its bind
   address and pair URL.
 
+### Fixed
+
+- The handshake vector names twelve providers. The daemon's registry gained
+  `@ai-sdk/gateway`, but the vector and the test that pins it still listed
+  eleven, so the contract document contradicted the implementation.
+- The crate docs no longer point at `docs/index.md`, which this repository
+  does not contain; they name `README.md`, where the contract rules live.
+
 [Unreleased]: https://github.com/m4rs1l/openbutler-protocol/commits/main

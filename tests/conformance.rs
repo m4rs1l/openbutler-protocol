@@ -677,6 +677,7 @@ fn sidecar_handshake_round_trips() {
             "cerebras",
             "cohere",
             "deepinfra",
+            "gateway",
             "google",
             "groq",
             "mistral",

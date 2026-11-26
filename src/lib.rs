@@ -17,7 +17,7 @@
 //! patches, transcript entries, reads, attach) and [`runtime`] (status,
 //! runtime view).
 //!
-//! Documentation index: `docs/index.md`.
+//! The contract rules and the build live in `README.md`.
 
 pub mod auth;
 pub mod constants;
