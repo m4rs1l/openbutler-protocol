@@ -39,6 +39,25 @@ pub struct SidecarTool {
     pub parameters: Value,
 }
 
+/// What the host asked for. `Call` is an ordinary chat step; `Review` is one
+/// schema-constrained decision (the auto-review judge).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SidecarCallKind {
+    /// One chat step: text, reasoning, tool calls.
+    #[default]
+    Call,
+    /// One structured decision: the answer arrives as an `object` event.
+    Review,
+}
+
+impl SidecarCallKind {
+    /// Absence on the wire means `call`, so the key is skipped for it.
+    fn is_call(&self) -> bool {
+        matches!(self, Self::Call)
+    }
+}
+
 /// One model call. `messages` is the AI SDK message array kept as opaque
 /// JSON: the typed extraction lands with the agent-loop slice, and the
 /// door's job is a lossless pass-through (providerOptions, reasoning
@@ -65,6 +84,14 @@ pub struct SidecarCall {
     /// ordinary chat calls.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_options: Option<Value>,
+    /// The call's flavour. Absent means `call`; the key never appears on that
+    /// wire, so an older sidecar keeps reading the same command.
+    #[serde(default, skip_serializing_if = "SidecarCallKind::is_call")]
+    pub kind: SidecarCallKind,
+    /// The JSON Schema a `review` answer must satisfy (the decision shape).
+    /// Absent on ordinary calls.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub schema: Option<Value>,
 }
 
 /// Host → sidecar commands.
@@ -130,6 +157,10 @@ pub enum SidecarEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         call_id: Option<String>,
     },
+    /// The one structured answer a `review` call produces. `finish`
+    /// follows it, exactly like a chat step.
+    #[serde(rename = "object")]
+    Object { id: String, object: Value },
     #[serde(rename = "usage")]
     Usage {
         id: String,

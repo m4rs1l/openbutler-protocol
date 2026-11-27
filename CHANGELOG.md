@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The `review` call kind and its `object` answer. `SidecarCall` gains `kind`
+  and `schema`, and `SidecarEvent` gains `Object { id, object }`: one
+  schema-constrained decision, which the auto-review judge needs. Absent
+  `kind` still means an ordinary chat step, so the command bytes of a chat
+  call are unchanged and an older sidecar reads them as before.
+
 - The wire contract as a standalone crate: frame encoding for the IPC
   transport, the request and response envelopes, the admission first frames
   (`pair`, `auth`), and the shared state types both sides read.
