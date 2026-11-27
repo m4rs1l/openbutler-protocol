@@ -53,9 +53,7 @@ pub use envelope::{
 };
 pub use error::{FrameError, ValidationError};
 pub use frame::FrameDecoder;
-pub use runtime::{
-    ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, TelegramStatus, WebStatus,
-};
+pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, WebStatus};
 pub use session::{
     AttachResult, EntriesRangeRequest, InlineAttachment, SessionEntriesPatch, SessionEntriesRange,
     SessionListAnswer, SessionPatch, SessionRecordWindow, SessionSnapshotData, SessionSummary,

@@ -7,7 +7,6 @@ fn status() -> DaemonStatus {
     serde_json::from_value(serde_json::json!({
         "pid": 1,
         "startedAt": "2026-11-26T00:00:00.000Z",
-        "workspaceCount": 0,
         "connectedClients": 1,
     }))
     .expect("a minimal status")

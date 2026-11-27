@@ -36,7 +36,6 @@ fn a_status_without_a_screen_still_decodes_and_keeps_its_old_shape() {
     let bare = json!({
         "pid": 7,
         "startedAt": "2026-11-26T00:00:00Z",
-        "workspaceCount": 0,
         "connectedClients": 1,
         "buildId": null
     });

@@ -91,12 +91,8 @@ fn real_status_response_round_trip() {
     let status: DaemonStatus =
         serde_json::from_value(result).expect("captured result must decode as DaemonStatus");
     assert_eq!(status.pid, 21104);
-    assert_eq!(status.workspace_count, 3);
     assert_eq!(status.connected_clients, 2);
-    // Explicit nulls survive as present-but-null (required nullable fields).
-    let telegram = status.telegram.expect("telegram status present");
-    assert_eq!(telegram.username, None);
-    assert!(!telegram.paired);
+    assert!(status.entry.is_some());
 }
 
 #[test]
@@ -232,10 +228,7 @@ fn patch_event_variant_serializes_with_tag() {
 fn daemon_status_round_trip() {
     let status: DaemonStatus = roundtrip(fixture("daemon-status"));
     assert_eq!(status.pid, 21104);
-    let telegram = status.telegram.expect("telegram present");
-    assert_eq!(format!("{:?}", telegram.state), "Polling");
-    assert!(telegram.paired);
-    assert_eq!(telegram.username.as_deref(), Some("demo"));
+    assert_eq!(status.connected_clients, 2);
 }
 
 #[test]
