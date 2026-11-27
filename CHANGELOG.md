@@ -27,6 +27,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DaemonStatus.lines` and `DaemonStatus.web`: the status answer carries the
   host's own screen, and a host serving the web surface publishes its bind
   address and pair URL.
+- `login` as the device bootstrap frame, with `LoginSuccess { deviceId, token,
+  expiresAt }`: an account username and password travel once per device and
+  the host answers with a session token, so a client never needs a credential
+  minted by hand on the host. `auth` stays the per-connection frame; `pair` and
+  `PairSuccess` remain classified until the host switches to accounts, and the
+  slice that wires `login` removes them.
+- Five fixed sign-in answers: `SESSION_REFUSED` (unknown, expired, or revoked
+  session), `LOGIN_FAILED` (never says which half was wrong), `LOGIN_THROTTLED`
+  (fixed wording, no interpolated number), `NO_ACCOUNT`, and
+  `TOO_MANY_DEVICES`.
+- Shape caps for the new frame: `MAX_USERNAME_LENGTH`, `MAX_DEVICE_LENGTH`,
+  `MAX_PASSWORD_LENGTH` bound the work an unauthenticated frame can ask for,
+  and `MAX_SESSIONS_PER_ACCOUNT` fixes the device ceiling the host enforces.
+- `BackendTarget`: the client-side record (host, port, username, device) that
+  every client stores its own copy of, so the clients cannot drift apart. It
+  carries no credential; the session token lives in a separate private file.
+
+### Changed
+
+- `REMOTE_FIRST_FRAME_REFUSED` now names `login` as the bootstrap frame, so a
+  refused caller is told what to send instead of being pointed at `auth` alone.
 
 ### Fixed
 

@@ -513,6 +513,21 @@ fn auth_first_frame_classification() {
         let frame = case["frame"].clone();
         let classified = auth::classify_first_frame(&frame);
         let (kind, id) = match &classified {
+            FirstFrame::Login {
+                id,
+                username,
+                password,
+            } => {
+                assert!(
+                    !username.is_empty(),
+                    "case {name}: login username must be kept"
+                );
+                assert!(
+                    !password.is_empty(),
+                    "case {name}: login password must be kept"
+                );
+                ("login", *id)
+            }
             FirstFrame::Auth { id, token } => {
                 assert!(!token.is_empty(), "case {name}: auth token must be kept");
                 ("auth", *id)
@@ -534,6 +549,11 @@ fn auth_first_frame_classification() {
     );
     assert_eq!(auth::AUTH_FAILED, messages["authFailed"]);
     assert_eq!(auth::PAIR_FAILED, messages["pairFailed"]);
+    assert_eq!(auth::SESSION_REFUSED, messages["sessionRefused"]);
+    assert_eq!(auth::LOGIN_FAILED, messages["loginFailed"]);
+    assert_eq!(auth::LOGIN_THROTTLED, messages["loginThrottled"]);
+    assert_eq!(auth::NO_ACCOUNT, messages["noAccount"]);
+    assert_eq!(auth::TOO_MANY_DEVICES, messages["tooManyDevices"]);
 
     let success = &vector["success"];
     let auth_result = auth::AuthSuccess {
@@ -549,6 +569,33 @@ fn auth_first_frame_classification() {
     assert_eq!(
         serde_json::to_value(pair_result).expect("pair success serializes"),
         success["pair"]
+    );
+    let login_result = auth::LoginSuccess {
+        device_id: "9f1c2a".to_owned(),
+        token: "obt_example_session".to_owned(),
+        expires_at: "2026-12-27T09:00:00.000Z".to_owned(),
+    };
+    assert_eq!(
+        serde_json::to_value(login_result).expect("login success serializes"),
+        success["login"]
+    );
+}
+
+/// The device label is a display name, never a credential: absent, empty, or
+/// over-long labels fall back to `unknown` instead of refusing the sign-in.
+#[test]
+fn device_label_is_clamped_not_trusted() {
+    use openbutler_protocol::auth::device_label;
+    use serde_json::json;
+
+    assert_eq!(device_label(&json!({ "device": "laptop" })), "laptop");
+    assert_eq!(device_label(&json!({})), "unknown");
+    assert_eq!(device_label(&json!({ "device": "" })), "unknown");
+    assert_eq!(device_label(&json!({ "device": "   " })), "unknown");
+    assert_eq!(device_label(&json!({ "device": 42 })), "unknown");
+    assert_eq!(
+        device_label(&json!({ "device": "a".repeat(65) })),
+        "unknown"
     );
 }
 

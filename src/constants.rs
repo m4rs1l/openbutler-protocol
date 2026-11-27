@@ -44,10 +44,24 @@ pub const RECONNECT_BACKOFF_CAP_MS: u64 = 5_000;
 pub const RECONNECT_BACKOFF_MAX_EXPONENT: u32 = 5;
 
 /// Remote pairing (`daemon-pairing.test.ts`): 12 hex characters, five minutes,
-/// one outstanding code held in host memory only.
+/// one outstanding code held in host memory only. Legacy: removed with the
+/// `pair` frame when the host switches to accounts.
 pub const PAIR_CODE_LENGTH: usize = 12;
 pub const PAIR_CODE_TTL_MS: u64 = 5 * 60 * 1_000;
 pub const AUTH_TOKEN_PREFIX: &str = "obt_";
+
+/// Account and session frame limits, in JS string length units.
+///
+/// The username and device caps are the identity's own shape; the password cap
+/// bounds the work an unauthenticated frame can ask for — over it the frame is
+/// refused before any hashing starts.
+pub const MAX_USERNAME_LENGTH: usize = 64;
+pub const MAX_DEVICE_LENGTH: usize = 64;
+pub const MAX_PASSWORD_LENGTH: usize = 1024;
+
+/// Sessions per account. A full account refuses a new sign-in rather than
+/// evicting a device the owner did not choose.
+pub const MAX_SESSIONS_PER_ACCOUNT: usize = 10;
 
 /// Message payload limits (`session.send`, attach window, paging).
 pub const MAX_MESSAGE_TEXT_BYTES: usize = 8 * 1024 * 1024;

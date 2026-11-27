@@ -6,6 +6,31 @@
       "expect": { "kind": "auth", "id": "a1" }
     },
     {
+      "name": "login admitted as first frame",
+      "frame": { "version": 2, "id": "l1", "action": "login", "username": "owner", "password": "correct horse", "device": "laptop" },
+      "expect": { "kind": "login", "id": "l1" }
+    },
+    {
+      "name": "login without a password refused",
+      "frame": { "version": 2, "id": "l2", "action": "login", "username": "owner" },
+      "expect": { "kind": "refused", "id": "l2" }
+    },
+    {
+      "name": "login with an empty password refused",
+      "frame": { "version": 2, "id": "l5", "action": "login", "username": "owner", "password": "" },
+      "expect": { "kind": "refused", "id": "l5" }
+    },
+    {
+      "name": "login with a non-string password refused",
+      "frame": { "version": 2, "id": "l4", "action": "login", "username": "owner", "password": 42 },
+      "expect": { "kind": "refused", "id": "l4" }
+    },
+    {
+      "name": "login with an over-long username refused",
+      "frame": { "version": 2, "id": "l3", "action": "login", "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "password": "x" },
+      "expect": { "kind": "refused", "id": "l3" }
+    },
+    {
       "name": "pair admitted as first frame",
       "frame": { "version": 2, "id": "p1", "action": "pair", "code": "4821-1937" },
       "expect": { "kind": "pair", "id": "p1" }
@@ -52,12 +77,18 @@
     }
   ],
   "messages": {
-    "firstFrameRefused": "This connection is remote and must authenticate first: send { version, id, action: \"auth\", token } as the first frame.",
+    "firstFrameRefused": "This connection is remote and must authenticate first: send { version, id, action: \"login\", username, password } as the first frame.",
+    "sessionRefused": "Sign-in needed: this device's session is unknown, expired, or revoked. Run openbutler connect again.",
+    "loginFailed": "Sign-in failed: that username or password is not right.",
+    "loginThrottled": "Too many sign-in attempts. Wait a minute and try again.",
+    "noAccount": "This host has no admin account yet. Create one on the host machine with: openbutler admin create",
+    "tooManyDevices": "This account already has 10 devices. Revoke one on the host with: openbutler device revoke <id>",
     "authFailed": "Authentication failed: this host does not accept that token.",
     "pairFailed": "Pairing failed: that code is wrong, expired, or already used."
   },
   "success": {
     "auth": { "authenticated": true },
+    "login": { "deviceId": "9f1c2a", "token": "obt_example_session", "expiresAt": "2026-12-27T09:00:00.000Z" },
     "pair": { "token": "obt_example_minted_token" }
   }
 }

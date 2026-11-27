@@ -20,6 +20,7 @@
 //! The contract rules and the build live in `README.md`.
 
 pub mod auth;
+pub mod backend;
 pub mod constants;
 pub mod endpoint;
 pub mod envelope;
@@ -39,7 +40,11 @@ pub use runtime::status;
 pub use screen::{ScreenLine, Tone};
 pub use session::{attach, entry};
 
-pub use auth::{AUTH_FAILED, PAIR_FAILED, REMOTE_FIRST_FRAME_REFUSED};
+pub use auth::{
+    AUTH_FAILED, LOGIN_FAILED, LOGIN_THROTTLED, NO_ACCOUNT, PAIR_FAILED,
+    REMOTE_FIRST_FRAME_REFUSED, SESSION_REFUSED, TOO_MANY_DEVICES,
+};
+pub use backend::{BACKEND_TARGET_VERSION, BackendTarget};
 pub use constants::{DAEMON_PROTOCOL_VERSION, INLINE_IMAGE_MEDIA_TYPES, MAX_DAEMON_FRAME_BYTES};
 pub use entry::{SessionEntry, SessionEntryMeta, SessionProject};
 pub use envelope::{
