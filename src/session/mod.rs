@@ -15,7 +15,9 @@ pub mod run;
 pub mod view;
 
 pub use attach::AttachResult;
-pub use patch::{IndexedEntry, SessionEntriesPatch, SessionPatch, SessionSnapshotData, TextDelta};
+pub use patch::{
+    IndexedEntry, SessionEntriesPatch, SessionPatch, SessionSnapshotData, TextDelta, TextDeltaKind,
+};
 pub use read::{EntriesRangeRequest, InlineAttachment};
 pub use run::{
     PendingQuestion, QueuedMessage, QueuedMessageBrief, RunState, ToolCallRequest, ToolChange,

@@ -16,12 +16,37 @@ pub struct IndexedEntry {
     pub entry: SessionEntry,
 }
 
+/// Which stream a text continuation belongs to. The host labels every
+/// delta with the entry it grows, so a client never infers it from the
+/// index; an older host that predates the field reads as `text`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TextDeltaKind {
+    /// The assistant answer.
+    #[default]
+    Text,
+    /// A reasoning/thinking stream: shown only when the host says so.
+    Reasoning,
+}
+
+impl TextDeltaKind {
+    /// Whether this is the ordinary answer stream (the one an older frame
+    /// implies when the field is absent).
+    pub fn is_text(&self) -> bool {
+        matches!(self, Self::Text)
+    }
+}
+
 /// One text continuation inside a delta patch.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TextDelta {
     pub index: i64,
     pub delta: String,
+    /// Absent on an older host, and omitted for ordinary text so a plain
+    /// frame keeps its old bytes; present as `reasoning` when it is one.
+    #[serde(default, skip_serializing_if = "TextDeltaKind::is_text")]
+    pub kind: TextDeltaKind,
 }
 
 /// Incremental transcript change (TS `SessionEntriesPatch`).
