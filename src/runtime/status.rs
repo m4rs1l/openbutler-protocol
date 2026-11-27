@@ -11,8 +11,10 @@ use crate::util::{de_trio_option, trio_absent};
 /// - `unresponsive`: the pid is alive but IPC is dead — counts are unknown,
 ///   they are *not* zero.
 /// - `entry`: the host's entry script (source or bundle) for vintage checks.
-/// - `build_id`: `null` for a source run, *absent* on an older host — the
-///   distinction is kept (see [`crate::util::de_trio_option`]).
+/// - `build_id`: the running host's build identity (its own version). It is
+///   informational: clients compare protocol versions, never these strings,
+///   and *absent* means an older host that did not report one (see
+///   [`crate::util::de_trio_option`]).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DaemonStatus {
