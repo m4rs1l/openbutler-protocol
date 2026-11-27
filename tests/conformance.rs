@@ -379,10 +379,7 @@ fn session_load_window_round_trip() {
     assert_eq!(window.entries_from, Some(41));
     assert_eq!(window.total_entries, Some(43));
     assert_eq!(window.session.entries.len(), 1);
-    assert_eq!(
-        window.session.meta.id,
-        "9b2f1c44-0f2e-4f6d-9d8b-5f5e5d1a0002"
-    );
+    assert_eq!(window.session.meta.id, "ses-9B2F1C441");
     // Metadata sits flat next to the body, like the snapshot frame.
     assert_eq!(
         window.session.entries[0].meta().turn_id.as_deref(),
