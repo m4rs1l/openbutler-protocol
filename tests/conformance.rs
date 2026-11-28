@@ -6,8 +6,9 @@
 use openbutler_protocol::{
     AttachResult, DAEMON_PROTOCOL_VERSION, DaemonEvent, DaemonRequest, DaemonResponse,
     DaemonStatus, FrameDecoder, MAX_DAEMON_FRAME_BYTES, RuntimeViewData, SessionEntriesPatch,
-    SessionEntriesRange, SessionEntry, SessionPatch, SessionRecordWindow, SessionSnapshotData,
-    ValidationError, validate_request, validate_response,
+    SessionEntriesRange, SessionEntry, SessionPatch, SessionRecordWindow, SessionSearchAnswer,
+    SessionSearchRequest, SessionSnapshotData, ValidationError, validate_request,
+    validate_response,
 };
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -40,6 +41,10 @@ fn fixture(name: &str) -> &'static str {
         "attach-result" => include_str!("../conformance/attach-result.json"),
         "entries-range" => include_str!("../conformance/entries-range.json"),
         "session-window" => include_str!("../conformance/session-window.json"),
+        "session-search" => include_str!("../conformance/session-search.json"),
+        "session-search-request" => {
+            include_str!("../conformance/session-search-request.json")
+        }
         "ledger-event" => include_str!("../conformance/ledger-event.json"),
         "ledger-event-nulls" => include_str!("../conformance/ledger-event-nulls.json"),
         "ledger-action" => include_str!("../conformance/ledger-action.json"),
@@ -823,4 +828,36 @@ fn sidecar_events_round_trip() {
     assert_eq!(status, Some(429));
     assert_eq!(retry_after_ms, Some(2000));
     assert_eq!(message.as_deref(), Some("slow down"));
+}
+
+/// `session.search` carries the rows a surface needs and the screen the host
+/// composed: a client prints `lines` and never rebuilds the table.
+#[test]
+fn a_session_search_answer_round_trips() {
+    let answer: SessionSearchAnswer = roundtrip(fixture("session-search"));
+    assert_eq!(answer.total, 1);
+    assert_eq!(answer.matches.len(), 1);
+    assert_eq!(answer.matches[0].session_id, "ses-DEADBEEF1");
+    assert_eq!(answer.matches[0].entry, 1246);
+    assert_eq!(answer.matches[0].tier, "phrase");
+    assert_eq!(answer.terms, vec!["quantum".to_owned(), "computing".to_owned()]);
+    assert_eq!(answer.dropped, vec!["the".to_owned(), "and".to_owned()]);
+    assert!(!answer.truncated);
+    assert_eq!(answer.lines.len(), 3);
+}
+
+/// The request shape a client compiles against: an absent option stays
+/// absent on the wire, never a null.
+#[test]
+fn a_session_search_request_round_trips() {
+    let request: SessionSearchRequest = roundtrip(fixture("session-search-request"));
+    assert_eq!(request.query, "quantum computing");
+    assert_eq!(request.limit, Some(8));
+    assert_eq!(request.offset, Some(0));
+    assert_eq!(request.include_outputs, Some(false));
+
+    let bare: SessionSearchRequest = serde_json::from_str(r#"{"query":"docker"}"#).unwrap();
+    assert_eq!(bare.limit, None);
+    let encoded = serde_json::to_value(&bare).unwrap();
+    assert_eq!(encoded, serde_json::json!({ "query": "docker" }));
 }

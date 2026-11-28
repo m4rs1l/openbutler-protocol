@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The session.search action. SessionSearchRequest carries the
+  keywords and the paging knobs, SessionSearchMatch the ids that open a hit
+  plus the tier that produced it, and SessionSearchAnswer the rows, the
+  keywords actually searched and dropped, and the screen the host composed -
+  so a client prints lines instead of rebuilding the table. Additive: a
+  client that never sends the action is unaffected.
 - The `review` call kind and its `object` answer. `SidecarCall` gains `kind`
   and `schema`, and `SidecarEvent` gains `Object { id, object }`: one
   schema-constrained decision, which the auto-review judge needs. Absent

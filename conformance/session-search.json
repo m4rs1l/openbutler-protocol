@@ -1,0 +1,33 @@
+{
+  "matches": [
+    {
+      "sessionId": "ses-DEADBEEF1",
+      "entry": 1246,
+      "kind": "user",
+      "snippet": "…the storage ceiling notes [how many] gb does it need?…",
+      "score": 8.31,
+      "tier": "phrase",
+      "title": "Quantum notes",
+      "workspaceRoot": "/home/demo/projects/notes",
+      "updatedAt": "2026-11-20T18:04:11.512Z"
+    }
+  ],
+  "total": 1,
+  "terms": ["quantum", "computing"],
+  "dropped": ["the", "and"],
+  "truncated": false,
+  "lines": [
+    {
+      "tone": "plain",
+      "text": "Search \"quantum computing\" · 1 match · phrase tier"
+    },
+    {
+      "tone": "plain",
+      "text": "ses-DEADBEEF1  1246  user       …the storage ceiling notes…"
+    },
+    {
+      "tone": "info",
+      "text": "searched quantum, computing; dropped the, and"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ pub mod entry;
 pub mod patch;
 pub mod read;
 pub mod run;
+pub mod search;
 pub mod view;
 
 pub use attach::AttachResult;
@@ -23,6 +24,7 @@ pub use run::{
     PendingQuestion, QueuedMessage, QueuedMessageBrief, RunState, ToolCallRequest, ToolChange,
     ToolData, ToolEffect, ToolNetwork, ToolOutbound, ToolReversible,
 };
+pub use search::{SessionSearchAnswer, SessionSearchMatch, SessionSearchRequest};
 pub use view::{
     SessionEntriesRange, SessionListAnswer, SessionMeta, SessionRecordWindow, SessionSummary,
     SessionView,

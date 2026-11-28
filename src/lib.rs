@@ -56,6 +56,6 @@ pub use frame::FrameDecoder;
 pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, WebStatus};
 pub use session::{
     AttachResult, EntriesRangeRequest, InlineAttachment, SessionEntriesPatch, SessionEntriesRange,
-    SessionListAnswer, SessionPatch, SessionRecordWindow, SessionSnapshotData, SessionSummary,
-    SessionView,
+    SessionListAnswer, SessionPatch, SessionRecordWindow, SessionSearchAnswer, SessionSearchMatch,
+    SessionSearchRequest, SessionSnapshotData, SessionSummary, SessionView,
 };
