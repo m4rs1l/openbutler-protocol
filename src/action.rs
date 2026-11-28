@@ -176,7 +176,6 @@ pub const ACTIONS: &[Action] = &[
     // The host's own files and process.
     Action::new("logs.tail", Local, false, false),
     Action::new("sessions.prune", Local, true, false),
-    Action::new("web.report", Local, true, false),
 ];
 
 /// The catalog entry for `name`, or `None` when the name is not an action.

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- WebStatus and DaemonStatus.web. The daemon no longer embeds a browser  surface: it is a backend, so the status answer has no web listener to  report. The field was optional and skipped when absent, so a client that  never read it is unaffected; a client that did reads a host that serves no  web, which is now the only state.- The web.report action, with the surface it reported (53 actions to 52).
+
 ### Added
 
 - The action catalog. `Action`, `Exposure`, `ACTIONS` and `find` declare

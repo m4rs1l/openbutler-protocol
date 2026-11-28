@@ -100,7 +100,6 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "sessions.prune",
         "settings.set-listen",
         "stop",
-        "web.report",
     ]
     .into_iter()
     .collect();

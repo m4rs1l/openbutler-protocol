@@ -55,7 +55,7 @@ pub use envelope::{
 };
 pub use error::{FrameError, ValidationError};
 pub use frame::FrameDecoder;
-pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData, WebStatus};
+pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData};
 pub use session::{
     AttachResult, EntriesRangeRequest, InlineAttachment, SessionEntriesPatch, SessionEntriesRange,
     SessionListAnswer, SessionPatch, SessionRecordWindow, SessionSearchAnswer, SessionSearchMatch,

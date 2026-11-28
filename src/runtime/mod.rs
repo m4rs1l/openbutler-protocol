@@ -6,5 +6,5 @@
 pub mod status;
 pub mod view;
 
-pub use status::{DaemonStatus, WebStatus};
+pub use status::DaemonStatus;
 pub use view::{ApprovalMode, LocalClientKind, ReasoningLabel, ReasoningSupport, RuntimeViewData};
