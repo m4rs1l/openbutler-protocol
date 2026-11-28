@@ -2,42 +2,42 @@
   "cases": [
     {
       "name": "auth admitted as first frame",
-      "frame": { "version": 3, "id": "a1", "action": "auth", "token": "obt_example_token" },
+      "frame": { "version": 2, "id": "a1", "action": "auth", "token": "obt_example_token" },
       "expect": { "kind": "auth", "id": "a1" }
     },
     {
       "name": "login admitted as first frame",
-      "frame": { "version": 3, "id": "l1", "action": "login", "username": "owner", "password": "correct horse", "device": "laptop" },
+      "frame": { "version": 2, "id": "l1", "action": "login", "username": "owner", "password": "correct horse", "device": "laptop" },
       "expect": { "kind": "login", "id": "l1" }
     },
     {
       "name": "login without a password refused",
-      "frame": { "version": 3, "id": "l2", "action": "login", "username": "owner" },
+      "frame": { "version": 2, "id": "l2", "action": "login", "username": "owner" },
       "expect": { "kind": "refused", "id": "l2" }
     },
     {
       "name": "login with an empty password refused",
-      "frame": { "version": 3, "id": "l5", "action": "login", "username": "owner", "password": "" },
+      "frame": { "version": 2, "id": "l5", "action": "login", "username": "owner", "password": "" },
       "expect": { "kind": "refused", "id": "l5" }
     },
     {
       "name": "login with a non-string password refused",
-      "frame": { "version": 3, "id": "l4", "action": "login", "username": "owner", "password": 42 },
+      "frame": { "version": 2, "id": "l4", "action": "login", "username": "owner", "password": 42 },
       "expect": { "kind": "refused", "id": "l4" }
     },
     {
       "name": "login with an over-long username refused",
-      "frame": { "version": 3, "id": "l3", "action": "login", "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "password": "x" },
+      "frame": { "version": 2, "id": "l3", "action": "login", "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "password": "x" },
       "expect": { "kind": "refused", "id": "l3" }
     },
     {
       "name": "pair admitted as first frame",
-      "frame": { "version": 3, "id": "p1", "action": "pair", "code": "4821-1937" },
+      "frame": { "version": 2, "id": "p1", "action": "pair", "code": "4821-1937" },
       "expect": { "kind": "pair", "id": "p1" }
     },
     {
       "name": "well-formed request as first frame",
-      "frame": { "version": 3, "id": "s1", "action": "status" },
+      "frame": { "version": 2, "id": "s1", "action": "status" },
       "expect": { "kind": "refused", "id": "s1" }
     },
     {
@@ -47,22 +47,22 @@
     },
     {
       "name": "empty id refused",
-      "frame": { "version": 3, "id": "", "action": "auth", "token": "obt_x" },
+      "frame": { "version": 2, "id": "", "action": "auth", "token": "obt_x" },
       "expect": { "kind": "refused", "id": "" }
     },
     {
       "name": "missing id refused",
-      "frame": { "version": 3, "action": "auth", "token": "obt_x" },
+      "frame": { "version": 2, "action": "auth", "token": "obt_x" },
       "expect": { "kind": "refused", "id": "" }
     },
     {
       "name": "non-string token refused",
-      "frame": { "version": 3, "id": "a3", "action": "auth", "token": 42 },
+      "frame": { "version": 2, "id": "a3", "action": "auth", "token": 42 },
       "expect": { "kind": "refused", "id": "a3" }
     },
     {
       "name": "non-string code refused",
-      "frame": { "version": 3, "id": "p2", "action": "pair", "code": 7 },
+      "frame": { "version": 2, "id": "p2", "action": "pair", "code": 7 },
       "expect": { "kind": "refused", "id": "p2" }
     },
     {

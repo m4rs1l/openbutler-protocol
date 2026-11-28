@@ -12,9 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The attach answer names the binding `bindingKey` instead of `workspaceKey`.
   The workspace concept left the product, so the field that ties a
   connection to one session directory now says what it is; every later
-  session-bound request echoes the same key. The wire version moves to 3
-  so a client built against 2 fails with a version mismatch instead of a
-  missing-field refusal.
+  session-bound request echoes the same key. The wire version stays at 2:
+  the products are 0.0.x, so a mismatch between an old client and a new
+  host is expected and does not need a number of its own.
 
 ### Removed
 

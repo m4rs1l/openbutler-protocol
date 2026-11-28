@@ -1,1 +1,1 @@
-{"version":3,"event":"notification","title":"OpenButler host stopping","message":"The host is shutting down. Run openbutler to connect again."}
+{"version":2,"event":"notification","title":"OpenButler host stopping","message":"The host is shutting down. Run openbutler to connect again."}
