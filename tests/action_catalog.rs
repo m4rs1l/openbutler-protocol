@@ -122,6 +122,20 @@ fn only_the_calls_that_need_the_machine_are_local() {
 }
 
 #[test]
+fn only_attach_opens_a_live_stream() {
+    // The browser bridge can serve any action whose answer is one envelope;
+    // a streaming action needs the IPC connection, so the catalog names it and
+    // the bridge refuses it by that fact rather than by a hard-coded name.
+    let streaming: Vec<&str> = ACTIONS
+        .iter()
+        .filter(|action| action.streams)
+        .map(|action| action.name)
+        .collect();
+    assert_eq!(streaming, vec!["attach"]);
+    assert!(!find("session.list").unwrap().streams);
+}
+
+#[test]
 fn an_entry_renders_as_the_reference_shape() {
     let action = find("admin.create").unwrap();
     let json = action.to_json();
@@ -129,6 +143,12 @@ fn an_entry_renders_as_the_reference_shape() {
     assert_eq!(json["exposure"], "local");
     assert_eq!(json["mutates"], true);
     assert_eq!(json["viewOnly"], false);
+    assert_eq!(json["streams"], false);
+    assert_eq!(
+        find("attach").unwrap().to_json()["streams"],
+        true,
+        "a live session streams"
+    );
     assert_eq!(
         Exposure::Remote.as_str(),
         "remote",

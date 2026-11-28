@@ -11,6 +11,8 @@
 //! - [`Action::mutates`] — does it change stored state or the machine?
 //! - [`Action::view_only`] — may a read-only attachment (a subagent view) call
 //!   it?
+//! - [`Action::streams`] — does its answer open a live stream of frames, so a
+//!   transport that carries one request and one answer cannot serve it?
 //!
 //! A name in this table is a promise: the host handles it. The host pins the
 //! other direction with a test of its own — every routed name is catalogued
@@ -55,6 +57,10 @@ pub struct Action {
     pub mutates: bool,
     /// Whether a read-only attachment may call it.
     pub view_only: bool,
+    /// Whether its answer opens a live stream of frames. A transport that
+    /// carries one request and one answer (the browser bridge) cannot serve
+    /// such an action and says so instead of answering half of it.
+    pub streams: bool,
 }
 
 impl Action {
@@ -70,6 +76,23 @@ impl Action {
             exposure,
             mutates,
             view_only,
+            streams: false,
+        }
+    }
+
+    /// Builds an entry whose answer opens a live stream of frames.
+    pub const fn streaming(
+        name: &'static str,
+        exposure: Exposure,
+        mutates: bool,
+        view_only: bool,
+    ) -> Self {
+        Self {
+            name,
+            exposure,
+            mutates,
+            view_only,
+            streams: true,
         }
     }
 
@@ -81,6 +104,7 @@ impl Action {
             "exposure": self.exposure.as_str(),
             "mutates": self.mutates,
             "viewOnly": self.view_only,
+            "streams": self.streams,
         })
     }
 }
@@ -110,7 +134,7 @@ pub const ACTIONS: &[Action] = &[
     Action::new("catalog.listModels", Remote, false, true),
     Action::new("catalog.listToolModels", Remote, false, true),
     // Chats.
-    Action::new("attach", Remote, false, false),
+    Action::streaming("attach", Remote, false, false),
     Action::new("session.list", Remote, false, true),
     Action::new("session.search", Remote, false, true),
     Action::new("session.load", Remote, false, false),

@@ -13,8 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every name a client may put in `DaemonRequest.action` in one place, each
   with the three facts a client and the host both need: whether a signed-in
   remote connection may call it or it needs the host machine's own identity,
-  whether it changes stored state, and whether a read-only attachment may use
-  it. Additive: the envelope and every existing payload are unchanged.
+  whether it changes stored state, whether a read-only attachment may use
+  it, and whether its answer opens a live stream of frames - the browser
+  bridge serves one request and one answer, so a streaming action (attach)
+  is refused there by the catalog fact rather than by a hard-coded name.
+  Additive: the envelope and every existing payload are unchanged.
 
 - The session.search action. SessionSearchRequest carries the
   keywords and the paging knobs, SessionSearchMatch the ids that open a hit
