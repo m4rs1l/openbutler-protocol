@@ -44,7 +44,7 @@ the entry also carries `commands`:
 ```
 
 `commands` is optional and appears only for real per-command differences.
-`schedule.manage` uses it to distinguish its read-only `capabilities`, `list`,
+`schedule.manage` uses it to distinguish its non-mutating `capabilities`, `list`,
 and `log` commands from its mutating commands. Entries without it retain their
 existing JSON shape. `Action::new` and `Action::streaming` leave it absent;
 `Action::with_commands` supplies the const metadata.

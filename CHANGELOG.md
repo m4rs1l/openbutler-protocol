@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   const `CommandExposure` metadata, and `Action::to_json` emits a `commands`
   object only when it is present. `mcp.manage` now declares `list` as remote
   and read-only and `add`/`remove` as local mutations; `schedule.manage`
-  distinguishes its read-only commands from its mutations. Other catalog
+  distinguishes its non-mutating commands from its mutations. Other catalog
   entries keep their existing JSON shape.
 
 - The session.search action. SessionSearchRequest carries the

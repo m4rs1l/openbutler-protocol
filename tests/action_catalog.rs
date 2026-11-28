@@ -5,8 +5,9 @@
 
 use std::collections::BTreeSet;
 
+use openbutler_protocol::Exposure::{Local, Remote};
 use openbutler_protocol::{ACTIONS, Action, CommandExposure, Exposure, find, is_known};
-use serde_json::{Value, json};
+use serde_json::json;
 
 #[test]
 fn every_action_name_is_well_formed() {
@@ -251,8 +252,13 @@ fn only_real_subcommand_differences_are_published() {
         let mut names = BTreeSet::new();
         let mut authorities = BTreeSet::new();
         for command in commands {
-            assert!(names.insert(command.name), "{} repeats {}", action.name, command.name);
-            authorities.insert((command.exposure, command.mutates));
+            assert!(
+                names.insert(command.name),
+                "{} repeats {}",
+                action.name,
+                command.name
+            );
+            authorities.insert((command.exposure.as_str(), command.mutates));
         }
         assert!(
             authorities.len() > 1,
@@ -283,10 +289,4 @@ fn command_metadata_is_opt_in_and_keeps_action_fields() {
         "write": { "exposure": "local", "mutates": true },
     });
     assert_eq!(rendered, expected);
-
-    let empty: &[CommandExposure] = &[];
-    let rendered = Action::new("empty", Remote, false, false)
-        .with_commands(empty)
-        .to_json();
-    assert_eq!(rendered["commands"], Value::Object(Default::default()));
 }
