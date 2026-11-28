@@ -32,6 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is refused there by the catalog fact rather than by a hard-coded name.
   Additive: the envelope and every existing payload are unchanged.
 
+- Optional per-subcommand action authority. `Action::with_commands` supplies
+  const `CommandExposure` metadata, and `Action::to_json` emits a `commands`
+  object only when it is present. `mcp.manage` now declares `list` as remote
+  and read-only and `add`/`remove` as local mutations; `schedule.manage`
+  distinguishes its read-only commands from its mutations. Other catalog
+  entries keep their existing JSON shape.
+
 - The session.search action. SessionSearchRequest carries the
   keywords and the paging knobs, SessionSearchMatch the ids that open a hit
   plus the tier that produced it, and SessionSearchAnswer the rows, the
