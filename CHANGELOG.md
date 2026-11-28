@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The attach answer names the binding `bindingKey` instead of `workspaceKey`.
+  The workspace concept left the product, so the field that ties a
+  connection to one session directory now says what it is; every later
+  session-bound request echoes the same key. The wire version moves to 3
+  so a client built against 2 fails with a version mismatch instead of a
+  missing-field refusal.
+
 ### Removed
 
 - WebStatus and DaemonStatus.web. The daemon no longer embeds a browser  surface: it is a backend, so the status answer has no web listener to  report. The field was optional and skipped when absent, so a client that  never read it is unaffected; a client that did reads a host that serves no  web, which is now the only state.- The web.report action, with the surface it reported (53 actions to 52).

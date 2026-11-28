@@ -125,7 +125,7 @@ fn attach_request_round_trip() {
         Some(&Value::String("terminal".into()))
     );
     assert!(
-        request.get("workspaceKey").is_none(),
+        request.get("bindingKey").is_none(),
         "attach carries no host key"
     );
 }
@@ -224,7 +224,10 @@ fn patch_event_variant_serializes_with_tag() {
     };
     let value = serde_json::to_value(&event).unwrap();
     assert_eq!(value.get("event"), Some(&Value::String("patch".into())));
-    assert_eq!(value.get("version"), Some(&Value::from(2)));
+    assert_eq!(
+        value.get("version"),
+        Some(&Value::from(DAEMON_PROTOCOL_VERSION))
+    );
 }
 
 // --- Status and runtime ------------------------------------------------------
@@ -344,7 +347,7 @@ fn every_entry_kind_round_trip() {
 fn attach_result_round_trip() {
     let attach: AttachResult = roundtrip(fixture("attach-result"));
     assert_eq!(attach.session_attachments, Some(true));
-    assert_eq!(attach.workspace_key.as_deref(), Some("wsk_9b2f1c44"));
+    assert_eq!(attach.binding_key.as_deref(), Some("wsk_9b2f1c44"));
     assert_eq!(
         attach.client_kind,
         Some(openbutler_protocol::runtime::LocalClientKind::Terminal)

@@ -23,9 +23,9 @@ pub fn js_length(value: &str) -> usize {
 
 /// Request frame (client → host): `{version, id, action, ...payload}`.
 ///
-/// `workspaceKey` is one of the flattened payload keys and is omitted on
+/// `bindingKey` is one of the flattened payload keys and is omitted on
 /// `attach` — the host issues it, the client adopts it, and every later
-/// request echoes it.
+/// session-bound request echoes it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DaemonRequest {
     pub version: u32,

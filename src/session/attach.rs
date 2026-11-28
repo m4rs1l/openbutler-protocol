@@ -31,13 +31,13 @@ pub struct AttachResult {
     /// controller; `true` whenever present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session_attachments: Option<bool>,
-    /// Host-issued binding key; every later request echoes it.
+    /// Host-issued binding key; every later session-bound request echoes it.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
-        rename = "workspaceKey"
+        rename = "bindingKey"
     )]
-    pub workspace_key: Option<String>,
+    pub binding_key: Option<String>,
     /// The client identity the host accepted for this socket.
     #[serde(
         default,

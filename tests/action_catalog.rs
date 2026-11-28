@@ -5,7 +5,8 @@
 
 use std::collections::BTreeSet;
 
-use openbutler_protocol::{ACTIONS, Exposure, find, is_known};
+use openbutler_protocol::{ACTIONS, Action, CommandExposure, Exposure, find, is_known};
+use serde_json::{Value, json};
 
 #[test]
 fn every_action_name_is_well_formed() {
@@ -153,4 +154,139 @@ fn an_entry_renders_as_the_reference_shape() {
         "remote",
         "the wire spelling is part of the reference"
     );
+}
+
+#[test]
+fn entries_without_subcommands_keep_their_exact_json_shape() {
+    let expected = |name: &str, exposure: &str, mutates: bool, view_only: bool, streams: bool| {
+        json!({
+            "name": name,
+            "exposure": exposure,
+            "mutates": mutates,
+            "viewOnly": view_only,
+            "streams": streams,
+        })
+    };
+
+    assert_eq!(
+        Action::new("legacy", Remote, false, true).to_json(),
+        expected("legacy", "remote", false, true, false)
+    );
+    assert_eq!(
+        find("admin.create").unwrap().to_json(),
+        expected("admin.create", "local", true, false, false)
+    );
+    assert_eq!(
+        find("attach").unwrap().to_json(),
+        expected("attach", "remote", false, false, true)
+    );
+    for action in ACTIONS {
+        if action.commands.is_none() {
+            let rendered = action.to_json();
+            assert_eq!(
+                rendered,
+                expected(
+                    action.name,
+                    action.exposure.as_str(),
+                    action.mutates,
+                    action.view_only,
+                    action.streams,
+                ),
+                "{} must not gain fields",
+                action.name
+            );
+        }
+    }
+}
+
+#[test]
+fn mcp_manage_publishes_each_commands_authority() {
+    let rendered = find("mcp.manage").unwrap().to_json();
+    assert_eq!(
+        rendered["commands"],
+        json!({
+            "list": { "exposure": "remote", "mutates": false },
+            "add": { "exposure": "local", "mutates": true },
+            "remove": { "exposure": "local", "mutates": true },
+        })
+    );
+    assert_eq!(rendered["name"], "mcp.manage");
+    assert_eq!(rendered["exposure"], "remote");
+    assert_eq!(rendered["mutates"], true);
+    assert_eq!(rendered["viewOnly"], false);
+    assert_eq!(rendered["streams"], false);
+}
+
+#[test]
+fn schedule_manage_publishes_its_read_and_mutating_commands() {
+    assert_eq!(
+        find("schedule.manage").unwrap().to_json()["commands"],
+        json!({
+            "capabilities": { "exposure": "remote", "mutates": false },
+            "list": { "exposure": "remote", "mutates": false },
+            "log": { "exposure": "remote", "mutates": false },
+            "run": { "exposure": "remote", "mutates": true },
+            "add": { "exposure": "remote", "mutates": true },
+            "update": { "exposure": "remote", "mutates": true },
+            "remove": { "exposure": "remote", "mutates": true },
+            "enable": { "exposure": "remote", "mutates": true },
+            "disable": { "exposure": "remote", "mutates": true },
+        })
+    );
+}
+
+#[test]
+fn only_real_subcommand_differences_are_published() {
+    let with_commands: Vec<&str> = ACTIONS
+        .iter()
+        .filter(|action| action.commands.is_some())
+        .map(|action| action.name)
+        .collect();
+    assert_eq!(with_commands, vec!["mcp.manage", "schedule.manage"]);
+
+    for action in ACTIONS {
+        let Some(commands) = action.commands else {
+            continue;
+        };
+        let mut names = BTreeSet::new();
+        let mut authorities = BTreeSet::new();
+        for command in commands {
+            assert!(names.insert(command.name), "{} repeats {}", action.name, command.name);
+            authorities.insert((command.exposure, command.mutates));
+        }
+        assert!(
+            authorities.len() > 1,
+            "{} has no per-command difference",
+            action.name
+        );
+    }
+}
+
+#[test]
+fn command_metadata_is_opt_in_and_keeps_action_fields() {
+    const COMMANDS: &[CommandExposure] = &[
+        CommandExposure::new("read", Remote, false),
+        CommandExposure::new("write", Local, true),
+    ];
+    let rendered = Action::new("example", Remote, true, false)
+        .with_commands(COMMANDS)
+        .to_json();
+    let mut expected = json!({
+        "name": "example",
+        "exposure": "remote",
+        "mutates": true,
+        "viewOnly": false,
+        "streams": false,
+    });
+    expected["commands"] = json!({
+        "read": { "exposure": "remote", "mutates": false },
+        "write": { "exposure": "local", "mutates": true },
+    });
+    assert_eq!(rendered, expected);
+
+    let empty: &[CommandExposure] = &[];
+    let rendered = Action::new("empty", Remote, false, false)
+        .with_commands(empty)
+        .to_json();
+    assert_eq!(rendered["commands"], Value::Object(Default::default()));
 }

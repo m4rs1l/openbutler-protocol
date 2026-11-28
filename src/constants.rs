@@ -5,7 +5,7 @@
 //! production.
 
 /// Wire version carried by every frame (TS `DAEMON_PROTOCOL_VERSION`).
-pub const DAEMON_PROTOCOL_VERSION: u32 = 2;
+pub const DAEMON_PROTOCOL_VERSION: u32 = 3;
 
 /// Hard frame cap in both directions (TS `MAX_DAEMON_FRAME_BYTES`).
 /// Exceeding it destroys the connection with a named error; frames are never

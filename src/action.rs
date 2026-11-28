@@ -4,7 +4,7 @@
 //! contract would declare no surface of its own: a client would have to read
 //! the host's source to learn what it can call, and the host would keep its
 //! own list somewhere else. Here the surface is named once, in the crate both
-//! sides depend on, and three questions are answered per entry:
+//! sides depend on, and these questions are answered per entry:
 //!
 //! - [`Action::exposure`] — may a signed-in remote connection call it, or does
 //!   it require the host machine's own identity (the pipe or socket)?
@@ -13,6 +13,8 @@
 //!   it?
 //! - [`Action::streams`] — does its answer open a live stream of frames, so a
 //!   transport that carries one request and one answer cannot serve it?
+//! - [`Action::commands`] — when present, which exposure and mutation rules
+//!   apply to each subcommand of this action?
 //!
 //! A name in this table is a promise: the host handles it. The host pins the
 //! other direction with a test of its own — every routed name is catalogued
@@ -46,6 +48,28 @@ impl Exposure {
     }
 }
 
+/// The authority for one subcommand of an action.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CommandExposure {
+    /// The subcommand name as it travels in the action's payload.
+    pub name: &'static str,
+    /// Who may call this subcommand.
+    pub exposure: Exposure,
+    /// Whether this subcommand changes stored state or the machine.
+    pub mutates: bool,
+}
+
+impl CommandExposure {
+    /// Builds a const subcommand entry.
+    pub const fn new(name: &'static str, exposure: Exposure, mutates: bool) -> Self {
+        Self {
+            name,
+            exposure,
+            mutates,
+        }
+    }
+}
+
 /// One callable action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Action {
@@ -61,6 +85,9 @@ pub struct Action {
     /// carries one request and one answer (the browser bridge) cannot serve
     /// such an action and says so instead of answering half of it.
     pub streams: bool,
+    /// Per-subcommand authority, present only when it differs from the
+    /// action-level summary.
+    pub commands: Option<&'static [CommandExposure]>,
 }
 
 impl Action {
@@ -77,6 +104,7 @@ impl Action {
             mutates,
             view_only,
             streams: false,
+            commands: None,
         }
     }
 
@@ -93,23 +121,65 @@ impl Action {
             mutates,
             view_only,
             streams: true,
+            commands: None,
         }
+    }
+
+    /// Adds per-subcommand authority to an entry.
+    pub const fn with_commands(mut self, commands: &'static [CommandExposure]) -> Self {
+        self.commands = Some(commands);
+        self
     }
 
     /// The entry as a JSON object, for the generated API reference and for
     /// clients that show the surface without linking this crate.
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut value = json!({
             "name": self.name,
             "exposure": self.exposure.as_str(),
             "mutates": self.mutates,
             "viewOnly": self.view_only,
             "streams": self.streams,
-        })
+        });
+        if let Some(commands) = self.commands {
+            value["commands"] = Value::Object(
+                commands
+                    .iter()
+                    .map(|command| {
+                        (
+                            command.name.to_owned(),
+                            json!({
+                                "exposure": command.exposure.as_str(),
+                                "mutates": command.mutates,
+                            }),
+                        )
+                    })
+                    .collect(),
+            );
+        }
+        value
     }
 }
 
 use Exposure::{Local, Remote};
+
+const MCP_COMMANDS: &[CommandExposure] = &[
+    CommandExposure::new("list", Remote, false),
+    CommandExposure::new("add", Local, true),
+    CommandExposure::new("remove", Local, true),
+];
+
+const SCHEDULE_COMMANDS: &[CommandExposure] = &[
+    CommandExposure::new("capabilities", Remote, false),
+    CommandExposure::new("list", Remote, false),
+    CommandExposure::new("log", Remote, false),
+    CommandExposure::new("run", Remote, true),
+    CommandExposure::new("add", Remote, true),
+    CommandExposure::new("update", Remote, true),
+    CommandExposure::new("remove", Remote, true),
+    CommandExposure::new("enable", Remote, true),
+    CommandExposure::new("disable", Remote, true),
+];
 
 /// Every action the host accepts, in domain order.
 pub const ACTIONS: &[Action] = &[
@@ -165,9 +235,9 @@ pub const ACTIONS: &[Action] = &[
     Action::new("usage.report", Remote, false, false),
     // Skills, MCP servers and the tool surface.
     Action::new("skills.list", Remote, false, false),
-    Action::new("mcp.manage", Remote, true, false),
+    Action::new("mcp.manage", Remote, true, false).with_commands(MCP_COMMANDS),
     // Schedules and team.
-    Action::new("schedule.manage", Remote, true, false),
+    Action::new("schedule.manage", Remote, true, false).with_commands(SCHEDULE_COMMANDS),
     // Telegram (deferred; the host answers with a refusal while the channel
     // is out of scope).
     Action::new("telegram.status", Remote, false, false),

@@ -41,7 +41,7 @@ pub use runtime::status;
 pub use screen::{ScreenLine, Tone};
 pub use session::{attach, entry};
 
-pub use action::{ACTIONS, Action, Exposure, find, is_known};
+pub use action::{ACTIONS, Action, CommandExposure, Exposure, find, is_known};
 pub use auth::{
     AUTH_FAILED, LOGIN_FAILED, LOGIN_THROTTLED, NO_ACCOUNT, PAIR_FAILED,
     REMOTE_FIRST_FRAME_REFUSED, SESSION_REFUSED, TOO_MANY_DEVICES,
