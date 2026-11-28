@@ -10,8 +10,8 @@
 //! runtime. Both the Rust daemon and the Rust CLI depend on it, and the
 //! TypeScript implementation is cross-checked against the same vectors.
 //!
-//! Layout: shared leaves live at the root (`auth`, `constants`, `util`,
-//! `error`, `frame`, `envelope`, `payload`, `endpoint`); domains that carry
+//! Layout: shared leaves live at the root (`action`, `auth`, `constants`,
+//! `util`, `error`, `frame`, `envelope`, `payload`, `endpoint`); domains that carry
 //! several
 //! authorities live in their own folder — [`session`] (record, run state,
 //! patches, transcript entries, reads, attach) and [`runtime`] (status,
@@ -19,6 +19,7 @@
 //!
 //! The contract rules and the build live in `README.md`.
 
+pub mod action;
 pub mod auth;
 pub mod backend;
 pub mod constants;
@@ -40,6 +41,7 @@ pub use runtime::status;
 pub use screen::{ScreenLine, Tone};
 pub use session::{attach, entry};
 
+pub use action::{ACTIONS, Action, Exposure, find, is_known};
 pub use auth::{
     AUTH_FAILED, LOGIN_FAILED, LOGIN_THROTTLED, NO_ACCOUNT, PAIR_FAILED,
     REMOTE_FIRST_FRAME_REFUSED, SESSION_REFUSED, TOO_MANY_DEVICES,
