@@ -6,7 +6,8 @@
 //! ride as flattened extra keys (the TypeScript index signature), which is how
 //! `workspaceKey` and every action parameter travel.
 
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 use crate::constants::{DAEMON_PROTOCOL_VERSION, MAX_ACTION_LENGTH, MAX_ID_LENGTH};
@@ -83,7 +84,7 @@ pub fn validate_request(request: &DaemonRequest) -> Result<(), ValidationError> 
 /// The two shapes are told apart by which key exists, never by `ok` alone —
 /// exactly like the TypeScript union, and the tagged representation here makes
 /// a half-and-half frame impossible to express.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum DaemonResponse {
     Success {
@@ -98,6 +99,58 @@ pub enum DaemonResponse {
         ok: bool,
         error: String,
     },
+}
+
+impl<'de> Deserialize<'de> for DaemonResponse {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = Value::deserialize(deserializer)?;
+        let object = value
+            .as_object()
+            .ok_or_else(|| D::Error::custom("response must be an object"))?;
+        let version = object
+            .get("version")
+            .and_then(Value::as_u64)
+            .and_then(|version| u32::try_from(version).ok())
+            .ok_or_else(|| D::Error::custom("response version must be an integer"))?;
+        let id = object
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| D::Error::custom("response id must be a string"))?
+            .to_owned();
+        let ok = object
+            .get("ok")
+            .and_then(Value::as_bool)
+            .ok_or_else(|| D::Error::custom("response ok must be a boolean"))?;
+        let has_result = object.contains_key("result");
+        let has_error = object.contains_key("error");
+        match (has_result, has_error, ok) {
+            (true, false, true) => Ok(DaemonResponse::Success {
+                version,
+                id,
+                ok,
+                result: object.get("result").cloned().unwrap_or(Value::Null),
+            }),
+            (false, true, false) => {
+                let error = object
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| D::Error::custom("response error must be a string"))?
+                    .to_owned();
+                Ok(DaemonResponse::Failure {
+                    version,
+                    id,
+                    ok,
+                    error,
+                })
+            }
+            _ => Err(D::Error::custom(
+                ValidationError::MalformedResponse.to_string(),
+            )),
+        }
+    }
 }
 
 impl DaemonResponse {
@@ -159,6 +212,27 @@ pub enum DaemonEvent {
         title: String,
         message: String,
     },
+}
+
+impl DaemonEvent {
+    pub fn version(&self) -> u32 {
+        match self {
+            Self::Snapshot { version, .. }
+            | Self::Patch { version, .. }
+            | Self::Notification { version, .. } => *version,
+        }
+    }
+}
+
+/// Client-side event gate: unsolicited frames must speak the requested version.
+pub fn validate_event(event: &DaemonEvent, expected_version: u32) -> Result<(), ValidationError> {
+    if event.version() != expected_version {
+        return Err(ValidationError::ResponseVersionMismatch {
+            expected: expected_version,
+            actual: event.version(),
+        });
+    }
+    Ok(())
 }
 
 /// The notification frame as its own named shape (the TypeScript

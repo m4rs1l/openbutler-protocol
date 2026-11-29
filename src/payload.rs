@@ -11,6 +11,60 @@ use serde_json::Value;
 
 use crate::error::ValidationError;
 
+/// Maximum JSON values accepted before full deserialization.
+pub const MAX_JSON_NODES: usize = 1_000_000;
+/// Maximum nesting accepted before full deserialization.
+pub const MAX_JSON_DEPTH: usize = 128;
+
+/// Rejects structurally explosive JSON before `serde_json` builds its value tree.
+pub fn check_json_budget(input: &[u8]) -> Result<(), ValidationError> {
+    let mut nodes = 0usize;
+    let mut depth = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    let mut in_token = false;
+
+    for byte in input {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if *byte == b'\\' {
+                escaped = true;
+            } else if *byte == b'"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match *byte {
+            b'"' => {
+                nodes += 1;
+                in_string = true;
+                in_token = false;
+            }
+            b'{' | b'[' => {
+                nodes += 1;
+                depth += 1;
+                in_token = false;
+            }
+            b'}' | b']' => {
+                depth = depth.saturating_sub(1);
+                in_token = false;
+            }
+            b',' | b':' | b' ' | b'\t' | b'\r' | b'\n' => in_token = false,
+            _ => {
+                if !in_token {
+                    nodes += 1;
+                }
+                in_token = true;
+            }
+        }
+        if nodes > MAX_JSON_NODES || depth > MAX_JSON_DEPTH {
+            return Err(ValidationError::JsonBudget);
+        }
+    }
+    Ok(())
+}
+
 /// `requireString(value, name, maxBytes)`: the value must be a non-empty
 /// string of at most `max_bytes` UTF-8 bytes (`Buffer.byteLength(value,
 /// 'utf8')` — a byte cap, deliberately not the UTF-16 length the envelope

@@ -11,7 +11,7 @@ use openbutler_protocol::{
     validate_response,
 };
 use serde::de::DeserializeOwned;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// Decodes a fixture into `T`, then proves the wire value survives a
 /// decode → encode round trip unchanged.
@@ -23,62 +23,74 @@ fn roundtrip<T: DeserializeOwned + serde::Serialize>(fixture: &str) -> T {
     typed
 }
 
-fn fixture(name: &str) -> &'static str {
-    match name {
-        "response-status" => include_str!("../conformance/response-status.json"),
-        "request-attach" => include_str!("../conformance/request-attach.json"),
-        "response-error" => include_str!("../conformance/response-error.json"),
-        "event-notification" => include_str!("../conformance/event-notification.json"),
-        "event-snapshot" => include_str!("../conformance/event-snapshot.json"),
-        "daemon-status" => include_str!("../conformance/daemon-status.json"),
-        "runtime-view" => include_str!("../conformance/runtime-view.json"),
-        "snapshot-window" => include_str!("../conformance/snapshot-window.json"),
-        "patch-delta" => include_str!("../conformance/patch-delta.json"),
-        "entries-patch-replace-all" => {
-            include_str!("../conformance/entries-patch-replace-all.json")
+macro_rules! fixtures {
+    ($($name:literal),* $(,)?) => {
+        const FIXTURE_NAMES: &[&str] = &[$($name),*];
+
+        fn fixture(name: &str) -> &'static str {
+            match name {
+                $($name => include_str!(concat!("../conformance/", $name, ".json")),)*
+                other => panic!("unknown fixture {other}"),
+            }
         }
-        "entries-all-kinds" => include_str!("../conformance/entries-all-kinds.json"),
-        "attach-result" => include_str!("../conformance/attach-result.json"),
-        "entries-range" => include_str!("../conformance/entries-range.json"),
-        "session-window" => include_str!("../conformance/session-window.json"),
-        "session-search" => include_str!("../conformance/session-search.json"),
-        "session-search-request" => {
-            include_str!("../conformance/session-search-request.json")
+    };
+}
+
+fixtures! {
+    "response-status",
+    "request-attach",
+    "response-error",
+    "envelope-negative",
+    "event-notification",
+    "event-snapshot",
+    "daemon-status",
+    "runtime-view",
+    "snapshot-window",
+    "patch-delta",
+    "entries-patch-replace-all",
+    "entries-all-kinds",
+    "attach-result",
+    "entries-range",
+    "session-window",
+    "session-search",
+    "session-search-request",
+    "ledger-event",
+    "ledger-event-nulls",
+    "ledger-action",
+    "ledger-action-fallbacks",
+    "sidecar-command-call",
+    "sidecar-command-call-system",
+    "sidecar-command-call-budget",
+    "sidecar-command-cancel",
+    "sidecar-handshake",
+    "sidecar-event-text-delta",
+    "sidecar-event-reasoning-delta",
+    "sidecar-event-tool-call",
+    "sidecar-event-usage",
+    "sidecar-event-finish",
+    "sidecar-event-error",
+    "auth-first-frame",
+}
+
+#[test]
+fn every_conformance_fixture_is_registered() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("conformance");
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(directory).expect("conformance directory") {
+        let path = entry.expect("fixture entry").path();
+        if path.extension().and_then(|extension| extension.to_str()) == Some("json") {
+            files.push(
+                path.file_stem()
+                    .expect("fixture stem")
+                    .to_string_lossy()
+                    .into_owned(),
+            );
         }
-        "ledger-event" => include_str!("../conformance/ledger-event.json"),
-        "ledger-event-nulls" => include_str!("../conformance/ledger-event-nulls.json"),
-        "ledger-action" => include_str!("../conformance/ledger-action.json"),
-        "ledger-action-fallbacks" => {
-            include_str!("../conformance/ledger-action-fallbacks.json")
-        }
-        "sidecar-command-call" => {
-            include_str!("../conformance/sidecar-command-call.json")
-        }
-        "sidecar-command-call-system" => {
-            include_str!("../conformance/sidecar-command-call-system.json")
-        }
-        "sidecar-command-call-budget" => {
-            include_str!("../conformance/sidecar-command-call-budget.json")
-        }
-        "sidecar-command-cancel" => {
-            include_str!("../conformance/sidecar-command-cancel.json")
-        }
-        "sidecar-handshake" => include_str!("../conformance/sidecar-handshake.json"),
-        "sidecar-event-text-delta" => {
-            include_str!("../conformance/sidecar-event-text-delta.json")
-        }
-        "sidecar-event-reasoning-delta" => {
-            include_str!("../conformance/sidecar-event-reasoning-delta.json")
-        }
-        "sidecar-event-tool-call" => {
-            include_str!("../conformance/sidecar-event-tool-call.json")
-        }
-        "sidecar-event-usage" => include_str!("../conformance/sidecar-event-usage.json"),
-        "sidecar-event-finish" => include_str!("../conformance/sidecar-event-finish.json"),
-        "sidecar-event-error" => include_str!("../conformance/sidecar-event-error.json"),
-        "auth-first-frame" => include_str!("../conformance/auth-first-frame.json"),
-        other => panic!("unknown fixture {other}"),
     }
+    files.sort();
+    let mut expected = FIXTURE_NAMES.to_vec();
+    expected.sort_unstable();
+    assert_eq!(files, expected, "fixture registry and directory must match");
 }
 
 // --- Envelopes ---------------------------------------------------------------
@@ -113,6 +125,48 @@ fn error_response_round_trip() {
         validate_response(&response, DAEMON_PROTOCOL_VERSION + 1),
         Err(ValidationError::ResponseVersionMismatch { .. })
     ));
+}
+
+#[test]
+fn negative_envelope_vectors_are_shared_with_other_implementations() {
+    let vector: Value =
+        serde_json::from_str(fixture("envelope-negative")).expect("negative vector");
+    for case in vector["cases"].as_array().expect("cases") {
+        let parsed = serde_json::from_value::<DaemonResponse>(case["frame"].clone());
+        assert_eq!(
+            parsed.is_ok(),
+            case["valid"].as_bool().unwrap_or(false),
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn response_shapes_are_mutually_exclusive_and_ok_is_consistent() {
+    for value in [
+        json!({"version":2,"id":"r1","ok":true,"result":{},"error":"bad"}),
+        json!({"version":2,"id":"r1","ok":true,"error":"bad"}),
+        json!({"version":2,"id":"r1","ok":false,"result":{}}),
+        json!({"version":2,"id":"r1","ok":true}),
+    ] {
+        assert!(
+            serde_json::from_value::<DaemonResponse>(value).is_err(),
+            "ambiguous response must fail during parsing"
+        );
+    }
+}
+
+#[test]
+fn event_version_is_validated_before_application() {
+    let event: DaemonEvent = serde_json::from_value(json!({
+        "event":"notification",
+        "version":1,
+        "title":"old",
+        "message":"stale"
+    }))
+    .expect("event shape");
+    assert!(openbutler_protocol::validate_event(&event, 2).is_err());
+    assert!(openbutler_protocol::validate_event(&event, 1).is_ok());
 }
 
 #[test]
@@ -581,6 +635,52 @@ fn auth_first_frame_classification() {
 
 /// The device label is a display name, never a credential: absent, empty, or
 /// over-long labels fall back to `unknown` instead of refusing the sign-in.
+#[test]
+fn typed_admission_matches_value_classification_and_enforces_caps() {
+    use openbutler_protocol::auth::{self, FirstFrame, parse_admission_frame};
+    use serde_json::json;
+
+    let vector: Value =
+        serde_json::from_str(fixture("auth-first-frame")).expect("vector must be valid JSON");
+    for case in vector["cases"].as_array().expect("cases") {
+        let frame = case["frame"].clone();
+        let bytes = serde_json::to_vec(&frame).expect("frame JSON");
+        if let Some(typed) = parse_admission_frame(&bytes) {
+            let expected = auth::classify_first_frame(&frame);
+            let actual = typed.classify();
+            assert_eq!(format!("{actual:?}"), format!("{expected:?}"), "{case}");
+        } else {
+            assert!(frame.is_array() || frame.is_string(), "{case}");
+        }
+    }
+
+    let overlong_id = json!({
+        "version": 2,
+        "id": "x".repeat(65),
+        "action": "auth",
+        "token": "obt_example_token"
+    });
+    let typed = parse_admission_frame(&serde_json::to_vec(&overlong_id).unwrap()).unwrap();
+    assert!(matches!(typed.classify(), FirstFrame::Refused { id: "" }));
+
+    let overlong_token = json!({
+        "version": 2,
+        "id": "a1",
+        "action": "auth",
+        "token": "x".repeat(129)
+    });
+    let typed = parse_admission_frame(&serde_json::to_vec(&overlong_token).unwrap()).unwrap();
+    assert!(matches!(typed.classify(), FirstFrame::Refused { id: "a1" }));
+
+    assert!(auth::is_session_token_shape(
+        "obt_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ));
+    assert!(!auth::is_session_token_shape("obt_example_token"));
+    assert!(!auth::is_session_token_shape(
+        "obt_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA!"
+    ));
+}
+
 #[test]
 fn device_label_is_clamped_not_trusted() {
     use openbutler_protocol::auth::device_label;

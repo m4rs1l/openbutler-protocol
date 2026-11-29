@@ -8,10 +8,11 @@ else.
 
 ## Contract rules
 
-- Field names and frame layouts are byte-stable: changing them is a
-  breaking change for every consumer and needs a version bump.
-- `conformance/` holds round-trip vectors; `tests/` proves encode →
-  decode identity against them.
+- Field names and JSON shapes are stable at the schema level: changing
+  them is a breaking change for every consumer and needs a version bump.
+  JSON object key order and whitespace are not part of the wire contract.
+- `conformance/` holds semantic round-trip and negative vectors; `tests/`
+  proves encode → decode identity and rejects malformed variants against them.
 - Consumers pin a git revision while the wire is moving; published
   versions come with the stable release line.
 

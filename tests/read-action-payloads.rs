@@ -11,7 +11,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use openbutler_protocol::ValidationError;
-use openbutler_protocol::payload::{require_integer, require_string};
+use openbutler_protocol::payload::{
+    MAX_JSON_DEPTH, MAX_JSON_NODES, check_json_budget, require_integer, require_string,
+};
 use openbutler_protocol::session::read::{
     DEFAULT_ENTRIES_LIMIT, EntriesRangeRequest, InlineAttachment, entries_range,
     find_attachment_id, find_inline_attachment, load_session_id,
@@ -124,6 +126,31 @@ fn require_integer_bounds_are_inclusive() {
         require_integer(Some(&json!(200)), "limit", 1, 200).unwrap(),
         200
     );
+}
+
+// ---------------------------------------------------------------- JSON budget
+
+#[test]
+fn json_budget_accepts_normal_payloads_and_string_escapes() {
+    assert!(check_json_budget(br#"{"text":"brace } and quote \" stay inside"}"#).is_ok());
+}
+
+#[test]
+fn json_budget_rejects_excessive_nodes_and_depth() {
+    let wide = format!("[{}]", vec!["0,"; MAX_JSON_NODES].concat());
+    assert!(matches!(
+        check_json_budget(wide.as_bytes()),
+        Err(ValidationError::JsonBudget)
+    ));
+    let deep = format!(
+        "{}0{}",
+        "[".repeat(MAX_JSON_DEPTH + 1),
+        "]".repeat(MAX_JSON_DEPTH + 1)
+    );
+    assert!(matches!(
+        check_json_budget(deep.as_bytes()),
+        Err(ValidationError::JsonBudget)
+    ));
 }
 
 // ---------------------------------------------------------------- typed payloads

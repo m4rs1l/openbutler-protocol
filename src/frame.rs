@@ -53,6 +53,12 @@ impl FrameDecoder {
         self.pending.len()
     }
 
+    /// Borrows the unfinished tail so a bounded admission decoder can hand it
+    /// to the regular decoder after the first frame is accepted.
+    pub fn pending(&self) -> &[u8] {
+        &self.pending
+    }
+
     fn push_tail(&mut self, bytes: &[u8]) -> Result<(), FrameError> {
         if self.pending.len() + bytes.len() > self.max_frame_bytes {
             return Err(FrameError::ExceededLimit);

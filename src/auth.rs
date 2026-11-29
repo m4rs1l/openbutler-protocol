@@ -21,7 +21,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::constants::{
-    DAEMON_PROTOCOL_VERSION, MAX_DEVICE_LENGTH, MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH,
+    DAEMON_PROTOCOL_VERSION, MAX_DEVICE_LENGTH, MAX_ID_LENGTH, MAX_PASSWORD_LENGTH,
+    MAX_SESSION_TOKEN_LENGTH, MAX_USERNAME_LENGTH, SESSION_TOKEN_BYTES,
 };
 use crate::envelope::js_length;
 
@@ -97,35 +98,87 @@ pub struct PairSuccess {
     pub token: String,
 }
 
-/// Classifies a parsed first frame: `login`, `auth`, and the legacy `pair`
-/// require the current protocol version, a non-empty string id, and a
-/// credential of the documented shape. Everything else is refused with the id
-/// the frame carried, when it carried a string one.
-///
-/// Shape rules are deliberate, not cosmetic: a username or password over its
-/// cap is refused before any verification work starts, so an unauthenticated
-/// peer cannot make the host hash a megabyte.
+/// Typed admission input. Unknown fields are ignored without building a JSON
+/// value tree; known fields retain their JSON types so malformed credentials
+/// can still be refused with the request id.
+#[derive(Debug, Deserialize)]
+pub struct AdmissionFrame {
+    #[serde(default)]
+    version: Value,
+    #[serde(default)]
+    id: Option<Value>,
+    #[serde(default)]
+    action: Option<Value>,
+    #[serde(default)]
+    username: Option<Value>,
+    #[serde(default)]
+    password: Option<Value>,
+    #[serde(default)]
+    token: Option<Value>,
+    #[serde(default)]
+    code: Option<Value>,
+    #[serde(default)]
+    device: Option<Value>,
+}
+
+impl AdmissionFrame {
+    pub fn classify(&self) -> FirstFrame<'_> {
+        classify_fields(
+            self.id.as_ref().and_then(Value::as_str).unwrap_or(""),
+            Some(&self.version),
+            self.action.as_ref().and_then(Value::as_str),
+            self.username.as_ref().and_then(Value::as_str),
+            self.password.as_ref().and_then(Value::as_str),
+            self.token.as_ref().and_then(Value::as_str),
+            self.code.as_ref().and_then(Value::as_str),
+        )
+    }
+
+    pub fn device_label(&self) -> String {
+        device_label_value(self.device.as_ref())
+    }
+}
+
+/// Parses one bounded admission object without allocating unknown payload data.
+pub fn parse_admission_frame(frame: &[u8]) -> Option<AdmissionFrame> {
+    if frame.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+        return None;
+    }
+    serde_json::from_slice(frame).ok()
+}
+
+/// Classifies a parsed first frame. Invalid ids are not echoed back.
 pub fn classify_first_frame(frame: &Value) -> FirstFrame<'_> {
     let record = frame.as_object();
-    let id = record
-        .and_then(|r| r.get("id"))
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    // JavaScript's `!==` compares numbers by value, so `2.0` and `2` agree
-    // here the same way they do on the wire's origin side.
-    let well_formed = record.is_some_and(|r| {
-        r.get("version").and_then(Value::as_f64) == Some(f64::from(DAEMON_PROTOCOL_VERSION))
-            && !id.is_empty()
-    });
+    let field = |name: &str| record.and_then(|record| record.get(name));
+    classify_fields(
+        field("id").and_then(Value::as_str).unwrap_or(""),
+        field("version"),
+        field("action").and_then(Value::as_str),
+        field("username").and_then(Value::as_str),
+        field("password").and_then(Value::as_str),
+        field("token").and_then(Value::as_str),
+        field("code").and_then(Value::as_str),
+    )
+}
+
+fn classify_fields<'a>(
+    id: &'a str,
+    version: Option<&Value>,
+    action: Option<&'a str>,
+    username: Option<&'a str>,
+    password: Option<&'a str>,
+    token: Option<&'a str>,
+    code: Option<&'a str>,
+) -> FirstFrame<'a> {
+    let valid_id = (1..=MAX_ID_LENGTH).contains(&js_length(id));
+    let refused_id = if valid_id { id } else { "" };
+    let well_formed =
+        valid_id && version.and_then(Value::as_f64) == Some(f64::from(DAEMON_PROTOCOL_VERSION));
     if well_formed {
-        let action = record.and_then(|r| r.get("action")).and_then(Value::as_str);
         if action == Some("login")
-            && let Some(username) = record
-                .and_then(|r| r.get("username"))
-                .and_then(Value::as_str)
-            && let Some(password) = record
-                .and_then(|r| r.get("password"))
-                .and_then(Value::as_str)
+            && let Some(username) = username
+            && let Some(password) = password
             && (1..=MAX_USERNAME_LENGTH).contains(&js_length(username))
             && (1..=MAX_PASSWORD_LENGTH).contains(&js_length(password))
         {
@@ -136,26 +189,39 @@ pub fn classify_first_frame(frame: &Value) -> FirstFrame<'_> {
             };
         }
         if action == Some("auth")
-            && let Some(token) = record.and_then(|r| r.get("token")).and_then(Value::as_str)
+            && let Some(token) = token
+            && (1..=MAX_SESSION_TOKEN_LENGTH).contains(&js_length(token))
         {
             return FirstFrame::Auth { id, token };
         }
         if action == Some("pair")
-            && let Some(code) = record.and_then(|r| r.get("code")).and_then(Value::as_str)
+            && let Some(code) = code
+            && !code.is_empty()
         {
             return FirstFrame::Pair { id, code };
         }
     }
-    FirstFrame::Refused { id }
+    FirstFrame::Refused { id: refused_id }
 }
 
-/// The device label a `login` frame carries, clamped to the documented range.
-/// Absent or unusable labels become `"unknown"` rather than a refusal: the
-/// label is for the owner's `device list`, never for authorization.
+/// Returns whether a token has the exact shape issued by `SessionStore`.
+pub fn is_session_token_shape(token: &str) -> bool {
+    let Some(encoded) = token.strip_prefix(crate::constants::AUTH_TOKEN_PREFIX) else {
+        return false;
+    };
+    encoded.len() == (SESSION_TOKEN_BYTES * 8).div_ceil(6)
+        && encoded
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+}
+
+/// The device label is a display name, never a credential.
 pub fn device_label(frame: &Value) -> String {
-    frame
-        .as_object()
-        .and_then(|r| r.get("device"))
+    device_label_value(frame.as_object().and_then(|record| record.get("device")))
+}
+
+fn device_label_value(value: Option<&Value>) -> String {
+    value
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|label| (1..=MAX_DEVICE_LENGTH).contains(&js_length(label)))

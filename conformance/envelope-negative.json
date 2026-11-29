@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "name": "result and error together",
+      "frame": { "version": 2, "id": "r1", "ok": true, "result": {}, "error": "failed" },
+      "valid": false
+    },
+    {
+      "name": "error with ok true",
+      "frame": { "version": 2, "id": "r2", "ok": true, "error": "failed" },
+      "valid": false
+    },
+    {
+      "name": "result with ok false",
+      "frame": { "version": 2, "id": "r3", "ok": false, "result": {} },
+      "valid": false
+    },
+    {
+      "name": "neither result nor error",
+      "frame": { "version": 2, "id": "r4", "ok": true },
+      "valid": false
+    },
+    {
+      "name": "success",
+      "frame": { "version": 2, "id": "r5", "ok": true, "result": {} },
+      "valid": true
+    },
+    {
+      "name": "failure",
+      "frame": { "version": 2, "id": "r6", "ok": false, "error": "failed" },
+      "valid": true
+    }
+  ]
+}

@@ -47,11 +47,14 @@ pub use auth::{
     REMOTE_FIRST_FRAME_REFUSED, SESSION_REFUSED, TOO_MANY_DEVICES,
 };
 pub use backend::{BACKEND_TARGET_VERSION, BackendTarget};
-pub use constants::{DAEMON_PROTOCOL_VERSION, INLINE_IMAGE_MEDIA_TYPES, MAX_DAEMON_FRAME_BYTES};
+pub use constants::{
+    DAEMON_PROTOCOL_VERSION, INLINE_IMAGE_MEDIA_TYPES, MAX_ADMISSION_FRAME_BYTES,
+    MAX_DAEMON_FRAME_BYTES, MAX_SESSION_TOKEN_LENGTH, SESSION_TOKEN_BYTES,
+};
 pub use entry::{SessionEntry, SessionEntryMeta, SessionProject};
 pub use envelope::{
-    DaemonEvent, DaemonNotification, DaemonRequest, DaemonResponse, validate_request,
-    validate_response,
+    DaemonEvent, DaemonNotification, DaemonRequest, DaemonResponse, validate_event,
+    validate_request, validate_response,
 };
 pub use error::{FrameError, ValidationError};
 pub use frame::FrameDecoder;

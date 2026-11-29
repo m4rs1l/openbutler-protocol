@@ -12,6 +12,12 @@ pub const DAEMON_PROTOCOL_VERSION: u32 = 2;
 /// silently truncated.
 pub const MAX_DAEMON_FRAME_BYTES: usize = 32 * 1024 * 1024;
 
+/// Remote admission frames carry only small credentials and labels.
+pub const MAX_ADMISSION_FRAME_BYTES: usize = 64 * 1024;
+
+/// Maximum JS string length accepted for a session token before verification.
+pub const MAX_SESSION_TOKEN_LENGTH: usize = 128;
+
 /// Host-side outbound queue cap; an unread peer is disconnected rather than
 /// allowed to grow host memory (`daemon-host.ts` `MAX_QUEUED_OUTPUT_BYTES`).
 pub const MAX_QUEUED_OUTPUT_BYTES: usize = 32 * 1024 * 1024;
@@ -58,6 +64,9 @@ pub const AUTH_TOKEN_PREFIX: &str = "obt_";
 pub const MAX_USERNAME_LENGTH: usize = 64;
 pub const MAX_DEVICE_LENGTH: usize = 64;
 pub const MAX_PASSWORD_LENGTH: usize = 1024;
+
+/// A minted token is `obt_` plus 24 random bytes in unpadded base64url.
+pub const SESSION_TOKEN_BYTES: usize = 24;
 
 /// Sessions per account. A full account refuses a new sign-in rather than
 /// evicting a device the owner did not choose.

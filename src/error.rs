@@ -27,6 +27,9 @@ pub enum ValidationError {
     /// A response carried neither the success nor the failure shape.
     #[error("Response carries neither a result nor an error.")]
     MalformedResponse,
+    /// A frame exceeded the JSON node or nesting budget before parsing.
+    #[error("IPC frame exceeded the JSON structure budget.")]
+    JsonBudget,
     /// A payload string failed `requireString`: missing, empty, not a string,
     /// or over the byte cap — one fixed message for all four.
     #[error("{name} must be a non-empty string under {max_bytes} bytes.")]

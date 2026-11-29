@@ -22,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Strict response and event contracts. `DaemonResponse` rejects simultaneous
+  `result`/`error` fields and inconsistent `ok` values during deserialization;
+  `validate_event` applies the same version gate to unsolicited frames.
+  Conformance fixtures are registered from one macro, checked against the
+  directory automatically, and include shared negative envelope vectors.
+- Bounded, typed remote admission. `AdmissionFrame` ignores unknown fields
+  without building a value tree, `MAX_ADMISSION_FRAME_BYTES` caps the first
+  frame at 64 KiB, and admission ids/tokens now share the envelope limits.
+  `check_json_budget` rejects excessive JSON node counts or nesting before
+  deserialization, and `FrameDecoder::pending` lets a bounded admission
+  decoder hand an unfinished tail to the regular decoder.
+
 - The action catalog. `Action`, `Exposure`, `ACTIONS` and `find` declare
   every name a client may put in `DaemonRequest.action` in one place, each
   with the three facts a client and the host both need: whether a signed-in

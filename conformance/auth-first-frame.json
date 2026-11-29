@@ -56,6 +56,16 @@
       "expect": { "kind": "refused", "id": "" }
     },
     {
+      "name": "over-long id refused without echo",
+      "frame": { "version": 2, "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "action": "auth", "token": "obt_x" },
+      "expect": { "kind": "refused", "id": "" }
+    },
+    {
+      "name": "over-long token refused",
+      "frame": { "version": 2, "id": "a4", "action": "auth", "token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+      "expect": { "kind": "refused", "id": "a4" }
+    },
+    {
       "name": "non-string token refused",
       "frame": { "version": 2, "id": "a3", "action": "auth", "token": 42 },
       "expect": { "kind": "refused", "id": "a3" }
