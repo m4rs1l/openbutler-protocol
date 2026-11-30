@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The `admin.backup` action (local exposure, mutating): asks the host to
+  snapshot its own data directory into `backups/<timestamp>`. The host
+  machine's files stay a host-machine concern, so a remote session never
+  holds it.
+
 ## [0.0.1] - 2026-11-30
 
 ### Changed

@@ -194,6 +194,7 @@ pub const ACTIONS: &[Action] = &[
     Action::new("settings.set-listen", Local, true, false),
     // Accounts, keys and permissions.
     Action::new("admin.create", Local, true, false),
+    Action::new("admin.backup", Local, true, false),
     Action::new("keys.list", Remote, false, false),
     Action::new("keys.add", Remote, true, false),
     Action::new("keys.remove", Remote, true, false),

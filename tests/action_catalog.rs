@@ -97,6 +97,7 @@ fn only_the_calls_that_need_the_machine_are_local() {
         .map(|action| action.name)
         .collect();
     let expected: BTreeSet<&str> = [
+        "admin.backup",
         "admin.create",
         "daemon.install",
         "daemon.uninstall",
