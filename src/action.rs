@@ -246,6 +246,11 @@ pub const ACTIONS: &[Action] = &[
     // The host's own files and process.
     Action::new("logs.tail", Local, false, false),
     Action::new("sessions.prune", Local, true, false),
+    // Login entry: the one machine change that outlives the process. The
+    // host writes it so the guard that refuses a foreign value, the unit
+    // text and the Run command line all live beside the host.
+    Action::new("daemon.install", Local, true, false),
+    Action::new("daemon.uninstall", Local, true, false),
 ];
 
 /// The catalog entry for `name`, or `None` when the name is not an action.

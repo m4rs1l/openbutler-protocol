@@ -98,6 +98,8 @@ fn only_the_calls_that_need_the_machine_are_local() {
         .collect();
     let expected: BTreeSet<&str> = [
         "admin.create",
+        "daemon.install",
+        "daemon.uninstall",
         "logs.tail",
         "sessions.prune",
         "settings.set-listen",
