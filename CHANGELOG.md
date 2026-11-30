@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-11-30
+
 ### Changed
 
 - The attach answer names the binding `bindingKey` instead of `workspaceKey`.
@@ -18,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- WebStatus and DaemonStatus.web. The daemon no longer embeds a browser  surface: it is a backend, so the status answer has no web listener to  report. The field was optional and skipped when absent, so a client that  never read it is unaffected; a client that did reads a host that serves no  web, which is now the only state.- The web.report action, with the surface it reported (53 actions to 52).
+- WebStatus and DaemonStatus.web. The daemon no longer embeds a browser  surface: it is a backend, so the status answer has no web listener to  report. The field was optional and skipped when absent, so a client that  never read it is unaffected; a client that did reads a host that serves no  web, which is now the only state.
+- The web.report action, with the surface it reported (53 actions to 52).
 
 ### Added
 
@@ -112,3 +115,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does not contain; they name `README.md`, where the contract rules live.
 
 [Unreleased]: https://github.com/m4rs1l/openbutler-protocol/commits/main
+[0.0.1]: https://github.com/m4rs1l/openbutler-protocol/releases/tag/v0.0.1

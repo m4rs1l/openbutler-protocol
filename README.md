@@ -13,8 +13,8 @@ else.
   JSON object key order and whitespace are not part of the wire contract.
 - `conformance/` holds semantic round-trip and negative vectors; `tests/`
   proves encode → decode identity and rejects malformed variants against them.
-- Consumers pin a git revision while the wire is moving; published
-  versions come with the stable release line.
+- Consumers pin a git revision while the wire is moving; each published
+  crate version is cut from a tagged release of this repository.
 
 ## Layout
 

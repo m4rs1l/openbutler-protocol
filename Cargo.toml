@@ -5,6 +5,9 @@ edition = "2024"
 license = "MIT"
 description = "The wire contract between the OpenButler daemon and its clients: frame encoding, action envelopes, and the shared state types."
 repository = "https://github.com/m4rs1l/openbutler-protocol"
+readme = "README.md"
+keywords = ["openbutler", "protocol", "ipc", "wire", "jsonl"]
+categories = ["network-programming", "encoding"]
 
 [lints.rust]
 unsafe_code = "forbid"
