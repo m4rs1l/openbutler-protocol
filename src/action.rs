@@ -246,6 +246,11 @@ pub const ACTIONS: &[Action] = &[
     Action::new("telegram.test", Remote, true, false),
     // The host's own files and process.
     Action::new("logs.tail", Local, false, false),
+    // The log system's query surface: the daemon serves its own log over
+    // any authenticated connection (an admin reads logs from anywhere),
+    // and the runtime level is a state change the daemon owns.
+    Action::new("logs.query", Remote, false, true),
+    Action::new("logs.set-level", Remote, true, false),
     Action::new("sessions.prune", Local, true, false),
     // Login entry: the one machine change that outlives the process. The
     // host writes it so the guard that refuses a foreign value, the unit

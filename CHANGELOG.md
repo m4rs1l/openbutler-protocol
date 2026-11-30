@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   snapshot its own data directory into `backups/<timestamp>`. The host
   machine's files stay a host-machine concern, so a remote session never
   holds it.
+- The event log contract (`eventlog`): the 12-field `LogRecord` schema,
+  the five `LogLevel`s (adding `trace`), the `category.action` event-name
+  rule and the additive event catalog (`EVENTS`). Legacy flat lines
+  (`schema` 0) keep parsing.
+- The `logs.query` action (remote exposure, read-only): the host serves
+  filtered records from its own log over any authenticated connection.
+- The `logs.set-level` action (remote exposure, mutating): the runtime log
+  level changes through the daemon; the admin account governs it like any
+  other runtime state.
 
 ## [0.0.1] - 2026-11-30
 

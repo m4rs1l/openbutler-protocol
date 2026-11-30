@@ -26,6 +26,7 @@ pub mod constants;
 pub mod endpoint;
 pub mod envelope;
 pub mod error;
+pub mod eventlog;
 pub mod frame;
 pub mod ledger;
 pub mod payload;
@@ -57,6 +58,7 @@ pub use envelope::{
     validate_request, validate_response,
 };
 pub use error::{FrameError, ValidationError};
+pub use eventlog::{EVENTS, LogEvent, LogLevel, LogRecord};
 pub use frame::FrameDecoder;
 pub use runtime::{ApprovalMode, DaemonStatus, LocalClientKind, RuntimeViewData};
 pub use session::{
