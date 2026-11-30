@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `logs.set-level` action (remote exposure, mutating): the runtime log
   level changes through the daemon; the admin account governs it like any
   other runtime state.
+- The audit contract (`audit`): the `AuditRecord` shape with its
+  tamper-evident hash chain (SHA-256 over the previous hash and the
+  canonical body), the chain walker, and eight `audit.*` catalog entries
+  covering login, admin creation, keys, permissions, settings, backup,
+  autostart and pruning.
+- The `audit.query` action (remote exposure, read-only): the host serves
+  its append-only audit chain over any authenticated connection.
 
 ## [0.0.1] - 2026-11-30
 

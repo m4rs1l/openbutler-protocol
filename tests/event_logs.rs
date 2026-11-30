@@ -30,3 +30,12 @@ fn logs_tail_stays_local_and_read_only() {
     assert_eq!(action.exposure, Exposure::Local);
     assert!(!action.mutates);
 }
+
+#[test]
+fn audit_query_reads_the_chain_over_any_authenticated_connection() {
+    let action = find("audit.query").expect("audit.query must be catalogued");
+    assert_eq!(action.exposure, Exposure::Remote);
+    assert!(!action.mutates, "reading the chain changes nothing");
+    assert!(action.view_only, "a read-only view may read the audit log");
+    assert!(!action.streams, "one request, one answer");
+}

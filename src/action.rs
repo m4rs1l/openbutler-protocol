@@ -251,6 +251,9 @@ pub const ACTIONS: &[Action] = &[
     // and the runtime level is a state change the daemon owns.
     Action::new("logs.query", Remote, false, true),
     Action::new("logs.set-level", Remote, true, false),
+    // The audit chain's read surface: append-only evidence, served
+    // record by record over an authenticated connection.
+    Action::new("audit.query", Remote, false, true),
     Action::new("sessions.prune", Local, true, false),
     // Login entry: the one machine change that outlives the process. The
     // host writes it so the guard that refuses a foreign value, the unit

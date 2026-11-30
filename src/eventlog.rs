@@ -226,6 +226,40 @@ pub const EVENTS: &[LogEvent] = &[
         name: "provider.compact_failed",
         description: "A compaction ended in failure; the error text is attached.",
     },
+    // Audit stream (separate append-only file, hash-chained; the
+    // operational log never carries these and vice versa).
+    LogEvent {
+        name: "audit.login",
+        description: "A remote login attempt answered; see result (ok, denied, failed).",
+    },
+    LogEvent {
+        name: "audit.admin_created",
+        description: "The admin account was created on the host machine.",
+    },
+    LogEvent {
+        name: "audit.key_changed",
+        description: "A provider API key was added or removed.",
+    },
+    LogEvent {
+        name: "audit.permissions_changed",
+        description: "The approval mode or a permission changed.",
+    },
+    LogEvent {
+        name: "audit.settings_changed",
+        description: "A host setting changed (listen target, setup save).",
+    },
+    LogEvent {
+        name: "audit.backup_taken",
+        description: "A data-directory snapshot was written.",
+    },
+    LogEvent {
+        name: "audit.autostart_changed",
+        description: "The login entry was written or removed.",
+    },
+    LogEvent {
+        name: "audit.pruned",
+        description: "Old sessions or ledger rows were pruned.",
+    },
 ];
 
 /// The catalog entry for `name`, or `None`.

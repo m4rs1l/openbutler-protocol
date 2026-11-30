@@ -20,6 +20,7 @@
 //! The contract rules and the build live in `README.md`.
 
 pub mod action;
+pub mod audit;
 pub mod auth;
 pub mod backend;
 pub mod constants;
@@ -43,6 +44,7 @@ pub use screen::{ScreenLine, Tone};
 pub use session::{attach, entry};
 
 pub use action::{ACTIONS, Action, CommandExposure, Exposure, find, is_known};
+pub use audit::{AUDIT_SCHEMA, AuditRecord, chain_hash, walk_chain};
 pub use auth::{
     AUTH_FAILED, LOGIN_FAILED, LOGIN_THROTTLED, NO_ACCOUNT, PAIR_FAILED,
     REMOTE_FIRST_FRAME_REFUSED, SESSION_REFUSED, TOO_MANY_DEVICES,
