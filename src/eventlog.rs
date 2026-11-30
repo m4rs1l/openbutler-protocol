@@ -260,6 +260,10 @@ pub const EVENTS: &[LogEvent] = &[
         name: "audit.pruned",
         description: "Old sessions or ledger rows were pruned.",
     },
+    LogEvent {
+        name: "audit.refused",
+        description: "A connection asked for something its authority does not cover.",
+    },
 ];
 
 /// The catalog entry for `name`, or `None`.

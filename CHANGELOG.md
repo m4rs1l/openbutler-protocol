@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   autostart and pruning.
 - The `audit.query` action (remote exposure, read-only): the host serves
   its append-only audit chain over any authenticated connection.
+- The `audit.refused` catalog entry: a connection asked for something its
+  authority does not cover (exposure and view-only refusals become
+  evidence too).
 
 ## [0.0.1] - 2026-11-30
 
