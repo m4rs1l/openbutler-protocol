@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-01
+
 ### Added
 
 - The `admin.backup` action (local exposure, mutating): asks the host to
@@ -141,4 +143,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does not contain; they name `README.md`, where the contract rules live.
 
 [Unreleased]: https://github.com/m4rs1l/openbutler-protocol/commits/main
+[0.0.2]: https://github.com/m4rs1l/openbutler-protocol/releases/tag/v0.0.2
 [0.0.1]: https://github.com/m4rs1l/openbutler-protocol/releases/tag/v0.0.1
