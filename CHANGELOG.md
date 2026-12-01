@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   constructor parameter: an action cannot be declared without one.
 - `capability` in the rendered catalog JSON (`GET /api/actions`), so clients
   and third-party tooling can display what each action needs.
+- An optional `user` field on the audit record: the `usr-` id behind the
+  actor when a signed-in session acted. Absent on old records and on the
+  host pipe, with a serialization skip that keeps every pre-existing chain
+  hash verifiable.
 
 ## [0.0.3] - 2026-12-01
 

@@ -46,6 +46,13 @@ pub struct AuditRecord {
     /// Who acted: `local` (the host's own pipe), a device session id, or
     /// the attempted username on a denied login.
     pub actor: String,
+    /// The account behind the actor (its `usr-` id), when a signed-in
+    /// session acted; absent on the host pipe and on pre-multi-account
+    /// records. Optional with a serialization skip, so a record written
+    /// before this field existed re-seals to the identical hash and the
+    /// chain verifies byte for byte.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user: Option<String>,
     /// What was acted on — a provider name, a path, an action target;
     /// empty when nothing specific names it.
     pub target: String,
@@ -145,6 +152,7 @@ mod tests {
             ts: "2026-11-30T20:00:00.000Z".to_owned(),
             event: "audit.login".to_owned(),
             actor: "local".to_owned(),
+            user: None,
             target: String::new(),
             result: "ok".to_owned(),
             code: String::new(),
@@ -209,6 +217,42 @@ mod tests {
         copy.hash.clear();
         copy.seal();
         assert_eq!(copy.hash, record.hash);
+    }
+
+    #[test]
+    fn a_record_from_before_the_user_field_still_verifies() {
+        // Backward compatibility of the chain itself: a line written before
+        // `user` existed parses with `user: None`, and the serialization skip
+        // reproduces the exact body it was sealed with — old evidence keeps
+        // verifying after the field was added.
+        let mut legacy = sample(GENESIS);
+        legacy.seal();
+        let mut line = serde_json::to_value(&legacy).unwrap();
+        line.as_object_mut().unwrap().remove("user");
+        let stored = serde_json::to_string(&line).unwrap();
+
+        let parsed = parse_line(&stored).expect("an old line parses");
+        assert_eq!(parsed.user, None, "the field is optional");
+        assert!(parsed.links_from(GENESIS), "the old hash still verifies");
+    }
+
+    #[test]
+    fn a_user_carries_through_the_chain() {
+        let mut record = sample(GENESIS);
+        record.user = Some("usr-0123456789".to_owned());
+        record.seal();
+        let line = serde_json::to_string(&record).unwrap();
+        let parsed = parse_line(&line).unwrap();
+        assert_eq!(parsed.user.as_deref(), Some("usr-0123456789"));
+        assert!(parsed.links_from(GENESIS));
+        // Two users on the same prev must not produce the same hash: the
+        // field is committed by the chain, not carried alongside it.
+        let mut other = sample(GENESIS);
+        other.user = Some("usr-aaaaaaaaaa".to_owned());
+        other.eventid = record.eventid.clone();
+        other.ts = record.ts.clone();
+        other.seal();
+        assert_ne!(other.hash, record.hash, "the user is part of the body");
     }
 
     #[test]
