@@ -260,6 +260,41 @@ fn notifications_actions_carry_their_authority() {
 }
 
 #[test]
+fn reporting_actions_are_view_only_and_writes_are_not() {
+    // The view_only flag answers one question for every action: may a
+    // read-only session call it? Reads say yes, writes never do - the
+    // gate consults this flag for pre-attach actions too, so a flag that
+    // lied there would escalate a view-only session into host state.
+    for name in [
+        "status",
+        "about.report",
+        "config.report",
+        "usage.report",
+        "keys.list",
+        "session.list",
+        "logs.query",
+        "audit.query",
+        "notifications.list",
+    ] {
+        let action = find(name).expect(name);
+        assert!(action.view_only, "{name} is a read and must be view-only");
+    }
+    for name in [
+        "settings.setup",
+        "settings.reload",
+        "keys.add",
+        "logs.set-level",
+        "notifications.emit",
+        "notifications.mark-read",
+        "admin.create",
+        "stop",
+    ] {
+        let action = find(name).expect(name);
+        assert!(!action.view_only, "{name} writes and must not be view-only");
+    }
+}
+
+#[test]
 fn only_real_subcommand_differences_are_published() {
     let with_commands: Vec<&str> = ACTIONS
         .iter()

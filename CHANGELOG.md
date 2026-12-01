@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   connected to), and the daemon decides - there is no client-side notion of
   a "local only" target.
 
+- `status`, `about.report`, `usage.report` and `keys.list` are now
+  view-only reads: the view_only flag answers "may a read-only session
+  call this" for every action, and these four are reads. The daemon's
+  view-only gate consults that flag regardless of the pre-attach
+  partition, so the flag cannot be bypassed by routing (a view-only
+  session could previously reach mutating pre-attach actions).
+
 ## [0.0.2] - 2026-12-01
 
 ### Added

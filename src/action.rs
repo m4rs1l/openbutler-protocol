@@ -184,9 +184,9 @@ const SCHEDULE_COMMANDS: &[CommandExposure] = &[
 /// Every action the host accepts, in domain order.
 pub const ACTIONS: &[Action] = &[
     // Host state.
-    Action::new("status", Remote, false, false),
+    Action::new("status", Remote, false, true),
     Action::new("stop", Local, true, false),
-    Action::new("about.report", Remote, false, false),
+    Action::new("about.report", Remote, false, true),
     Action::new("config.report", Remote, false, true),
     Action::new("settings.reload", Remote, true, false),
     Action::new("settings.setup", Remote, true, false),
@@ -195,7 +195,7 @@ pub const ACTIONS: &[Action] = &[
     // Accounts, keys and permissions.
     Action::new("admin.create", Local, true, false),
     Action::new("admin.backup", Remote, true, false),
-    Action::new("keys.list", Remote, false, false),
+    Action::new("keys.list", Remote, false, true),
     Action::new("keys.add", Remote, true, false),
     Action::new("keys.remove", Remote, true, false),
     Action::new("permissions.set-mode", Remote, true, false),
@@ -233,7 +233,7 @@ pub const ACTIONS: &[Action] = &[
     Action::new("ledger.actions", Remote, false, false),
     Action::new("ledger.prune", Remote, true, false),
     Action::new("events.retry", Remote, true, false),
-    Action::new("usage.report", Remote, false, false),
+    Action::new("usage.report", Remote, false, true),
     // Skills, MCP servers and the tool surface.
     Action::new("skills.list", Remote, false, false),
     Action::new("mcp.manage", Remote, true, false).with_commands(MCP_COMMANDS),
