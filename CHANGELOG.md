@@ -18,8 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   session may not.
 - The `notifications.list` action (remote, read-only, view-only): the
   inbox with its unread count, readable by a read-only session.
-- The `notifications.mark-read` action (remote, mutating): one id or the
-  whole inbox.
+- The `notifications.mark-read` action (remote, mutating): one
+  `notificationId` or the whole inbox.
 
 ### Changed
 
