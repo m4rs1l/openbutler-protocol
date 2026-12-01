@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- The `Capability` key on every catalog entry: each action now declares the
+  one capability key it requires (`sessions.write`, `settings.manage`,
+  `host.manage`, ... — 61 actions, 11 keys, exact mapping pinned by a test).
+  Roles are named bundles of these keys and permission checks ask for a key,
+  never for a role name, so new roles stay pure data. The key is a required
+  constructor parameter: an action cannot be declared without one.
+- `capability` in the rendered catalog JSON (`GET /api/actions`), so clients
+  and third-party tooling can display what each action needs.
+
 ## [0.0.3] - 2026-12-01
 
 ### Added

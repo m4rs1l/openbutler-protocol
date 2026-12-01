@@ -11,6 +11,9 @@
 //! - [`Action::mutates`] — does it change stored state or the machine?
 //! - [`Action::view_only`] — may a read-only attachment (a subagent view) call
 //!   it?
+//! - [`Action::capability`] — which capability key the action requires; roles
+//!   are named bundles of these keys and the dispatch gate checks the key,
+//!   never a role name.
 //! - [`Action::streams`] — does its answer open a live stream of frames, so a
 //!   transport that carries one request and one answer cannot serve it?
 //! - [`Action::commands`] — when present, which exposure and mutation rules
@@ -70,6 +73,74 @@ impl CommandExposure {
     }
 }
 
+/// The capability key an action requires.
+///
+/// This is the unit roles are made of: a role is a named bundle of capability
+/// keys, and every permission check asks for a key — never for a role name —
+/// so roles stay pure data (a new role or a wider bundle is a row insert, not
+/// a code change). The dispatch gate denies by default: an action whose key
+/// the caller's role does not hold is refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Capability {
+    /// Own the chat sessions: create, send, steer, prune them.
+    SessionsWrite,
+    /// Read the chat sessions.
+    SessionsRead,
+    /// The host's configuration, tool permissions and integrations.
+    SettingsManage,
+    /// The host process and its maintenance surface.
+    HostManage,
+    /// The user accounts.
+    UsersManage,
+    /// The provider credential store.
+    KeysManage,
+    /// The operational log, the ledgers and the audit chain.
+    LogsRead,
+    /// The provider/model catalog and the skills list.
+    CatalogRead,
+    /// The status and report surfaces every client reads.
+    StatusRead,
+    /// The notification inbox.
+    Notifications,
+    /// Actions on the caller's own account (wire name: `self`).
+    Identity,
+}
+
+impl Capability {
+    /// The wire and database spelling of the key.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::SessionsWrite => "sessions.write",
+            Self::SessionsRead => "sessions.read",
+            Self::SettingsManage => "settings.manage",
+            Self::HostManage => "host.manage",
+            Self::UsersManage => "users.manage",
+            Self::KeysManage => "keys.manage",
+            Self::LogsRead => "logs.read",
+            Self::CatalogRead => "catalog.read",
+            Self::StatusRead => "status.read",
+            Self::Notifications => "notifications",
+            Self::Identity => "self",
+        }
+    }
+
+    /// Every declared key, in declaration order: the set role data is seeded
+    /// from and the parity list a newly added key must pass.
+    pub const ALL: &'static [Capability] = &[
+        Self::SessionsWrite,
+        Self::SessionsRead,
+        Self::SettingsManage,
+        Self::HostManage,
+        Self::UsersManage,
+        Self::KeysManage,
+        Self::LogsRead,
+        Self::CatalogRead,
+        Self::StatusRead,
+        Self::Notifications,
+        Self::Identity,
+    ];
+}
+
 /// One callable action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Action {
@@ -81,6 +152,8 @@ pub struct Action {
     pub mutates: bool,
     /// Whether a read-only attachment may call it.
     pub view_only: bool,
+    /// The capability key the action requires; roles are bundles of these.
+    pub capability: Capability,
     /// Whether its answer opens a live stream of frames. A transport that
     /// carries one request and one answer (the browser bridge) cannot serve
     /// such an action and says so instead of answering half of it.
@@ -92,17 +165,21 @@ pub struct Action {
 
 impl Action {
     /// Builds a catalog entry. Const so the table below stays a plain list.
+    /// The capability is a required parameter on purpose: a new action cannot
+    /// compile without declaring which key it needs.
     pub const fn new(
         name: &'static str,
         exposure: Exposure,
         mutates: bool,
         view_only: bool,
+        capability: Capability,
     ) -> Self {
         Self {
             name,
             exposure,
             mutates,
             view_only,
+            capability,
             streams: false,
             commands: None,
         }
@@ -114,12 +191,14 @@ impl Action {
         exposure: Exposure,
         mutates: bool,
         view_only: bool,
+        capability: Capability,
     ) -> Self {
         Self {
             name,
             exposure,
             mutates,
             view_only,
+            capability,
             streams: true,
             commands: None,
         }
@@ -139,6 +218,7 @@ impl Action {
             "exposure": self.exposure.as_str(),
             "mutates": self.mutates,
             "viewOnly": self.view_only,
+            "capability": self.capability.as_str(),
             "streams": self.streams,
         });
         if let Some(commands) = self.commands {
@@ -184,85 +264,327 @@ const SCHEDULE_COMMANDS: &[CommandExposure] = &[
 /// Every action the host accepts, in domain order.
 pub const ACTIONS: &[Action] = &[
     // Host state.
-    Action::new("status", Remote, false, true),
-    Action::new("stop", Local, true, false),
-    Action::new("about.report", Remote, false, true),
-    Action::new("config.report", Remote, false, true),
-    Action::new("settings.reload", Remote, true, false),
-    Action::new("settings.setup", Remote, true, false),
-    Action::new("settings.setup.review", Remote, false, false),
-    Action::new("settings.set-listen", Local, true, false),
+    Action::new("status", Remote, false, true, Capability::StatusRead),
+    Action::new("stop", Local, true, false, Capability::HostManage),
+    Action::new("about.report", Remote, false, true, Capability::StatusRead),
+    Action::new("config.report", Remote, false, true, Capability::StatusRead),
+    Action::new(
+        "settings.reload",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "settings.setup",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "settings.setup.review",
+        Remote,
+        false,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "settings.set-listen",
+        Local,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     // Accounts, keys and permissions.
-    Action::new("admin.create", Local, true, false),
-    Action::new("admin.backup", Remote, true, false),
-    Action::new("keys.list", Remote, false, true),
-    Action::new("keys.add", Remote, true, false),
-    Action::new("keys.remove", Remote, true, false),
-    Action::new("permissions.set-mode", Remote, true, false),
-    Action::new("permissions.manage", Remote, true, false),
+    Action::new("admin.create", Local, true, false, Capability::UsersManage),
+    Action::new("admin.backup", Remote, true, false, Capability::HostManage),
+    Action::new("keys.list", Remote, false, true, Capability::KeysManage),
+    Action::new("keys.add", Remote, true, false, Capability::KeysManage),
+    Action::new("keys.remove", Remote, true, false, Capability::KeysManage),
+    Action::new(
+        "permissions.set-mode",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "permissions.manage",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     // The model catalog.
-    Action::new("catalog.listProviders", Remote, false, true),
-    Action::new("catalog.listModels", Remote, false, true),
-    Action::new("catalog.listToolModels", Remote, false, true),
+    Action::new(
+        "catalog.listProviders",
+        Remote,
+        false,
+        true,
+        Capability::CatalogRead,
+    ),
+    Action::new(
+        "catalog.listModels",
+        Remote,
+        false,
+        true,
+        Capability::CatalogRead,
+    ),
+    Action::new(
+        "catalog.listToolModels",
+        Remote,
+        false,
+        true,
+        Capability::CatalogRead,
+    ),
     // Chats.
-    Action::streaming("attach", Remote, false, false),
-    Action::new("session.list", Remote, false, true),
-    Action::new("session.search", Remote, false, true),
-    Action::new("session.load", Remote, false, false),
-    Action::new("session.entries-range", Remote, false, true),
-    Action::new("session.find-attachment", Remote, false, true),
-    Action::new("session.new", Remote, true, false),
-    Action::new("session.select-project", Remote, true, false),
-    Action::new("session.select-model", Remote, true, true),
-    Action::new("session.flush", Remote, true, true),
-    Action::new("session.add-entry", Remote, true, true),
-    Action::new("session.send", Remote, true, false),
-    Action::new("session.approve", Remote, true, true),
-    Action::new("session.stop", Remote, true, true),
-    Action::new("session.compact", Remote, true, false),
-    Action::new("session.queue", Remote, true, true),
-    Action::new("session.answer", Remote, true, true),
-    Action::new("session.command", Remote, true, false),
+    Action::streaming("attach", Remote, false, false, Capability::SessionsRead),
+    Action::new(
+        "session.list",
+        Remote,
+        false,
+        true,
+        Capability::SessionsRead,
+    ),
+    Action::new(
+        "session.search",
+        Remote,
+        false,
+        true,
+        Capability::SessionsRead,
+    ),
+    Action::new(
+        "session.load",
+        Remote,
+        false,
+        false,
+        Capability::SessionsRead,
+    ),
+    Action::new(
+        "session.entries-range",
+        Remote,
+        false,
+        true,
+        Capability::SessionsRead,
+    ),
+    Action::new(
+        "session.find-attachment",
+        Remote,
+        false,
+        true,
+        Capability::SessionsRead,
+    ),
+    Action::new(
+        "session.new",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.select-project",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.select-model",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.flush",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.add-entry",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.send",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.approve",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.stop",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.compact",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.queue",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.answer",
+        Remote,
+        true,
+        true,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "session.command",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
     // Per-session runtime choices.
-    Action::new("runtime.save-reasoning", Remote, true, false),
-    Action::new("runtime.save-show-reasoning", Remote, true, false),
-    Action::new("runtime.save-approval-mode", Remote, true, false),
+    Action::new(
+        "runtime.save-reasoning",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "runtime.save-show-reasoning",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new(
+        "runtime.save-approval-mode",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
     // Review and the ledgers.
-    Action::new("auto_review.approve", Remote, true, false),
-    Action::new("ledger.events", Remote, false, false),
-    Action::new("ledger.actions", Remote, false, false),
-    Action::new("ledger.prune", Remote, true, false),
-    Action::new("events.retry", Remote, true, false),
-    Action::new("usage.report", Remote, false, true),
+    Action::new(
+        "auto_review.approve",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    Action::new("ledger.events", Remote, false, false, Capability::LogsRead),
+    Action::new("ledger.actions", Remote, false, false, Capability::LogsRead),
+    Action::new("ledger.prune", Remote, true, false, Capability::HostManage),
+    Action::new("events.retry", Remote, true, false, Capability::HostManage),
+    Action::new("usage.report", Remote, false, true, Capability::StatusRead),
     // Skills, MCP servers and the tool surface.
-    Action::new("skills.list", Remote, false, false),
-    Action::new("mcp.manage", Remote, true, false).with_commands(MCP_COMMANDS),
+    Action::new("skills.list", Remote, false, false, Capability::CatalogRead),
+    Action::new(
+        "mcp.manage",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    )
+    .with_commands(MCP_COMMANDS),
     // Schedules and team.
-    Action::new("schedule.manage", Remote, true, false).with_commands(SCHEDULE_COMMANDS),
+    Action::new(
+        "schedule.manage",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    )
+    .with_commands(SCHEDULE_COMMANDS),
     // Telegram (deferred; the host answers with a refusal while the channel
     // is out of scope).
-    Action::new("telegram.status", Remote, false, false),
-    Action::new("telegram.pair", Remote, true, false),
-    Action::new("telegram.test", Remote, true, false),
+    Action::new(
+        "telegram.status",
+        Remote,
+        false,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "telegram.pair",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
+        "telegram.test",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     // The host's own files and process.
-    Action::new("logs.tail", Local, false, false),
+    Action::new("logs.tail", Local, false, false, Capability::LogsRead),
     // The log system's query surface: the daemon serves its own log over
     // any authenticated connection (an admin reads logs from anywhere),
     // and the runtime level is a state change the daemon owns.
-    Action::new("logs.query", Remote, false, true),
-    Action::new("logs.set-level", Remote, true, false),
+    Action::new("logs.query", Remote, false, true, Capability::LogsRead),
+    Action::new(
+        "logs.set-level",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     // The audit chain's read surface: append-only evidence, served
     // record by record over an authenticated connection.
-    Action::new("audit.query", Remote, false, true),
-    Action::new("notifications.emit", Remote, true, false),
-    Action::new("notifications.list", Remote, false, true),
-    Action::new("notifications.mark-read", Remote, true, false),
-    Action::new("sessions.prune", Local, true, false),
+    Action::new("audit.query", Remote, false, true, Capability::LogsRead),
+    Action::new(
+        "notifications.emit",
+        Remote,
+        true,
+        false,
+        Capability::Notifications,
+    ),
+    Action::new(
+        "notifications.list",
+        Remote,
+        false,
+        true,
+        Capability::Notifications,
+    ),
+    Action::new(
+        "notifications.mark-read",
+        Remote,
+        true,
+        false,
+        Capability::Notifications,
+    ),
+    Action::new("sessions.prune", Local, true, false, Capability::HostManage),
     // Login entry: the one machine change that outlives the process. The
     // host writes it so the guard that refuses a foreign value, the unit
     // text and the Run command line all live beside the host.
-    Action::new("daemon.install", Local, true, false),
-    Action::new("daemon.uninstall", Local, true, false),
+    Action::new("daemon.install", Local, true, false, Capability::HostManage),
+    Action::new(
+        "daemon.uninstall",
+        Local,
+        true,
+        false,
+        Capability::HostManage,
+    ),
 ];
 
 /// The catalog entry for `name`, or `None` when the name is not an action.

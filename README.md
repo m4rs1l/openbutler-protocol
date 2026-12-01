@@ -31,9 +31,9 @@ else.
 ## Action catalog
 
 `GET /api/actions` returns the `ACTIONS` catalog. Each entry names the action
-and its action-level `exposure`, `mutates`, `viewOnly`, and `streams` rules.
-When subcommands under one action have different exposure or mutation rules,
-the entry also carries `commands`:
+and its action-level `exposure`, `mutates`, `viewOnly`, `capability`, and
+`streams` rules. When subcommands under one action have different exposure or
+mutation rules, the entry also carries `commands`:
 
 ```json
 {
@@ -41,6 +41,7 @@ the entry also carries `commands`:
   "exposure": "remote",
   "mutates": true,
   "viewOnly": false,
+  "capability": "settings.manage",
   "streams": false,
   "commands": {
     "list": { "exposure": "remote", "mutates": false },
@@ -55,6 +56,11 @@ the entry also carries `commands`:
 and `log` commands from its mutating commands. Entries without it retain their
 existing JSON shape. `Action::new` and `Action::streaming` leave it absent;
 `Action::with_commands` supplies the const metadata.
+
+`capability` is the authorization key the action requires: roles are named
+bundles of these keys, and every permission check asks for a key, never for a
+role name. It is a required constructor parameter, so a new action cannot be
+declared without one.
 
 ## Writing your own client
 

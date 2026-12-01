@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 
 use openbutler_protocol::Exposure::{Local, Remote};
-use openbutler_protocol::{ACTIONS, Action, CommandExposure, Exposure, find, is_known};
+use openbutler_protocol::{ACTIONS, Action, Capability, CommandExposure, Exposure, find, is_known};
 use serde_json::json;
 
 #[test]
@@ -139,6 +139,118 @@ fn only_attach_opens_a_live_stream() {
 }
 
 #[test]
+fn every_action_declares_a_capability() {
+    // The contract at full detail: 61 actions, 11 keys, exact mapping. A
+    // capability reassignment is a permission change, so it must fail here
+    // rather than land inside an unrelated refactor.
+    let expected: &[(&str, Capability)] = &[
+        ("status", Capability::StatusRead),
+        ("stop", Capability::HostManage),
+        ("about.report", Capability::StatusRead),
+        ("config.report", Capability::StatusRead),
+        ("settings.reload", Capability::SettingsManage),
+        ("settings.setup", Capability::SettingsManage),
+        ("settings.setup.review", Capability::SettingsManage),
+        ("settings.set-listen", Capability::SettingsManage),
+        ("admin.create", Capability::UsersManage),
+        ("admin.backup", Capability::HostManage),
+        ("keys.list", Capability::KeysManage),
+        ("keys.add", Capability::KeysManage),
+        ("keys.remove", Capability::KeysManage),
+        ("permissions.set-mode", Capability::SettingsManage),
+        ("permissions.manage", Capability::SettingsManage),
+        ("catalog.listProviders", Capability::CatalogRead),
+        ("catalog.listModels", Capability::CatalogRead),
+        ("catalog.listToolModels", Capability::CatalogRead),
+        ("attach", Capability::SessionsRead),
+        ("session.list", Capability::SessionsRead),
+        ("session.search", Capability::SessionsRead),
+        ("session.load", Capability::SessionsRead),
+        ("session.entries-range", Capability::SessionsRead),
+        ("session.find-attachment", Capability::SessionsRead),
+        ("session.new", Capability::SessionsWrite),
+        ("session.select-project", Capability::SessionsWrite),
+        ("session.select-model", Capability::SessionsWrite),
+        ("session.flush", Capability::SessionsWrite),
+        ("session.add-entry", Capability::SessionsWrite),
+        ("session.send", Capability::SessionsWrite),
+        ("session.approve", Capability::SessionsWrite),
+        ("session.stop", Capability::SessionsWrite),
+        ("session.compact", Capability::SessionsWrite),
+        ("session.queue", Capability::SessionsWrite),
+        ("session.answer", Capability::SessionsWrite),
+        ("session.command", Capability::SessionsWrite),
+        ("runtime.save-reasoning", Capability::SessionsWrite),
+        ("runtime.save-show-reasoning", Capability::SessionsWrite),
+        ("runtime.save-approval-mode", Capability::SessionsWrite),
+        ("auto_review.approve", Capability::SessionsWrite),
+        ("ledger.events", Capability::LogsRead),
+        ("ledger.actions", Capability::LogsRead),
+        ("ledger.prune", Capability::HostManage),
+        ("events.retry", Capability::HostManage),
+        ("usage.report", Capability::StatusRead),
+        ("skills.list", Capability::CatalogRead),
+        ("mcp.manage", Capability::SettingsManage),
+        ("schedule.manage", Capability::SettingsManage),
+        ("telegram.status", Capability::SettingsManage),
+        ("telegram.pair", Capability::SettingsManage),
+        ("telegram.test", Capability::SettingsManage),
+        ("logs.tail", Capability::LogsRead),
+        ("logs.query", Capability::LogsRead),
+        ("logs.set-level", Capability::SettingsManage),
+        ("audit.query", Capability::LogsRead),
+        ("notifications.emit", Capability::Notifications),
+        ("notifications.list", Capability::Notifications),
+        ("notifications.mark-read", Capability::Notifications),
+        ("sessions.prune", Capability::HostManage),
+        ("daemon.install", Capability::HostManage),
+        ("daemon.uninstall", Capability::HostManage),
+    ];
+    assert_eq!(
+        expected.len(),
+        ACTIONS.len(),
+        "the pin covers the whole catalog: add the new action's row"
+    );
+    for (name, capability) in expected {
+        let action = find(name).unwrap_or_else(|| panic!("{name} is catalogued"));
+        assert_eq!(
+            action.capability, *capability,
+            "{name} must require {capability:?}"
+        );
+    }
+
+    // The key spellings themselves are part of the wire and of role data.
+    let spellings: BTreeSet<&str> = Capability::ALL
+        .iter()
+        .copied()
+        .map(Capability::as_str)
+        .collect();
+    assert_eq!(
+        spellings,
+        [
+            "sessions.write",
+            "sessions.read",
+            "settings.manage",
+            "host.manage",
+            "users.manage",
+            "keys.manage",
+            "logs.read",
+            "catalog.read",
+            "status.read",
+            "notifications",
+            "self",
+        ]
+        .into_iter()
+        .collect::<BTreeSet<&str>>()
+    );
+    assert_eq!(
+        spellings.len(),
+        Capability::ALL.len(),
+        "key spellings must be unique"
+    );
+}
+
+#[test]
 fn an_entry_renders_as_the_reference_shape() {
     let action = find("admin.create").unwrap();
     let json = action.to_json();
@@ -146,6 +258,7 @@ fn an_entry_renders_as_the_reference_shape() {
     assert_eq!(json["exposure"], "local");
     assert_eq!(json["mutates"], true);
     assert_eq!(json["viewOnly"], false);
+    assert_eq!(json["capability"], "users.manage");
     assert_eq!(json["streams"], false);
     assert_eq!(
         find("attach").unwrap().to_json()["streams"],
@@ -161,27 +274,33 @@ fn an_entry_renders_as_the_reference_shape() {
 
 #[test]
 fn entries_without_subcommands_keep_their_exact_json_shape() {
-    let expected = |name: &str, exposure: &str, mutates: bool, view_only: bool, streams: bool| {
+    let expected = |name: &str,
+                    exposure: &str,
+                    mutates: bool,
+                    view_only: bool,
+                    capability: &str,
+                    streams: bool| {
         json!({
             "name": name,
             "exposure": exposure,
             "mutates": mutates,
             "viewOnly": view_only,
+            "capability": capability,
             "streams": streams,
         })
     };
 
     assert_eq!(
-        Action::new("legacy", Remote, false, true).to_json(),
-        expected("legacy", "remote", false, true, false)
+        Action::new("legacy", Remote, false, true, Capability::StatusRead).to_json(),
+        expected("legacy", "remote", false, true, "status.read", false)
     );
     assert_eq!(
         find("admin.create").unwrap().to_json(),
-        expected("admin.create", "local", true, false, false)
+        expected("admin.create", "local", true, false, "users.manage", false)
     );
     assert_eq!(
         find("attach").unwrap().to_json(),
-        expected("attach", "remote", false, false, true)
+        expected("attach", "remote", false, false, "sessions.read", true)
     );
     for action in ACTIONS {
         if action.commands.is_none() {
@@ -193,6 +312,7 @@ fn entries_without_subcommands_keep_their_exact_json_shape() {
                     action.exposure.as_str(),
                     action.mutates,
                     action.view_only,
+                    action.capability.as_str(),
                     action.streams,
                 ),
                 "{} must not gain fields",
@@ -332,7 +452,7 @@ fn command_metadata_is_opt_in_and_keeps_action_fields() {
         CommandExposure::new("read", Remote, false),
         CommandExposure::new("write", Local, true),
     ];
-    let rendered = Action::new("example", Remote, true, false)
+    let rendered = Action::new("example", Remote, true, false, Capability::SettingsManage)
         .with_commands(COMMANDS)
         .to_json();
     let mut expected = json!({
@@ -340,6 +460,7 @@ fn command_metadata_is_opt_in_and_keeps_action_fields() {
         "exposure": "remote",
         "mutates": true,
         "viewOnly": false,
+        "capability": "settings.manage",
         "streams": false,
     });
     expected["commands"] = json!({
