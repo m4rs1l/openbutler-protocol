@@ -264,6 +264,22 @@ pub const EVENTS: &[LogEvent] = &[
         name: "audit.refused",
         description: "A connection asked for something its authority does not cover.",
     },
+    LogEvent {
+        name: "audit.user_added",
+        description: "An account was created with a role.",
+    },
+    LogEvent {
+        name: "audit.user_removed",
+        description: "An account, its device sessions and its ownership rows were removed.",
+    },
+    LogEvent {
+        name: "audit.user_disabled",
+        description: "An account was signed off and its device sessions revoked.",
+    },
+    LogEvent {
+        name: "audit.user_enabled",
+        description: "A disabled account was signed back in.",
+    },
 ];
 
 /// The catalog entry for `name`, or `None`.
