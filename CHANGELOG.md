@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `admin.backup` moved from local to remote exposure: the snapshot belongs
+  to the backend that holds the data, wherever that backend runs. A client
+  asks its own backend (auto-discovered on this machine, or the one it
+  connected to), and the daemon decides - there is no client-side notion of
+  a "local only" target.
+
 ## [0.0.2] - 2026-12-01
 
 ### Added
