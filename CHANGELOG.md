@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `Capability` key on every catalog entry: each action now declares the
   one capability key it requires (`sessions.write`, `settings.manage`,
-  `host.manage`, ... — 61 actions, 11 keys, exact mapping pinned by a test).
+  `host.manage`, ... — 66 actions, 11 keys, exact mapping pinned by a test).
   Roles are named bundles of these keys and permission checks ask for a key,
   never for a role name, so new roles stay pure data. The key is a required
   constructor parameter: an action cannot be declared without one.
@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   actor when a signed-in session acted. Absent on old records and on the
   host pipe, with a serialization skip that keeps every pre-existing chain
   hash verifiable.
+- The account surface (`user.*`): `user.list` (remote, read-only, not
+  view-only) plus `user.add`, `user.remove`, `user.disable` and
+  `user.enable` (remote, mutating) — all five carrying `users.manage`, so
+  managing who may sign in sits behind one capability key.
 
 ## [0.0.3] - 2026-12-01
 

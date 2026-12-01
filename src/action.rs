@@ -299,6 +299,13 @@ pub const ACTIONS: &[Action] = &[
     // Accounts, keys and permissions.
     Action::new("admin.create", Local, true, false, Capability::UsersManage),
     Action::new("admin.backup", Remote, true, false, Capability::HostManage),
+    // User accounts: who may sign in, and with which role (account
+    // management itself needs `users.manage`).
+    Action::new("user.list", Remote, false, false, Capability::UsersManage),
+    Action::new("user.add", Remote, true, false, Capability::UsersManage),
+    Action::new("user.remove", Remote, true, false, Capability::UsersManage),
+    Action::new("user.disable", Remote, true, false, Capability::UsersManage),
+    Action::new("user.enable", Remote, true, false, Capability::UsersManage),
     Action::new("keys.list", Remote, false, true, Capability::KeysManage),
     Action::new("keys.add", Remote, true, false, Capability::KeysManage),
     Action::new("keys.remove", Remote, true, false, Capability::KeysManage),
