@@ -239,6 +239,27 @@ fn schedule_manage_publishes_its_read_and_mutating_commands() {
 }
 
 #[test]
+fn notifications_actions_carry_their_authority() {
+    let emit = find("notifications.emit").expect("notifications.emit is catalogued");
+    assert_eq!(emit.exposure, Remote, "any signed-in client may notify");
+    assert!(emit.mutates, "it writes the inbox");
+    assert!(
+        !emit.view_only,
+        "a view-only session must not push notifications"
+    );
+
+    let list = find("notifications.list").expect("notifications.list is catalogued");
+    assert_eq!(list.exposure, Remote);
+    assert!(!list.mutates, "reading the inbox changes nothing");
+    assert!(list.view_only, "a read-only session may read the inbox");
+
+    let read = find("notifications.mark-read").expect("notifications.mark-read is catalogued");
+    assert_eq!(read.exposure, Remote);
+    assert!(read.mutates, "it writes read_at");
+    assert!(!read.view_only, "marking read is a write");
+}
+
+#[test]
 fn only_real_subcommand_differences_are_published() {
     let with_commands: Vec<&str> = ACTIONS
         .iter()

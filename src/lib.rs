@@ -30,6 +30,7 @@ pub mod error;
 pub mod eventlog;
 pub mod frame;
 pub mod ledger;
+pub mod notifications;
 pub mod payload;
 pub mod runtime;
 pub mod screen;

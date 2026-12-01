@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The notification contract (`notifications`): the `NotificationView`
+  shape, the three human attention levels (`info`/`warn`/`error`), the
+  `category.thing` kind rule and the title/body/dedupe ceilings — one
+  inbox surface for every producer and reader.
+- The `notifications.emit` action (remote, mutating, not view-only): any
+  signed-in session may put a notification in the inbox; a view-only
+  session may not.
+- The `notifications.list` action (remote, read-only, view-only): the
+  inbox with its unread count, readable by a read-only session.
+- The `notifications.mark-read` action (remote, mutating): one id or the
+  whole inbox.
+
 ### Changed
 
 - `admin.backup` moved from local to remote exposure: the snapshot belongs
