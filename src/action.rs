@@ -296,6 +296,13 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::SettingsManage,
     ),
+    Action::new(
+        "settings.set-update",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     // Accounts, keys and permissions.
     Action::new("admin.create", Local, true, false, Capability::UsersManage),
     Action::new("admin.backup", Remote, true, false, Capability::HostManage),

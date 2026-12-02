@@ -203,6 +203,7 @@ fn every_action_declares_a_capability() {
         ("logs.tail", Capability::LogsRead),
         ("logs.query", Capability::LogsRead),
         ("logs.set-level", Capability::SettingsManage),
+        ("settings.set-update", Capability::SettingsManage),
         ("audit.query", Capability::LogsRead),
         ("notifications.emit", Capability::Notifications),
         ("notifications.list", Capability::Notifications),

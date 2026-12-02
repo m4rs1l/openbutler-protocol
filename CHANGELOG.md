@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in the host's own `status` answer, so a client renders the surface it may
   show from the host instead of guessing from the catalog (defaulted and
   skipped while empty; both generations round-trip in the pinned test).
+- `settings.set-update` (remote, mutating, `settings.manage`): the update
+  retrieval switch over the wire — `{enabled: true|false}` saves
+  `updateEnabled` through the settings pair and reloads the live copy, so
+  an admin flips patch retrieval from any client, not only the host's
+  editor.
 
 ## [0.0.3] - 2026-12-01
 
