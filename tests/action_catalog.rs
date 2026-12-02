@@ -210,6 +210,7 @@ fn every_action_declares_a_capability() {
         ("sessions.prune", Capability::HostManage),
         ("daemon.install", Capability::HostManage),
         ("daemon.uninstall", Capability::HostManage),
+        ("daemon.update", Capability::HostManage),
     ];
     assert_eq!(
         expected.len(),

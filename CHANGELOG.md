@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `daemon.update` (remote, mutating, `host.manage`): the update command as
+  one host-side pipeline - a synchronized check against the release index,
+  the download it stages when a patch is newer, and the swap applied to the
+  running host itself. The operator runs the command from anywhere; the host
+  stops, keeps the previous binary as `.old`, spawns the new build (the
+  start lock holds the newcomer until the old host exits) and answers before
+  shutting down.
+
 - The `Capability` key on every catalog entry: each action now declares the
   one capability key it requires (`sessions.write`, `settings.manage`,
   `host.manage`, ... — 66 actions, 11 keys, exact mapping pinned by a test).

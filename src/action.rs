@@ -592,6 +592,10 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::HostManage,
     ),
+    // One command, host-side: the synchronized check, the download it
+    // stages, and the swap the running host applies to itself (the
+    // operator never reaches for a shell on the host).
+    Action::new("daemon.update", Remote, true, false, Capability::HostManage),
 ];
 
 /// The catalog entry for `name`, or `None` when the name is not an action.
