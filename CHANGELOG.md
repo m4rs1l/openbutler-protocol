@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an admin flips patch retrieval from any client, not only the host's
   editor.
 
+### Removed
+
+- `session.select-project` and the `projects.json` registry it bound from:
+  the action left the catalog (its capability pin and docs row went with
+  it); the record's `SessionProject` field stays for sessions that carry
+  one.
+
 ## [0.0.3] - 2026-12-01
 
 ### Added

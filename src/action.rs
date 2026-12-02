@@ -397,13 +397,6 @@ pub const ACTIONS: &[Action] = &[
         Capability::SessionsWrite,
     ),
     Action::new(
-        "session.select-project",
-        Remote,
-        true,
-        false,
-        Capability::SessionsWrite,
-    ),
-    Action::new(
         "session.select-model",
         Remote,
         true,

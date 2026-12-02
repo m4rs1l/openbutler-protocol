@@ -174,7 +174,6 @@ fn every_action_declares_a_capability() {
         ("session.entries-range", Capability::SessionsRead),
         ("session.find-attachment", Capability::SessionsRead),
         ("session.new", Capability::SessionsWrite),
-        ("session.select-project", Capability::SessionsWrite),
         ("session.select-model", Capability::SessionsWrite),
         ("session.flush", Capability::SessionsWrite),
         ("session.add-entry", Capability::SessionsWrite),
