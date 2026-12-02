@@ -39,4 +39,33 @@ pub struct DaemonStatus {
     /// shape; a client prints it and decides nothing.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lines: Vec<ScreenLine>,
+    /// The capability keys the acting account holds: the host's answer to
+    /// "what does this connection see", so a client renders its surface
+    /// from the host instead of guessing from the catalog. Defaulted and
+    /// skipped while empty so an older host round-trips untouched.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub capabilities: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+
+    /// A host that predates the field answers untouched (deny-by-default
+    /// clients fall back to the catalog), and a host that reports the keys
+    /// carries them verbatim.
+    #[test]
+    fn the_capability_list_round_trips_both_generations() {
+        let legacy = r#"{"pid":7,"startedAt":"t","connectedClients":1}"#;
+        let status: DaemonStatus = serde_json::from_str(legacy).expect("legacy shape");
+        assert!(status.capabilities.is_empty());
+
+        let current = r#"{"pid":7,"startedAt":"t","connectedClients":1,"capabilities":["sessions.read","status.read"]}"#;
+        let status: DaemonStatus = serde_json::from_str(current).expect("current shape");
+        assert_eq!(status.capabilities, ["sessions.read", "status.read"]);
+        let encoded = serde_json::to_string(&status).expect("encodes");
+        assert!(encoded.contains("capabilities"));
+    }
 }

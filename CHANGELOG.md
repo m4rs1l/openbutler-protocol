@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   view-only) plus `user.add`, `user.remove`, `user.disable` and
   `user.enable` (remote, mutating) — all five carrying `users.manage`, so
   managing who may sign in sits behind one capability key.
+- `DaemonStatus.capabilities`: the acting account's capability keys travel
+  in the host's own `status` answer, so a client renders the surface it may
+  show from the host instead of guessing from the catalog (defaulted and
+  skipped while empty; both generations round-trip in the pinned test).
 
 ## [0.0.3] - 2026-12-01
 
