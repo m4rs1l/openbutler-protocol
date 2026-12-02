@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.0.4] - 2026-12-02
+## [0.0.5] - 2026-12-03
 
 ### Added
 
@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stops, keeps the previous binary as `.old`, spawns the new build (the
   start lock holds the newcomer until the old host exits) and answers before
   shutting down.
+
+## [0.0.4] - 2026-12-02
+
+### Added
 
 - The `Capability` key on every catalog entry: each action now declares the
   one capability key it requires (`sessions.write`, `settings.manage`,
