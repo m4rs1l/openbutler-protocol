@@ -2,9 +2,9 @@
   "matches": [
     {
       "sessionId": "ses-DEADBEEF1",
-      "entry": 1246,
+      "entry": 12,
       "kind": "user",
-      "snippet": "…the storage ceiling notes [how many] gb does it need?…",
+      "snippet": "…quantum computing needs more memory [for] this model…",
       "score": 8.31,
       "tier": "phrase",
       "title": "Quantum notes",
@@ -23,7 +23,7 @@
     },
     {
       "tone": "plain",
-      "text": "ses-DEADBEEF1  1246  user       …the storage ceiling notes…"
+      "text": "ses-DEADBEEF1  12  user       …quantum computing needs more memory…"
     },
     {
       "tone": "info",

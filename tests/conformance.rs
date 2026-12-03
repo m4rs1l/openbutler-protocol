@@ -941,9 +941,12 @@ fn a_session_search_answer_round_trips() {
     assert_eq!(answer.total, 1);
     assert_eq!(answer.matches.len(), 1);
     assert_eq!(answer.matches[0].session_id, "ses-DEADBEEF1");
-    assert_eq!(answer.matches[0].entry, 1246);
+    assert_eq!(answer.matches[0].entry, 12);
     assert_eq!(answer.matches[0].tier, "phrase");
-    assert_eq!(answer.terms, vec!["quantum".to_owned(), "computing".to_owned()]);
+    assert_eq!(
+        answer.terms,
+        vec!["quantum".to_owned(), "computing".to_owned()]
+    );
     assert_eq!(answer.dropped, vec!["the".to_owned(), "and".to_owned()]);
     assert!(!answer.truncated);
     assert_eq!(answer.lines.len(), 3);
