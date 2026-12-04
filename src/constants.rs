@@ -49,6 +49,14 @@ pub const RECONNECT_BACKOFF_BASE_MS: u64 = 250;
 pub const RECONNECT_BACKOFF_CAP_MS: u64 = 5_000;
 pub const RECONNECT_BACKOFF_MAX_EXPONENT: u32 = 5;
 
+/// The endpoints, as one source of truth: every crate, test and script
+/// reads these instead of carrying the digits themselves. IANA leaves
+/// 8314-8319 unassigned - `DEFAULT_LISTEN_PORT` is the host's own door,
+/// `DEFAULT_CONTROL_PLANE_PORT` the supervisor's (the W6 plane), fixed
+/// beside each other as a product default, never derived at runtime.
+pub const DEFAULT_LISTEN_PORT: u16 = 8317;
+pub const DEFAULT_CONTROL_PLANE_PORT: u16 = 8318;
+
 /// Remote pairing (`daemon-pairing.test.ts`): 12 hex characters, five minutes,
 /// one outstanding code held in host memory only. Legacy: removed with the
 /// `pair` frame when the host switches to accounts.
@@ -86,3 +94,14 @@ pub const MAX_ENTRIES_RANGE_LIMIT: u32 = 200;
 /// Windowed transcripts are a web-only attach option; older hosts ignore it.
 pub const MIN_ENTRIES_WINDOW: u32 = 1;
 pub const MAX_ENTRIES_WINDOW: u32 = 2_000;
+
+#[cfg(test)]
+mod endpoint_defaults {
+    /// The one place the digits are pinned: change them here and every
+    /// consumer follows.
+    #[test]
+    fn the_default_ports_are_pinned_once() {
+        assert_eq!(super::DEFAULT_LISTEN_PORT, 8317);
+        assert_eq!(super::DEFAULT_CONTROL_PLANE_PORT, 8318);
+    }
+}
