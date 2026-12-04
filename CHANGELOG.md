@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `stop` (and its `restart` flag) is a Remote action: the exposure
+  carries it to every admitted connection and the capability decides -
+  an admin may stop or restart the host from anywhere, exactly like
+  restarting Jellyfin from its own panel. Local-only remains for the
+  identity and process actions (`admin.create`, `daemon.install`,
+  `daemon.uninstall`, `logs.tail`, `sessions.prune`,
+  `settings.set-listen`).
+
 ## [0.0.5] - 2026-12-03
 
 ### Added

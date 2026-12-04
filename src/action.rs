@@ -265,7 +265,7 @@ const SCHEDULE_COMMANDS: &[CommandExposure] = &[
 pub const ACTIONS: &[Action] = &[
     // Host state.
     Action::new("status", Remote, false, true, Capability::StatusRead),
-    Action::new("stop", Local, true, false, Capability::HostManage),
+    Action::new("stop", Remote, true, false, Capability::HostManage),
     Action::new("about.report", Remote, false, true, Capability::StatusRead),
     Action::new("config.report", Remote, false, true, Capability::StatusRead),
     Action::new(

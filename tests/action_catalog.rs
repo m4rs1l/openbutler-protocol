@@ -103,7 +103,6 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "logs.tail",
         "sessions.prune",
         "settings.set-listen",
-        "stop",
     ]
     .into_iter()
     .collect();
