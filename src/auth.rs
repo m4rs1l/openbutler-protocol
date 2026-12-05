@@ -30,7 +30,8 @@ use crate::envelope::js_length;
 pub const REMOTE_FIRST_FRAME_REFUSED: &str = "This connection is remote and must authenticate first: send { version, id, action: \"login\", username, password } as the first frame.";
 /// Answer when a session token is unknown, expired, or revoked; the
 /// connection closes.
-pub const SESSION_REFUSED: &str = "Sign-in needed: this device's session is unknown, expired, or revoked. Run openbutler connect again.";
+pub const SESSION_REFUSED: &str =
+    "Sign-in needed: this device's session is unknown, expired, or revoked. Run openbutler login.";
 /// Answer when the account username or password is wrong. It never says which
 /// half was wrong, and an unknown username costs the same verification as a
 /// known one, so the answer and its latency are both useless as an oracle.

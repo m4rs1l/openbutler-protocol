@@ -88,7 +88,7 @@
   ],
   "messages": {
     "firstFrameRefused": "This connection is remote and must authenticate first: send { version, id, action: \"login\", username, password } as the first frame.",
-    "sessionRefused": "Sign-in needed: this device's session is unknown, expired, or revoked. Run openbutler connect again.",
+    "sessionRefused": "Sign-in needed: this device's session is unknown, expired, or revoked. Run openbutler login.",
     "loginFailed": "Sign-in failed: that username or password is not right.",
     "loginThrottled": "Too many sign-in attempts. Wait a minute and try again.",
     "noAccount": "This host has no admin account yet. Create one on the host machine with: openbutler admin create",
