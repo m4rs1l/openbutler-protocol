@@ -86,6 +86,10 @@ pub enum Capability {
     SessionsWrite,
     /// Read the chat sessions.
     SessionsRead,
+    /// See every chat session regardless of ownership: the scope selector
+    /// the session-ownership filter reads (no action declares it - it is
+    /// a question about a connection, not an operation).
+    SessionsAny,
     /// The host's configuration, tool permissions and integrations.
     SettingsManage,
     /// The host process and its maintenance surface.
@@ -112,6 +116,7 @@ impl Capability {
         match self {
             Self::SessionsWrite => "sessions.write",
             Self::SessionsRead => "sessions.read",
+            Self::SessionsAny => "sessions.any",
             Self::SettingsManage => "settings.manage",
             Self::HostManage => "host.manage",
             Self::UsersManage => "users.manage",
@@ -129,6 +134,7 @@ impl Capability {
     pub const ALL: &'static [Capability] = &[
         Self::SessionsWrite,
         Self::SessionsRead,
+        Self::SessionsAny,
         Self::SettingsManage,
         Self::HostManage,
         Self::UsersManage,
@@ -268,6 +274,10 @@ pub const ACTIONS: &[Action] = &[
     Action::new("stop", Remote, true, false, Capability::HostManage),
     // The connection's own session: sign out without touching the account.
     Action::new("auth.logout", Remote, true, false, Capability::Identity),
+    // The caller's own device sessions: who signed in, and the door out -
+    // the stolen-token recovery a user can run from any of their devices.
+    Action::new("device.list", Remote, false, true, Capability::Identity),
+    Action::new("device.revoke", Remote, true, false, Capability::Identity),
     Action::new("about.report", Remote, false, true, Capability::StatusRead),
     Action::new("config.report", Remote, false, true, Capability::StatusRead),
     Action::new(
