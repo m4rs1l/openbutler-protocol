@@ -266,6 +266,8 @@ pub const ACTIONS: &[Action] = &[
     // Host state.
     Action::new("status", Remote, false, true, Capability::StatusRead),
     Action::new("stop", Remote, true, false, Capability::HostManage),
+    // The connection's own session: sign out without touching the account.
+    Action::new("auth.logout", Remote, true, false, Capability::Identity),
     Action::new("about.report", Remote, false, true, Capability::StatusRead),
     Action::new("config.report", Remote, false, true, Capability::StatusRead),
     Action::new(

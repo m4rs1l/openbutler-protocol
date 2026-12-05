@@ -145,6 +145,7 @@ fn every_action_declares_a_capability() {
     let expected: &[(&str, Capability)] = &[
         ("status", Capability::StatusRead),
         ("stop", Capability::HostManage),
+        ("auth.logout", Capability::Identity),
         ("about.report", Capability::StatusRead),
         ("config.report", Capability::StatusRead),
         ("settings.reload", Capability::SettingsManage),
