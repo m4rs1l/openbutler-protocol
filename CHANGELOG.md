@@ -5,7 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.6] - 2026-12-05
+
+### Added
+
+- `DEFAULT_LISTEN_PORT` (8317) and `DEFAULT_CONTROL_PLANE_PORT` (8318),
+  exported at the crate root: the product's default endpoints pinned
+  once, so door and plane addresses cannot drift between the clients
+  and the host.
+- `AccountFile`: the account username moved out of `BackendTarget` into
+  its own record - registration says where, the account says who, and a
+  legacy target that still carries the username keeps loading (the
+  unknown key is ignored) until the next sign-in writes the split.
+- `auth.logout` (remote, mutating, `self`): the acting connection signs
+  itself out - the host revokes the device session behind its token in
+  the same call. The key exists for exactly this: every account signs
+  out of its own sessions.
 
 ### Changed
 
@@ -16,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   identity and process actions (`admin.create`, `daemon.install`,
   `daemon.uninstall`, `logs.tail`, `sessions.prune`,
   `settings.set-listen`).
+- A refused session now points at `openbutler login`: registration and
+  sign-in are two acts, and the sentence names the one that fits.
 
 ## [0.0.5] - 2026-12-03
 
