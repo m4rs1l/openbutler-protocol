@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `whoami` answers who this connection is: the account (or the machine
+  on the pipe), its role, and the door it came through - the identity
+  line a client prints for the operator, behind the `self` key.
+
 ### Removed
 
 - `admin.create` is gone: account creation is one surface. The first

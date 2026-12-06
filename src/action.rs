@@ -271,6 +271,7 @@ const SCHEDULE_COMMANDS: &[CommandExposure] = &[
 pub const ACTIONS: &[Action] = &[
     // Host state.
     Action::new("status", Remote, false, true, Capability::StatusRead),
+    Action::new("whoami", Remote, false, true, Capability::Identity),
     Action::new("stop", Remote, true, false, Capability::HostManage),
     // The connection's own session: sign out without touching the account.
     Action::new("auth.logout", Remote, true, false, Capability::Identity),

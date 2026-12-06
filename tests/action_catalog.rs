@@ -70,6 +70,7 @@ fn admission_steps_are_not_actions() {
 fn the_catalog_serves_every_domain_the_host_exposes() {
     for name in [
         "status",
+        "whoami",
         "session.list",
         "session.search",
         "session.send",
@@ -138,11 +139,12 @@ fn only_attach_opens_a_live_stream() {
 
 #[test]
 fn every_action_declares_a_capability() {
-    // The contract at full detail: 61 actions, 11 keys, exact mapping. A
+    // The contract at full detail: 62 actions, 11 keys, exact mapping. A
     // capability reassignment is a permission change, so it must fail here
     // rather than land inside an unrelated refactor.
     let expected: &[(&str, Capability)] = &[
         ("status", Capability::StatusRead),
+        ("whoami", Capability::Identity),
         ("stop", Capability::HostManage),
         ("auth.logout", Capability::Identity),
         ("device.list", Capability::Identity),
@@ -394,6 +396,7 @@ fn reporting_actions_are_view_only_and_writes_are_not() {
     // lied there would escalate a view-only session into host state.
     for name in [
         "status",
+        "whoami",
         "about.report",
         "config.report",
         "usage.report",
