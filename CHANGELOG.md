@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `daemon.install` / `daemon.uninstall` are renamed to `daemon.enable`
+  / `daemon.disable`: `install` reads as "fetch and set up the program"
+  (apt, brew), while this pair only writes or removes the sign-in
+  entry. The family now speaks the service manager's vocabulary
+  end to end - `start`, `stop`, `restart`, `status`, `enable`,
+  `disable` - and no backward-compat alias carries the old names.
+
 ### Added
 
 - `whoami` answers who this connection is: the account (or the machine

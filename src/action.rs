@@ -596,14 +596,8 @@ pub const ACTIONS: &[Action] = &[
     // Login entry: the one machine change that outlives the process. The
     // host writes it so the guard that refuses a foreign value, the unit
     // text and the Run command line all live beside the host.
-    Action::new("daemon.install", Local, true, false, Capability::HostManage),
-    Action::new(
-        "daemon.uninstall",
-        Local,
-        true,
-        false,
-        Capability::HostManage,
-    ),
+    Action::new("daemon.enable", Local, true, false, Capability::HostManage),
+    Action::new("daemon.disable", Local, true, false, Capability::HostManage),
     // One command, host-side: the synchronized check, the download it
     // stages, and the swap the running host applies to itself (the
     // operator never reaches for a shell on the host).

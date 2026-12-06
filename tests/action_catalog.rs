@@ -98,8 +98,8 @@ fn only_the_calls_that_need_the_machine_are_local() {
         .map(|action| action.name)
         .collect();
     let expected: BTreeSet<&str> = [
-        "daemon.install",
-        "daemon.uninstall",
+        "daemon.enable",
+        "daemon.disable",
         "logs.tail",
         "sessions.prune",
         "settings.set-listen",
@@ -210,8 +210,8 @@ fn every_action_declares_a_capability() {
         ("notifications.list", Capability::Notifications),
         ("notifications.mark-read", Capability::Notifications),
         ("sessions.prune", Capability::HostManage),
-        ("daemon.install", Capability::HostManage),
-        ("daemon.uninstall", Capability::HostManage),
+        ("daemon.enable", Capability::HostManage),
+        ("daemon.disable", Capability::HostManage),
         ("daemon.update", Capability::HostManage),
     ];
     assert_eq!(
@@ -261,9 +261,9 @@ fn every_action_declares_a_capability() {
 
 #[test]
 fn an_entry_renders_as_the_reference_shape() {
-    let action = find("daemon.install").unwrap();
+    let action = find("daemon.enable").unwrap();
     let json = action.to_json();
-    assert_eq!(json["name"], "daemon.install");
+    assert_eq!(json["name"], "daemon.enable");
     assert_eq!(json["exposure"], "local");
     assert_eq!(json["mutates"], true);
     assert_eq!(json["viewOnly"], false);
@@ -304,7 +304,7 @@ fn entries_without_subcommands_keep_their_exact_json_shape() {
         expected("legacy", "remote", false, true, "status.read", false)
     );
     assert_eq!(
-        find("daemon.install").unwrap().to_json()["capability"],
+        find("daemon.enable").unwrap().to_json()["capability"],
         "host.manage"
     );
     assert_eq!(
