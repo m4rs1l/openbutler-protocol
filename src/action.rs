@@ -316,7 +316,6 @@ pub const ACTIONS: &[Action] = &[
         Capability::SettingsManage,
     ),
     // Accounts, keys and permissions.
-    Action::new("admin.create", Local, true, false, Capability::UsersManage),
     Action::new("admin.backup", Remote, true, false, Capability::HostManage),
     // User accounts: who may sign in, and with which role (account
     // management itself needs `users.manage`).

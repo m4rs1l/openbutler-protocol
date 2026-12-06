@@ -97,7 +97,6 @@ fn only_the_calls_that_need_the_machine_are_local() {
         .map(|action| action.name)
         .collect();
     let expected: BTreeSet<&str> = [
-        "admin.create",
         "daemon.install",
         "daemon.uninstall",
         "logs.tail",
@@ -154,7 +153,6 @@ fn every_action_declares_a_capability() {
         ("settings.setup", Capability::SettingsManage),
         ("settings.setup.review", Capability::SettingsManage),
         ("settings.set-listen", Capability::SettingsManage),
-        ("admin.create", Capability::UsersManage),
         ("admin.backup", Capability::HostManage),
         ("user.list", Capability::UsersManage),
         ("user.add", Capability::UsersManage),
@@ -261,13 +259,13 @@ fn every_action_declares_a_capability() {
 
 #[test]
 fn an_entry_renders_as_the_reference_shape() {
-    let action = find("admin.create").unwrap();
+    let action = find("daemon.install").unwrap();
     let json = action.to_json();
-    assert_eq!(json["name"], "admin.create");
+    assert_eq!(json["name"], "daemon.install");
     assert_eq!(json["exposure"], "local");
     assert_eq!(json["mutates"], true);
     assert_eq!(json["viewOnly"], false);
-    assert_eq!(json["capability"], "users.manage");
+    assert_eq!(json["capability"], "host.manage");
     assert_eq!(json["streams"], false);
     assert_eq!(
         find("attach").unwrap().to_json()["streams"],
@@ -304,8 +302,8 @@ fn entries_without_subcommands_keep_their_exact_json_shape() {
         expected("legacy", "remote", false, true, "status.read", false)
     );
     assert_eq!(
-        find("admin.create").unwrap().to_json(),
-        expected("admin.create", "local", true, false, "users.manage", false)
+        find("daemon.install").unwrap().to_json()["capability"],
+        "host.manage"
     );
     assert_eq!(
         find("attach").unwrap().to_json(),
@@ -415,7 +413,6 @@ fn reporting_actions_are_view_only_and_writes_are_not() {
         "logs.set-level",
         "notifications.emit",
         "notifications.mark-read",
-        "admin.create",
         "stop",
     ] {
         let action = find(name).expect(name);

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- `admin.create` is gone: account creation is one surface. The first
+  account on an empty host becomes the admin through `user.add`
+  whatever role the payload asks for; later accounts take the role they
+  are given.
+
 ### Added
 
 - `sessions.any`: the scope key the session-ownership filter reads - an
