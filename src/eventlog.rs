@@ -233,10 +233,6 @@ pub const EVENTS: &[LogEvent] = &[
         description: "A remote login attempt answered; see result (ok, denied, failed).",
     },
     LogEvent {
-        name: "audit.admin_created",
-        description: "The admin account was created on the host machine.",
-    },
-    LogEvent {
         name: "audit.key_changed",
         description: "A provider API key was added or removed.",
     },

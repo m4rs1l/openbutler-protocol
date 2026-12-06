@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `admin.create` is gone: account creation is one surface. The first
   account on an empty host becomes the admin through `user.add`
   whatever role the payload asks for; later accounts take the role they
-  are given.
+  are given. Its `audit.admin_created` event leaves the catalogue with
+  it — `user.add` records `audit.user_added` either way.
 
 ### Added
 
