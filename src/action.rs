@@ -322,6 +322,7 @@ pub const ACTIONS: &[Action] = &[
     // management itself needs `users.manage`).
     Action::new("user.list", Remote, false, false, Capability::UsersManage),
     Action::new("user.add", Remote, true, false, Capability::UsersManage),
+    Action::new("user.passwd", Remote, true, false, Capability::Identity),
     Action::new("user.remove", Remote, true, false, Capability::UsersManage),
     Action::new("user.disable", Remote, true, false, Capability::UsersManage),
     Action::new("user.enable", Remote, true, false, Capability::UsersManage),

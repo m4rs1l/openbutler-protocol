@@ -161,6 +161,7 @@ fn every_action_declares_a_capability() {
         ("user.remove", Capability::UsersManage),
         ("user.disable", Capability::UsersManage),
         ("user.enable", Capability::UsersManage),
+        ("user.passwd", Capability::Identity),
         ("keys.list", Capability::KeysManage),
         ("keys.add", Capability::KeysManage),
         ("keys.remove", Capability::KeysManage),

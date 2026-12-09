@@ -265,6 +265,10 @@ pub const EVENTS: &[LogEvent] = &[
         description: "An account was created with a role.",
     },
     LogEvent {
+        name: "audit.password_changed",
+        description: "An account changed its own password.",
+    },
+    LogEvent {
         name: "audit.user_removed",
         description: "An account, its device sessions and its ownership rows were removed.",
     },
