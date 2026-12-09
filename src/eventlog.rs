@@ -265,6 +265,10 @@ pub const EVENTS: &[LogEvent] = &[
         description: "An account container was created, started, stopped or inspected.",
     },
     LogEvent {
+        name: "audit.root_warning_ack",
+        description: "The owner acknowledged the informed root warning for a workspace.",
+    },
+    LogEvent {
         name: "audit.user_added",
         description: "An account was created with a role.",
     },
