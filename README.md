@@ -6,6 +6,9 @@ types. Shapes only — every rule, validation and computation lives in
 the daemon; this crate defines what the messages look like and nothing
 else.
 
+OpenButler as a product lives in the
+[umbrella repository](https://github.com/m4rs1l/openbutler).
+
 ## Contract rules
 
 - Field names and JSON shapes are stable at the schema level: changing
