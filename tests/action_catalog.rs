@@ -103,6 +103,7 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "logs.tail",
         "sessions.prune",
         "settings.set-listen",
+        "sandbox",
     ]
     .into_iter()
     .collect();
@@ -214,6 +215,7 @@ fn every_action_declares_a_capability() {
         ("daemon.enable", Capability::HostManage),
         ("daemon.disable", Capability::HostManage),
         ("daemon.update", Capability::HostManage),
+        ("sandbox", Capability::HostManage),
     ];
     assert_eq!(
         expected.len(),

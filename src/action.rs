@@ -599,6 +599,10 @@ pub const ACTIONS: &[Action] = &[
     // text and the Run command line all live beside the host.
     Action::new("daemon.enable", Local, true, false, Capability::HostManage),
     Action::new("daemon.disable", Local, true, false, Capability::HostManage),
+    // The account's agent container: create/start/stop/inspect/logs go
+    // through the control plane, the only process that holds the docker
+    // socket (spec phase 4). Payloads are validated before any call.
+    Action::new("sandbox", Local, true, false, Capability::HostManage),
     // One command, host-side: the synchronized check, the download it
     // stages, and the swap the running host applies to itself (the
     // operator never reaches for a shell on the host).
