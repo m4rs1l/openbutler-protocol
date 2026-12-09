@@ -46,6 +46,11 @@ pub const NO_ACCOUNT: &str = "This host has no admin account yet. Create one on 
 /// Answer when the account already holds the maximum number of devices.
 pub const TOO_MANY_DEVICES: &str = "This account already has 10 devices. Revoke one on the host with: openbutler device revoke <id>";
 
+/// A repeat sign-in from a device that already holds a live session:
+/// one session per device, and the sign-out is the remedy.
+pub const ALREADY_SIGNED_IN: &str =
+    "Already signed in on that device; sign out first (openbutler logout).";
+
 /// Legacy: answer when the pairing code is wrong, expired, or already
 /// consumed. Removed with the `pair` frame.
 pub const PAIR_FAILED: &str = "Pairing failed: that code is wrong, expired, or already used.";
