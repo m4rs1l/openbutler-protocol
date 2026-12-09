@@ -111,3 +111,27 @@ fn session_meta_without_a_workspace_id_parses() {
         serde_json::from_value(bound).expect("bound meta parses");
     assert_eq!(parsed.workspace_id.as_deref(), Some("wsk-00000001"));
 }
+
+#[test]
+fn the_attach_request_carries_an_optional_origin_id() {
+    use openbutler_protocol::session::AttachSelection;
+
+    // With originId: the selection round-trips on the wire.
+    let with = json!({"workspaceRoot": "/home/u/project", "originId": "machine-b"});
+    let selection: AttachSelection = serde_json::from_value(with).expect("decodes");
+    assert_eq!(selection.origin_id.as_deref(), Some("machine-b"));
+    let value = serde_json::to_value(&selection).expect("encodes");
+    assert_eq!(value["originId"], json!("machine-b"));
+    assert_eq!(value["workspaceRoot"], json!("/home/u/project"));
+
+    // Without it: absent stays absent - additive wire, older clients
+    // and older daemons keep parsing.
+    let without: AttachSelection =
+        serde_json::from_value(json!({"workspaceRoot": "/home/u/project"})).expect("decodes");
+    assert!(without.origin_id.is_none());
+    let value = serde_json::to_value(&without).expect("encodes");
+    assert!(
+        value.get("originId").is_none(),
+        "an absent origin never rides the wire"
+    );
+}

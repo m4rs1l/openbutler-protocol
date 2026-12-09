@@ -30,4 +30,4 @@ pub use view::{
     SessionEntriesRange, SessionListAnswer, SessionMeta, SessionRecordWindow, SessionSummary,
     SessionView,
 };
-pub use workspace::{ExecutionHost, WorkspaceKind, WorkspaceView};
+pub use workspace::{AttachSelection, ExecutionHost, WorkspaceKind, WorkspaceView};

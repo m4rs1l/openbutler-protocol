@@ -45,3 +45,19 @@ pub struct WorkspaceView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root_warning_ack: Option<i64>,
 }
+
+/// The workspace choice an attach request carries (spec: remote client
+/// executor, faz8a task2). Both keys are optional and additive: a client
+/// that names no folder and no origin attaches exactly as before, and a
+/// daemon that predates `originId` ignores it.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachSelection {
+    /// The folder picked at session start (absent = no selection).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspace_root: Option<String>,
+    /// The machine the folder lives on (absent = the daemon stamps its
+    /// own machine id). Opaque, at most64 ASCII bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin_id: Option<String>,
+}
