@@ -85,6 +85,10 @@ pub struct SessionMeta {
         rename = "workspaceRoot"
     )]
     pub workspace_root: Option<String>,
+    /// The workspace record this session binds to; absent on records
+    /// saved before workspace records existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspace_id: Option<String>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",

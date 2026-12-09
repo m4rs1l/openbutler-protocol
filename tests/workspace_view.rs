@@ -48,3 +48,26 @@ fn execution_host_refuses_an_unknown_wire_value() {
         "only selected|scratch"
     );
 }
+
+#[test]
+fn session_meta_without_a_workspace_id_parses() {
+    // A pre-workspace record: the field is optional on disk. The wire
+    // flattens meta into the session object, so `entries` steps aside.
+    let fixture = include_str!("../conformance/attach-result.json");
+    let value: serde_json::Value = serde_json::from_str(fixture).expect("fixture");
+    let mut session = value["snapshot"]["session"].clone();
+    session
+        .as_object_mut()
+        .expect("session object")
+        .remove("entries");
+    let parsed: openbutler_protocol::session::SessionMeta =
+        serde_json::from_value(session.clone()).expect("old meta parses");
+    assert!(parsed.workspace_id.is_none());
+
+    // And a bound session carries it.
+    let mut bound = session;
+    bound["workspaceId"] = json!("wsk-00000001");
+    let parsed: openbutler_protocol::session::SessionMeta =
+        serde_json::from_value(bound).expect("bound meta parses");
+    assert_eq!(parsed.workspace_id.as_deref(), Some("wsk-00000001"));
+}
