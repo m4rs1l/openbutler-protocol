@@ -11,12 +11,25 @@ fn workspace_view_serialises_its_wire_values() {
         host: ExecutionHost::Client,
         kind: WorkspaceKind::Selected,
         root: "C:/work/project".to_owned(),
+        root_warning_ack: None,
     };
     let value = serde_json::to_value(&view).expect("view serialises");
     assert_eq!(value["id"], json!("wsk-00000001"));
     assert_eq!(value["host"], json!("client"));
     assert_eq!(value["kind"], json!("selected"));
     assert_eq!(value["root"], json!("C:/work/project"));
+    assert!(
+        value.get("rootWarningAck").is_none(),
+        "an unacknowledged root omits the field entirely"
+    );
+
+    // With an ack the field rides along (additive wire).
+    let acked = WorkspaceView {
+        root_warning_ack: Some(1_700_000_000_000),
+        ..view
+    };
+    let value = serde_json::to_value(&acked).expect("view serialises");
+    assert_eq!(value["rootWarningAck"], json!(1_700_000_000_000_i64));
 }
 
 #[test]
@@ -48,6 +61,7 @@ fn an_attach_result_with_a_workspace_carries_the_key() {
             host: ExecutionHost::Client,
             kind: WorkspaceKind::Selected,
             root: "C:/work/project".to_owned(),
+            root_warning_ack: None,
         }),
         ..attach
     };

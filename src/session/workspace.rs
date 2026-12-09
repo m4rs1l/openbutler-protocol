@@ -40,4 +40,8 @@ pub struct WorkspaceView {
     pub kind: WorkspaceKind,
     /// The root path on the executing host.
     pub root: String,
+    /// When the owner acknowledged the informed root warning for this
+    /// root (`None` = not yet). Additive: older answers omit it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_warning_ack: Option<i64>,
 }
