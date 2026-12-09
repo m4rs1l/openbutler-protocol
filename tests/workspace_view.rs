@@ -1,0 +1,50 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+//! The workspace view the attach answer carries (spec: execution seam, task 1).
+
+use openbutler_protocol::session::{AttachResult, ExecutionHost, WorkspaceKind, WorkspaceView};
+use serde_json::json;
+
+#[test]
+fn workspace_view_serialises_its_wire_values() {
+    let view = WorkspaceView {
+        id: "wsk-00000001".to_owned(),
+        host: ExecutionHost::Client,
+        kind: WorkspaceKind::Selected,
+        root: "C:/work/project".to_owned(),
+    };
+    let value = serde_json::to_value(&view).expect("view serialises");
+    assert_eq!(value["id"], json!("wsk-00000001"));
+    assert_eq!(value["host"], json!("client"));
+    assert_eq!(value["kind"], json!("selected"));
+    assert_eq!(value["root"], json!("C:/work/project"));
+}
+
+#[test]
+fn an_attach_result_without_a_workspace_deserialises() {
+    // The pre-workspace daemon answer: the field must simply be absent.
+    let fixture = include_str!("../conformance/attach-result.json");
+    let attach: AttachResult = serde_json::from_str(fixture).expect("old answers still decode");
+    assert!(
+        attach.workspace.is_none(),
+        "the field is optional for old daemons"
+    );
+    let value = serde_json::to_value(&attach).expect("serialises");
+    assert!(
+        value.get("workspace").is_none(),
+        "an absent workspace never rides the wire"
+    );
+}
+
+#[test]
+fn execution_host_refuses_an_unknown_wire_value() {
+    let bad_host = json!({ "id": "wsk-1", "host": "vm", "kind": "selected", "root": "/tmp" });
+    assert!(
+        serde_json::from_value::<WorkspaceView>(bad_host).is_err(),
+        "only client|container"
+    );
+    let bad_kind = json!({ "id": "wsk-1", "host": "client", "kind": "ephemeral", "root": "/tmp" });
+    assert!(
+        serde_json::from_value::<WorkspaceView>(bad_kind).is_err(),
+        "only selected|scratch"
+    );
+}

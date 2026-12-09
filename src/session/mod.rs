@@ -14,6 +14,7 @@ pub mod read;
 pub mod run;
 pub mod search;
 pub mod view;
+pub mod workspace;
 
 pub use attach::AttachResult;
 pub use patch::{
@@ -29,3 +30,4 @@ pub use view::{
     SessionEntriesRange, SessionListAnswer, SessionMeta, SessionRecordWindow, SessionSummary,
     SessionView,
 };
+pub use workspace::{ExecutionHost, WorkspaceKind, WorkspaceView};

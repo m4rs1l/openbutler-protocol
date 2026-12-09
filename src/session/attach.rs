@@ -48,4 +48,8 @@ pub struct AttachResult {
     pub snapshot: SessionSnapshotData,
     pub runtime: RuntimeViewData,
     pub saved_sessions: Vec<SessionSummary>,
+    /// The workspace this attachment runs against; absent on answers
+    /// from a daemon that predates workspace records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workspace: Option<crate::session::workspace::WorkspaceView>,
 }
