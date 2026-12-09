@@ -36,6 +36,32 @@ fn an_attach_result_without_a_workspace_deserialises() {
 }
 
 #[test]
+fn an_attach_result_with_a_workspace_carries_the_key() {
+    // The bound answer: the field rides as `workspace`, present exactly
+    // when the daemon stamped a record — the key itself is pinned here,
+    // not just the field's optionality.
+    let fixture = include_str!("../conformance/attach-result.json");
+    let attach: AttachResult = serde_json::from_str(fixture).expect("fixture");
+    let attach = AttachResult {
+        workspace: Some(WorkspaceView {
+            id: "wsk-00000001".to_owned(),
+            host: ExecutionHost::Client,
+            kind: WorkspaceKind::Selected,
+            root: "C:/work/project".to_owned(),
+        }),
+        ..attach
+    };
+    let value = serde_json::to_value(&attach).expect("serialises");
+    let workspace = value
+        .get("workspace")
+        .expect("the key rides the wire on a bound answer");
+    assert_eq!(workspace["id"], json!("wsk-00000001"));
+    assert_eq!(workspace["host"], json!("client"));
+    assert_eq!(workspace["kind"], json!("selected"));
+    assert_eq!(workspace["root"], json!("C:/work/project"));
+}
+
+#[test]
 fn execution_host_refuses_an_unknown_wire_value() {
     let bad_host = json!({ "id": "wsk-1", "host": "vm", "kind": "selected", "root": "/tmp" });
     assert!(
