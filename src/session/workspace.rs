@@ -1,5 +1,6 @@
-//! The workspace an attachment runs against: which account owns it, on
-//! which execution host, and how it was chosen.
+//! The workspace an attachment runs against: which root, on which
+//! execution host, and how it was chosen. The owning account stays on
+//! the daemon's record and never travels on the wire.
 
 use serde::{Deserialize, Serialize};
 

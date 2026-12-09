@@ -4,8 +4,8 @@
 //! [`view`] holds the saved record and its list row, [`run`] the live turn
 //! state, [`patch`] the incremental changes, [`entry`] the transcript union,
 //! [`read`] the three disk-authoritative reads (payloads, page math, inline
-//! attachment filter), and [`attach`] the handshake that delivers the first
-//! snapshot.
+//! attachment filter), [`attach`] the handshake that delivers the first
+//! snapshot, and [`workspace`] the view that travels on that answer.
 
 pub mod attach;
 pub mod entry;

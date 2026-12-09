@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::runtime::{LocalClientKind, RuntimeViewData};
-use crate::session::{SessionSnapshotData, SessionSummary};
+use crate::session::{SessionSnapshotData, SessionSummary, workspace::WorkspaceView};
 use crate::util::{de_trio_option, trio_absent};
 
 /// Result of the `attach` request (TS `AttachResult`).
@@ -51,5 +51,5 @@ pub struct AttachResult {
     /// The workspace this attachment runs against; absent on answers
     /// from a daemon that predates workspace records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub workspace: Option<crate::session::workspace::WorkspaceView>,
+    pub workspace: Option<WorkspaceView>,
 }
