@@ -265,6 +265,45 @@ fn every_action_declares_a_capability() {
     );
 }
 
+/// The machine identity's set is a strict subset of the declared keys
+/// and carries no account surface: agent work belongs to a signed-in
+/// account, while the local admin keeps the whole maintenance and
+/// bootstrap surface.
+#[test]
+fn machine_admin_is_a_strict_subset_without_the_account_surface() {
+    let machine = Capability::MACHINE_ADMIN;
+    for key in machine {
+        assert!(
+            Capability::ALL.contains(key),
+            "{key:?} must be a declared key"
+        );
+    }
+    assert!(
+        machine.len() < Capability::ALL.len(),
+        "the account surface is not the machine's"
+    );
+    for key in [
+        Capability::SessionsWrite,
+        Capability::SessionsRead,
+        Capability::SessionsAny,
+        Capability::Notifications,
+    ] {
+        assert!(!machine.contains(&key), "{key:?} needs a signed-in account");
+    }
+    for key in [
+        Capability::HostManage,
+        Capability::UsersManage,
+        Capability::SettingsManage,
+        Capability::KeysManage,
+        Capability::StatusRead,
+        Capability::LogsRead,
+        Capability::CatalogRead,
+        Capability::Identity,
+    ] {
+        assert!(machine.contains(&key), "{key:?} is local admin work");
+    }
+}
+
 #[test]
 fn an_entry_renders_as_the_reference_shape() {
     let action = find("daemon.enable").unwrap();

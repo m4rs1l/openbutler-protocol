@@ -145,6 +145,22 @@ impl Capability {
         Self::Notifications,
         Self::Identity,
     ];
+
+    /// The keys the machine identity holds on the host pipe: the local
+    /// admin surface - host and account maintenance, configuration, the
+    /// credential store, the read surfaces and the connection's own
+    /// identity. The session and notification keys are deliberately
+    /// absent: agent work belongs to a signed-in account.
+    pub const MACHINE_ADMIN: &'static [Capability] = &[
+        Self::HostManage,
+        Self::UsersManage,
+        Self::SettingsManage,
+        Self::KeysManage,
+        Self::StatusRead,
+        Self::LogsRead,
+        Self::CatalogRead,
+        Self::Identity,
+    ];
 }
 
 /// One callable action.
