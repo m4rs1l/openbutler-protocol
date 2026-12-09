@@ -313,6 +313,13 @@ pub const ACTIONS: &[Action] = &[
         Capability::SettingsManage,
     ),
     Action::new(
+        "settings.set-trusted-paths",
+        Local,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    Action::new(
         "settings.set-update",
         Remote,
         true,

@@ -103,6 +103,7 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "logs.tail",
         "sessions.prune",
         "settings.set-listen",
+        "settings.set-trusted-paths",
         "sandbox",
     ]
     .into_iter()
@@ -157,6 +158,7 @@ fn every_action_declares_a_capability() {
         ("settings.setup", Capability::SettingsManage),
         ("settings.setup.review", Capability::SettingsManage),
         ("settings.set-listen", Capability::SettingsManage),
+        ("settings.set-trusted-paths", Capability::SettingsManage),
         ("admin.backup", Capability::HostManage),
         ("user.list", Capability::UsersManage),
         ("user.add", Capability::UsersManage),
