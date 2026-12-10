@@ -193,7 +193,7 @@ fn every_action_declares_a_capability() {
         ("session.command", Capability::SessionsWrite),
         ("runtime.save-reasoning", Capability::SessionsWrite),
         ("runtime.save-show-reasoning", Capability::SessionsWrite),
-        ("runtime.save-approval-mode", Capability::SessionsWrite),
+        ("runtime.save-approval-mode", Capability::SettingsManage),
         ("auto_review.approve", Capability::SessionsWrite),
         ("ledger.events", Capability::LogsRead),
         ("ledger.actions", Capability::LogsRead),

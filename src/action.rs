@@ -531,7 +531,7 @@ pub const ACTIONS: &[Action] = &[
         Remote,
         true,
         false,
-        Capability::SessionsWrite,
+        Capability::SettingsManage,
     ),
     // Review and the ledgers.
     Action::new(
