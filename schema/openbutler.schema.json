@@ -442,7 +442,7 @@
       "viewOnly": false
     },
     {
-      "capability": "settings.manage",
+      "capability": "sessions.write",
       "exposure": "remote",
       "mutates": true,
       "name": "runtime.save-approval-mode",
