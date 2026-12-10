@@ -38,7 +38,7 @@ pub const JOB_STATES: [&str; 6] = [
 ];
 
 /// What a call would touch, decided where the files live.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClassifyRequest {
     /// The tool the daemon is about to offer.
@@ -54,7 +54,7 @@ pub struct ClassifyRequest {
 }
 
 /// Where a call lands; the wire strings are lower-case.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ScopeAnswer {
     /// Inside the workspace grant: read and write without asking.
     #[serde(rename = "workspace")]
@@ -97,7 +97,7 @@ impl ScopeAnswer {
 }
 
 /// The origin's answer to [`ClassifyRequest`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClassifyAnswer {
     /// Where the call would land.
@@ -105,7 +105,7 @@ pub struct ClassifyAnswer {
 }
 
 /// An approved call handed to the origin.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobOffer {
     /// Unique per call; the origin echoes it on every answer.
@@ -130,7 +130,7 @@ pub struct JobOffer {
 }
 
 /// One captured chunk of a job's output.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobOutput {
     /// The job this chunk belongs to.
@@ -144,7 +144,7 @@ pub struct JobOutput {
 }
 
 /// The terminal state of a job.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobResult {
     /// The job this result closes.
@@ -160,7 +160,7 @@ pub struct JobResult {
 }
 
 /// A reconnecting origin asks for everything after `last_seq`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct JobResume {
     /// The highest sequence the origin already holds for the job.

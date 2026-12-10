@@ -28,7 +28,9 @@ pub const LOG_SCHEMA: u32 = 1;
 /// The five levels, ordered from most to least severe. The ordering is the
 /// wire contract: a threshold at `info` lets `error`, `warn` and `info`
 /// through and drops `debug` and `trace`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum LogLevel {
     /// Something failed.
@@ -96,7 +98,7 @@ impl LogLevel {
 /// required); every field the new shape added carries a default so a
 /// legacy (`schema` 0) flat line still parses. The optional pair
 /// (`session`, `extra`) is skipped when empty so a line carries no noise.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LogRecord {
     /// The record shape number; [`LOG_SCHEMA`] for new records, 0 legacy.
     #[serde(default)]
@@ -157,7 +159,7 @@ fn is_segment(segment: &str) -> bool {
 }
 
 /// One catalogued event: its name and what it means.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogEvent {
     /// The `category.action` name.
     pub name: &'static str,

@@ -15,7 +15,7 @@ use crate::screen::ScreenLine;
 /// The query is keywords, not a sentence: matching is prefix-based and the
 /// host drops the keywords that appear all over the corpus. The answer names
 /// both lists, so a caller can see what was actually searched.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSearchRequest {
     /// Two to four distinctive keywords. Empty is refused.
@@ -39,7 +39,7 @@ pub struct SessionSearchRequest {
 /// One place that matched: the ids a client needs to open it, plus the tier
 /// that produced the row so a weaker hit can be told apart from a stronger
 /// one.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSearchMatch {
     /// The session the row belongs to.
@@ -76,7 +76,7 @@ pub struct SessionSearchMatch {
 /// `total` is what the host found and capped, not a count of every possible
 /// hit; `truncated` says the host stopped at its own fetch bound, so the
 /// number is a floor.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSearchAnswer {
     /// The rows, best first.

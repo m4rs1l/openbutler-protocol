@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// File-backed payload carried by user entries and inbox messages.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileAttachment {
     pub id: String,
@@ -22,7 +22,7 @@ pub struct FileAttachment {
 
 /// Project binding a session belongs to (`SessionProject`). `id` and `name`
 /// are nullable: a locked folder set can outlive its project.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionProject {
     #[serde(deserialize_with = "Option::<String>::deserialize")]
@@ -35,7 +35,7 @@ pub struct SessionProject {
 }
 
 /// Severity of a notice entry.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NoticeTone {
     Info,
@@ -45,7 +45,7 @@ pub enum NoticeTone {
 
 /// Where a user entry came from (TS `TURN_SOURCES` — the single authority
 /// shared by the type and the save validator).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum UserEntrySource {
     Terminal,
@@ -62,14 +62,14 @@ pub enum UserEntrySource {
 /// Machine-readable internal marker; a compaction checkpoint is stored so the
 /// record stays complete, but readers show the compaction row instead of the
 /// raw summary.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum EntryInternal {
     Compaction,
 }
 
 /// Outcome recorded when a turn ends (`TurnCompletion`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TurnOutcome {
     Completed,
@@ -78,7 +78,7 @@ pub enum TurnOutcome {
 }
 
 /// Progress of a compaction row in the transcript.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CompactionStatus {
     Running,
@@ -87,7 +87,7 @@ pub enum CompactionStatus {
 }
 
 /// Metadata every entry carries so a client can group and time the work.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SessionEntryMeta {
     /// Epoch milliseconds when the entry was first written.
     #[serde(default, skip_serializing_if = "Option::is_none", rename = "at")]
@@ -112,7 +112,7 @@ pub struct SessionEntryMeta {
 }
 
 /// One transcript entry on the wire (TS `SessionEntry`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum SessionEntry {
     /// Owner text (or an inbox message), with optional attachments.

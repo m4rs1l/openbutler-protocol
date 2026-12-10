@@ -28,7 +28,7 @@ pub const ACCOUNT_FILE_VERSION: u32 = 1;
 /// 1..=255 bytes, `port` is 1..=65535, `device` is 1..=64 JS string length
 /// units. `saved_at` is the client's own stamp (ISO-8601, millisecond, `Z`)
 /// and is informational.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackendTarget {
     /// [`BACKEND_TARGET_VERSION`]; a newer client may write a higher one.
@@ -67,7 +67,7 @@ impl BackendTarget {
 ///
 /// Ranges the writer is responsible for: `username` is 1..=64 JS string
 /// length units. `saved_at` is informational, same rule as the target.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountFile {
     /// [`ACCOUNT_FILE_VERSION`]; a newer client may write a higher one.

@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 /// [`ApprovalMode::Ask`] is not selectable going forward: it is accepted only
 /// when an older host reports it, and readers canonicalize it to
 /// [`ApprovalMode::Workspace`] (the TS migration rule).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ApprovalMode {
     Workspace,
@@ -18,7 +18,7 @@ pub enum ApprovalMode {
 }
 
 /// Which local surface owns a socket (TS `LocalClientKind`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum LocalClientKind {
     Terminal,
@@ -27,7 +27,7 @@ pub enum LocalClientKind {
 
 /// Whether the model's reasoning is available, unsupported, or simply
 /// unmapped by the adapter (TS `ReasoningSupport`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ReasoningSupport {
     Available,
@@ -41,7 +41,7 @@ pub enum ReasoningSupport {
 /// `providerOptions` is a namespace-keyed object whose values are themselves
 /// JSON objects (`Record<string, Record<string, JSONValue>>`); the inner
 /// objects ride as [`Value`] to keep the wire bytes identical.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReasoningVariant {
     pub id: String,
@@ -51,7 +51,7 @@ pub struct ReasoningVariant {
 
 /// A display-only reasoning level reference on a saved session
 /// (`{id, label}` — no provider payload).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReasoningLabel {
     pub id: String,
@@ -66,7 +66,7 @@ pub struct ReasoningLabel {
 /// `saveApprovalModePreference`, `reportRetry`). `JSON.stringify` never emits
 /// function values, so they are absent from the wire and omitted here; serde
 /// ignores them if a peer ever sends anything under those names anyway.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RuntimeViewData {
     #[serde(default, skip_serializing_if = "Option::is_none")]

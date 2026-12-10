@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 /// Where tool calls for this workspace execute. The wire spelling is
 /// stable; the backend behind `container` is the install's boundary
 /// (docker today, an OS-native sandbox where one exists).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ExecutionHost {
     /// The machine the client runs on (today's local spawn).
     #[serde(rename = "client")]
@@ -18,7 +18,7 @@ pub enum ExecutionHost {
 }
 
 /// How the workspace came to exist.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorkspaceKind {
     /// The user picked a folder at session start.
     #[serde(rename = "selected")]
@@ -29,7 +29,7 @@ pub enum WorkspaceKind {
 }
 
 /// The workspace as a client sees it on the attach answer.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceView {
     /// The record id sessions bind to.

@@ -17,7 +17,7 @@ pub const SIDECAR_PROTOCOL_VERSION: u32 = 1;
 /// One provider entry in a call. `key` must be on the sidecar's embedded
 /// allowlist — an unknown key is refused, never used as a package name.
 /// `api_key` travels only over stdin and is never logged or persisted.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SidecarProvider {
     pub key: String,
@@ -30,7 +30,7 @@ pub struct SidecarProvider {
 /// A tool handed to the SDK as a schema only: there is no `execute`
 /// channel in the contract, so the SDK cannot run its own loop — the
 /// host receives the call and decides.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SidecarTool {
     pub name: String,
@@ -41,7 +41,9 @@ pub struct SidecarTool {
 
 /// What the host asked for. `Call` is an ordinary chat step; `Review` is one
 /// schema-constrained decision (the auto-review judge).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum SidecarCallKind {
     /// One chat step: text, reasoning, tool calls.
@@ -62,7 +64,7 @@ impl SidecarCallKind {
 /// JSON: the typed extraction lands with the agent-loop slice, and the
 /// door's job is a lossless pass-through (providerOptions, reasoning
 /// parts and cache marks included).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SidecarCall {
     pub id: String,
@@ -95,7 +97,7 @@ pub struct SidecarCall {
 }
 
 /// Host → sidecar commands.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum SidecarCommand {
     #[serde(rename = "call")]
@@ -107,7 +109,7 @@ pub enum SidecarCommand {
 /// The sidecar's startup announcement. The host refuses to send calls
 /// until this arrives and validates: protocol version match, and the
 /// requested provider keys present in the allowlist report.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SidecarReady {
     pub protocol_version: u32,
@@ -117,7 +119,7 @@ pub struct SidecarReady {
 
 /// Error classes the host makes policy decisions from. `Other` catches
 /// unknown kinds so a newer sidecar never breaks the door.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SidecarErrorKind {
     Auth,
@@ -132,7 +134,7 @@ pub enum SidecarErrorKind {
 
 /// Sidecar → host events. Field names are camelCase on the wire; each
 /// carries the call id it belongs to.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all_fields = "camelCase")]
 pub enum SidecarEvent {
     #[serde(rename = "ready")]

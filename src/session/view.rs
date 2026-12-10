@@ -14,7 +14,7 @@ use crate::screen::ScreenLine;
 ///
 /// Used directly as `patch.session`; [`SessionView`] flattens it together with
 /// `entries` for snapshot sessions.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionMeta {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -145,7 +145,7 @@ pub struct SessionMeta {
 
 /// A session record with its transcript — `patch` and window math address the
 /// entries by absolute host index.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SessionView {
     #[serde(flatten)]
     pub meta: SessionMeta,
@@ -154,7 +154,7 @@ pub struct SessionView {
 
 /// Saved-session list row (`SessionSummary`): denormalised so the picker
 /// never parses `entries`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -184,7 +184,7 @@ pub struct SessionSummary {
 
 /// A page of older transcript addressed by absolute index
 /// (`session.entries-range`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionEntriesRange {
     pub from: i64,
@@ -200,7 +200,7 @@ pub struct SessionEntriesRange {
 /// older client always received. A record that outgrows the frame cap
 /// can therefore still be opened: the tail travels in the load answer and
 /// older pages come from `session.entries-range`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionRecordWindow {
     #[serde(flatten)]
@@ -224,7 +224,7 @@ pub struct SessionRecordWindow {
 /// Answer to `session.list`: the picker rows plus the screen the host
 /// composed. A client prints `lines`; `sessions` stays for programmatic
 /// consumers that want the data rather than the screen.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionListAnswer {
     pub sessions: Vec<SessionSummary>,

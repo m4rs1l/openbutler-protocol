@@ -12,7 +12,7 @@ use crate::util::{de_trio_option, trio_absent};
 /// missing `sessionAttachments` or an unexpected `clientKind` echo as "this
 /// host is older" and reports a restart instruction instead of silently
 /// degrading (the TS capability-order rule).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AttachResult {
     /// The host's entry script — source tree or built bundle — for the

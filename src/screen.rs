@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 /// How a line reads. The host picks the tone; each client maps it to its own
 /// marker (or to styling, on a surface without markers).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Tone {
     /// Body text: rows, values, blank separators.
@@ -25,7 +25,7 @@ pub enum Tone {
 }
 
 /// One finished screen line: a tone and the text the host composed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScreenLine {
     pub tone: Tone,
     pub text: String,

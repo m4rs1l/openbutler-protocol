@@ -15,7 +15,7 @@ use crate::util::{de_trio_option, trio_absent};
 ///   informational: clients compare protocol versions, never these strings,
 ///   and *absent* means an older host that did not report one (see
 ///   [`crate::util::de_trio_option`]).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DaemonStatus {
     pub pid: u32,

@@ -32,7 +32,7 @@ pub const GENESIS: &str = "00000000000000000000000000000000000000000000000000000
 /// Required fields have no serde default — a record cannot be built
 /// without its evidence; `extra` and `target`/`code` may be empty but
 /// present, so an old or foreign line still parses for diagnosis.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AuditRecord {
     /// The record shape number; [`AUDIT_SCHEMA`] for new records.
     pub schema: u32,

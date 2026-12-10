@@ -40,7 +40,7 @@ pub fn find_attachment_id(payload: &Map<String, Value>) -> Result<String, Valida
 
 /// `session.entries-range` payload after validation: `before` is `None` when
 /// the client asked for the tail (the answer substitutes `total`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
 pub struct EntriesRangeRequest {
     pub before: Option<u64>,
     pub limit: u64,
@@ -74,7 +74,7 @@ impl EntriesRangeRequest {
 
 /// `session.find-attachment` success payload (`{path, mediaType}`); a miss
 /// answers an explicit `null`, not a failure.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InlineAttachment {
     pub path: String,

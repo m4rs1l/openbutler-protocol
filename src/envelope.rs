@@ -27,7 +27,7 @@ pub fn js_length(value: &str) -> usize {
 /// `bindingKey` is one of the flattened payload keys and is omitted on
 /// `attach` — the host issues it, the client adopts it, and every later
 /// session-bound request echoes it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DaemonRequest {
     pub version: u32,
     pub id: String,
@@ -84,7 +84,7 @@ pub fn validate_request(request: &DaemonRequest) -> Result<(), ValidationError> 
 /// The two shapes are told apart by which key exists, never by `ok` alone —
 /// exactly like the TypeScript union, and the tagged representation here makes
 /// a half-and-half frame impossible to express.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum DaemonResponse {
     Success {
@@ -193,7 +193,7 @@ pub fn validate_response(
 
 /// Unsolicited host → client frame. Distinguished from a response by the
 /// `event` key.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "event", rename_all = "lowercase")]
 pub enum DaemonEvent {
     /// Full session state; also pushed right after `attach` with the same

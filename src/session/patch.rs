@@ -9,7 +9,7 @@ use super::view::{SessionMeta, SessionView};
 use crate::runtime::RuntimeViewData;
 
 /// One queued message reference inside a delta patch.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IndexedEntry {
     pub index: i64,
@@ -19,7 +19,9 @@ pub struct IndexedEntry {
 /// Which stream a text continuation belongs to. The host labels every
 /// delta with the entry it grows, so a client never infers it from the
 /// index; an older host that predates the field reads as `text`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum TextDeltaKind {
     /// The assistant answer.
@@ -38,7 +40,7 @@ impl TextDeltaKind {
 }
 
 /// One text continuation inside a delta patch.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TextDelta {
     pub index: i64,
@@ -54,7 +56,7 @@ pub struct TextDelta {
 /// All indices are absolute host indices; the client translates them into its
 /// window, drops anything below it, and trims its front when the window
 /// doubles.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum SessionEntriesPatch {
     /// Append new entries and/or rewrite existing ones in place.
@@ -75,7 +77,7 @@ pub enum SessionEntriesPatch {
 /// `entriesFrom`/`totalEntries` are present only when the host sent a tail
 /// window; their absence means *full transcript*, which is what an older
 /// client that never asked for a window always received.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSnapshotData {
     pub session: SessionView,
@@ -99,7 +101,7 @@ pub struct SessionSnapshotData {
 
 /// Incremental session state (TS `SessionPatchData`): the record *without*
 /// entries, an optional entries patch, the run state, and the runtime view.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionPatch {
     pub session: SessionMeta,

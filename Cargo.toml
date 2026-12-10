@@ -17,6 +17,7 @@ unwrap_used = "deny"
 expect_used = "deny"
 
 [dependencies]
+schemars = { version = "1.2.3", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

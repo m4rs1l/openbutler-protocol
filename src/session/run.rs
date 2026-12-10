@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// A queued owner message awaiting its turn.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueuedMessage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -19,7 +19,7 @@ pub struct QueuedMessage {
 }
 
 /// The queued message as previewed in a snapshot: text plus image count.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueuedMessageBrief {
     pub text: String,
@@ -27,7 +27,7 @@ pub struct QueuedMessageBrief {
 }
 
 /// A question the host waits for (`session.answer`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PendingQuestion {
     pub id: String,
@@ -38,7 +38,7 @@ pub struct PendingQuestion {
 }
 
 /// Declared effect of one tool call (TS `ToolEffect`), shown by approval UIs.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct ToolEffect {
     pub change: ToolChange,
@@ -49,7 +49,7 @@ pub struct ToolEffect {
 }
 
 /// What the call touches.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ToolChange {
     None,
@@ -61,7 +61,7 @@ pub enum ToolChange {
 }
 
 /// Sensitivity of the data involved.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ToolData {
     Public,
@@ -72,7 +72,7 @@ pub enum ToolData {
 }
 
 /// Whether the call uses the network.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ToolNetwork {
     None,
@@ -82,7 +82,7 @@ pub enum ToolNetwork {
 }
 
 /// Whether the effect can be undone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ToolReversible {
     Full,
@@ -92,7 +92,7 @@ pub enum ToolReversible {
 }
 
 /// Where results flow.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ToolOutbound {
     None,
@@ -103,7 +103,7 @@ pub enum ToolOutbound {
 }
 
 /// A tool call waiting for a decision (`pendingApproval`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolCallRequest {
     pub request_id: String,
@@ -134,7 +134,7 @@ pub struct ToolCallRequest {
 /// `busy`, `queuedMessageCount`, and `queuedMessages` are plain required
 /// fields; the `null`-able ones are required *and* nullable — the host always
 /// writes them, `null` included, so absence marks a malformed frame.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunState {
     pub busy: bool,

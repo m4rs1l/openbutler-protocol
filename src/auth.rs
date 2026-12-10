@@ -59,7 +59,7 @@ pub const PAIR_FAILED: &str = "Pairing failed: that code is wrong, expired, or a
 pub const AUTH_FAILED: &str = "Authentication failed: this host does not accept that token.";
 
 /// What a remote socket's first frame turned out to be.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
 pub enum FirstFrame<'a> {
     /// A device signing in with the account credentials. `device` is not part
     /// of the verdict: it is a label, not a credential, and the host clamps it
@@ -78,7 +78,7 @@ pub enum FirstFrame<'a> {
 }
 
 /// The success payload of an accepted `auth` frame.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuthSuccess {
     /// Always `true`: a refusal is a failure envelope, never this shape.
     pub authenticated: bool,
@@ -86,7 +86,7 @@ pub struct AuthSuccess {
 
 /// The success payload of an accepted `login` frame: the device's session,
 /// whose token exists in plaintext exactly once — here.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginSuccess {
     /// The session id `device list` prints and `device revoke` takes.
@@ -98,7 +98,7 @@ pub struct LoginSuccess {
 }
 
 /// Legacy: the success payload of an accepted `pair` frame.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PairSuccess {
     /// The freshly minted token, in plaintext for the only time.
     pub token: String,
@@ -107,7 +107,7 @@ pub struct PairSuccess {
 /// Typed admission input. Unknown fields are ignored without building a JSON
 /// value tree; known fields retain their JSON types so malformed credentials
 /// can still be refused with the request id.
-#[derive(Debug, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Deserialize)]
 pub struct AdmissionFrame {
     #[serde(default)]
     version: Value,

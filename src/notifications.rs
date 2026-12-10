@@ -29,7 +29,7 @@ pub fn is_valid_kind(kind: &str) -> bool {
 
 /// One inbox row as every client sees it. The daemon composes this; a
 /// client renders it and computes nothing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationView {
     /// The notification id (`notif-` prefix).

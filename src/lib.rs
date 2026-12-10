@@ -34,6 +34,7 @@ pub mod ledger;
 pub mod notifications;
 pub mod payload;
 pub mod runtime;
+pub mod schema;
 pub mod screen;
 pub mod session;
 pub mod sidecar;
