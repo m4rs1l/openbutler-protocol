@@ -57,6 +57,13 @@ impl DaemonRequest {
     pub fn get(&self, key: &str) -> Option<&Value> {
         self.payload.get(key)
     }
+
+    /// Parses this request's payload into a typed action payload through
+    /// the shared field validators, so refusal sentences stay identical
+    /// to the historical `require_*` call sites.
+    pub fn parse<P: crate::payloads::Payload>(&self) -> Result<P, ValidationError> {
+        P::parse(&self.payload)
+    }
 }
 
 /// Host-side request gate (`isDaemonRequest`): version match, `id` and

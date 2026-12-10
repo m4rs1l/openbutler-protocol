@@ -1,0 +1,32 @@
+//! Typed request payloads: one struct per action, shaped like the wire
+//! field-for-field and parsed through the shared validators in
+//! [`crate::payload`], so a refusal sentence cannot drift from the
+//! daemon's historical behavior. A future SDK encodes these same
+//! shapes; enforcement runs here, inside the daemon process.
+
+use serde_json::{Map, Value};
+
+use crate::error::ValidationError;
+
+/// One action's request payload.
+pub trait Payload: Sized {
+    /// Parses the envelope's payload object. Unknown keys are ignored —
+    /// the envelope carries connection-level keys (`clientName`,
+    /// `clientVersion`) beside every action's own fields.
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError>;
+}
+
+pub mod identity;
+pub use identity::{DeviceListPayload, DeviceRevokePayload};
+
+/// The schema definition name for an action's payload, once its family
+/// adopts typed parsing; `None` marks an action still on free-form
+/// payloads. The bijection test ends the rollout by requiring `Some`
+/// for every catalog entry.
+pub fn schema_name(action: &str) -> Option<&'static str> {
+    match action {
+        "device.list" => Some("DeviceListPayload"),
+        "device.revoke" => Some("DeviceRevokePayload"),
+        _ => None,
+    }
+}
