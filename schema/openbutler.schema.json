@@ -1735,6 +1735,10 @@
             "null"
           ]
         },
+        "fingerprint": {
+          "description": "Fingerprint of the exact approved call (tool, input,\nworkspace), recomputed by the origin before spawning: drift\nbetween approval and spawn fails the job. Empty from older\ndaemons, which the origin runs unverified.",
+          "type": "string"
+        },
         "input": {
           "description": "The call's arguments."
         },

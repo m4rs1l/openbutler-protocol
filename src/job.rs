@@ -135,6 +135,12 @@ pub struct JobOffer {
     pub timeout_seconds: u64,
     /// The account the job belongs to (container naming, audit).
     pub account: String,
+    /// Fingerprint of the exact approved call (tool, input,
+    /// workspace), recomputed by the origin before spawning: drift
+    /// between approval and spawn fails the job. Empty from older
+    /// daemons, which the origin runs unverified.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub fingerprint: String,
 }
 
 /// One captured chunk of a job's output.

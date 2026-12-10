@@ -21,8 +21,10 @@ fn job_frames_carry_the_wire_keys_the_spec_pins() {
         workspace_root: "/home/u/project".to_owned(),
         timeout_seconds: 300,
         account: "usr-1".to_owned(),
+        fingerprint: "fp-1".to_owned(),
     };
     let value = serde_json::to_value(&offer).expect("offer serialises");
+    assert_eq!(value["fingerprint"], json!("fp-1"));
     assert_eq!(value["jobId"], json!("job-1"));
     assert_eq!(value["sessionId"], json!("ses-1"));
     assert_eq!(value["workspaceRoot"], json!("/home/u/project"));
@@ -142,6 +144,7 @@ fn an_oversized_offer_encodes_past_the_frame_cap() {
         workspace_root: "/home/u/project".to_owned(),
         timeout_seconds: 300,
         account: "usr-1".to_owned(),
+        fingerprint: String::new(),
     };
     let request = DaemonRequest::new("f1", JOB_OFFER)
         .with("offer", serde_json::to_value(&offer).expect("offer value"));
