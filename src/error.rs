@@ -140,4 +140,31 @@ pub enum ValidationError {
     /// (`as_i64` semantics: integral floats are refused).
     #[error("days must be a whole number between 1 and 3650.")]
     PayloadDaysRange,
+    /// `schedule.manage` input was missing or not an object.
+    #[error("input must be an object.")]
+    PayloadInputObject,
+    /// `notifications.emit` extra was present and not an object.
+    #[error("extra must be an object.")]
+    PayloadExtraObject,
+    /// `runtime.save-show-reasoning` visible was missing or not a boolean.
+    #[error("visible must be a boolean.")]
+    PayloadVisibleBool,
+    /// A mode was outside the accepted spellings.
+    #[error("mode must be workspace, auto-review, or full-access.")]
+    PayloadApprovalModeSet,
+    /// `notifications.list` unreadOnly was present and not a boolean.
+    #[error("unreadOnly must be true or false.")]
+    PayloadUnreadOnly,
+    /// `notifications.mark-read` all was present and not a boolean.
+    #[error("all must be true or false.")]
+    PayloadMarkAll,
+    /// `notifications.mark-read` named neither a notification nor the inbox.
+    #[error("pass notificationId to mark one notification, or all: true to mark the inbox read.")]
+    PayloadMarkTarget,
+    /// `notifications.list` limit was present and not a whole number.
+    #[error("limit must be a whole number.")]
+    PayloadNotificationsLimit,
+    /// `mcp.manage` command was outside the closed set.
+    #[error("mcp.manage action must be list, add, or remove.")]
+    PayloadMcpCommand,
 }

@@ -17,6 +17,7 @@ pub trait Payload: Sized {
 }
 
 pub mod identity;
+pub mod integrations;
 pub mod observability;
 pub mod session;
 pub use identity::{DeviceListPayload, DeviceRevokePayload};
@@ -31,7 +32,11 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "admin.backup" => Some("AdminBackupPayload"),
         "attach" => Some("AttachPayload"),
         "audit.query" => Some("AuditQueryPayload"),
+        "auto_review.approve" => Some("AutoReviewApprovePayload"),
         "auth.logout" => Some("AuthLogoutPayload"),
+        "catalog.listModels" => Some("CatalogListModelsPayload"),
+        "catalog.listProviders" => Some("CatalogListProvidersPayload"),
+        "catalog.listToolModels" => Some("CatalogListToolModelsPayload"),
         "config.report" => Some("ConfigReportPayload"),
         "daemon.disable" => Some("DaemonDisablePayload"),
         "daemon.enable" => Some("DaemonEnablePayload"),
@@ -48,7 +53,17 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "logs.query" => Some("LogsQueryPayload"),
         "logs.set-level" => Some("LogsSetLevelPayload"),
         "logs.tail" => Some("LogsTailPayload"),
+        "mcp.manage" => Some("McpManagePayload"),
+        "notifications.emit" => Some("NotificationsEmitPayload"),
+        "notifications.list" => Some("NotificationsListPayload"),
+        "notifications.mark-read" => Some("NotificationsMarkReadPayload"),
+        "permissions.manage" => Some("PermissionsManagePayload"),
+        "permissions.set-mode" => Some("PermissionsSetModePayload"),
+        "runtime.save-approval-mode" => Some("RuntimeSaveApprovalModePayload"),
+        "runtime.save-reasoning" => Some("RuntimeSaveReasoningPayload"),
+        "runtime.save-show-reasoning" => Some("RuntimeSaveShowReasoningPayload"),
         "sandbox" => Some("SandboxPayload"),
+        "schedule.manage" => Some("ScheduleManagePayload"),
         "session.add-entry" => Some("SessionAddEntryPayload"),
         "session.answer" => Some("SessionAnswerPayload"),
         "session.approve" => Some("SessionApprovePayload"),
@@ -72,6 +87,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "settings.set-update" => Some("SetUpdatePayload"),
         "settings.setup" => Some("SettingsSetupPayload"),
         "settings.setup.review" => Some("SettingsSetupPayload"),
+        "skills.list" => Some("SkillsListPayload"),
         "status" => Some("StatusPayload"),
         "stop" => Some("StopPayload"),
         "user.add" => Some("UserAddPayload"),
@@ -82,6 +98,8 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "user.remove" => Some("UserRemovePayload"),
         "usage.report" => Some("UsageReportPayload"),
         "whoami" => Some("WhoamiPayload"),
+        "workspace.acknowledge-root" => Some("WorkspaceAcknowledgeRootPayload"),
+        "telegram.pair" | "telegram.status" | "telegram.test" => Some("TelegramPayload"),
         _ => None,
     }
 }
