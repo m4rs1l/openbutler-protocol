@@ -65,8 +65,6 @@ macro_rules! empty_payload {
 }
 
 empty_payload!(
-    /// `status` — the host answers from its own state.
-    StatusPayload,
     /// `whoami` — the connection's own identity.
     WhoamiPayload,
     /// `about.report` — build and version facts.
@@ -90,6 +88,37 @@ empty_payload!(
     /// `settings.reload` — re-read the stored settings.
     SettingsReloadPayload,
 );
+
+/// `status` — the host answers from its own state; the optional
+/// `actions` list is the client stating the actions it knows, refused
+/// when it is present, non-null, and not an array of strings.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct StatusPayload {
+    pub actions: Option<Vec<String>>,
+}
+
+impl Payload for StatusPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let actions = match payload.get("actions") {
+            None | Some(Value::Null) => None,
+            Some(Value::Array(names)) => {
+                if !names.iter().all(Value::is_string) {
+                    return Err(ValidationError::PayloadActionsShape);
+                }
+                Some(
+                    names
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect(),
+                )
+            }
+            Some(_) => return Err(ValidationError::PayloadActionsShape),
+        };
+        Ok(Self { actions })
+    }
+}
 
 /// `stop` — `restart` validates when present; an absent flag is an
 /// ordinary stop.

@@ -5328,7 +5328,18 @@
       "type": "object"
     },
     "StatusPayload": {
-      "description": "`status` — the host answers from its own state.",
+      "description": "`status` — the host answers from its own state; the optional\n`actions` list is the client stating the actions it knows, refused\nwhen it is present, non-null, and not an array of strings.",
+      "properties": {
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "StopPayload": {

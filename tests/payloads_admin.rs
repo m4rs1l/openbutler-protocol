@@ -9,7 +9,8 @@
 use openbutler_protocol::payloads::Payload;
 use openbutler_protocol::payloads::identity::{
     KeysAddPayload, SessionsPrunePayload, SetListenPayload, SetTrustedPathsPayload,
-    SetUpdatePayload, SettingsSetupPayload, StopPayload, UserAddPayload, UserPasswdPayload,
+    SetUpdatePayload, SettingsSetupPayload, StatusPayload, StopPayload, UserAddPayload,
+    UserPasswdPayload,
 };
 use serde_json::{Value, json};
 
@@ -23,6 +24,24 @@ fn sentence<T: Payload>(value: Value) -> String {
         .err()
         .unwrap_or_else(|| panic!("expected a refusal"))
         .to_string()
+}
+
+#[test]
+fn status_actions_array_shape() {
+    assert_eq!(
+        sentence::<StatusPayload>(json!({ "actions": "all" })),
+        "actions must be an array of action names."
+    );
+    assert_eq!(
+        sentence::<StatusPayload>(json!({ "actions": ["ok", 1] })),
+        "actions must be an array of action names."
+    );
+    let parsed = StatusPayload::parse(&payload(json!({}))).unwrap();
+    assert_eq!(parsed.actions, None, "absent means no known-actions list");
+    let parsed = StatusPayload::parse(&payload(json!({ "actions": null }))).unwrap();
+    assert_eq!(parsed.actions, None, "null means no known-actions list");
+    let parsed = StatusPayload::parse(&payload(json!({ "actions": ["a", "b"] }))).unwrap();
+    assert_eq!(parsed.actions, Some(vec!["a".to_owned(), "b".to_owned()]));
 }
 
 // --- user.* ---------------------------------------------------------------
