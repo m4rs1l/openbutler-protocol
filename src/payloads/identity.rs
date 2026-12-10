@@ -12,7 +12,8 @@ use super::Payload;
 /// `device.list` carries no payload fields; the connection's account is
 /// the only input. Braced (not unit) so the JSON Schema reads as an
 /// empty object, which is what travels on the wire.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
 pub struct DeviceListPayload {}
 
 impl Payload for DeviceListPayload {
@@ -22,7 +23,8 @@ impl Payload for DeviceListPayload {
 }
 
 /// `device.revoke`: the device session to revoke.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
 pub struct DeviceRevokePayload {
     pub session_id: String,
 }

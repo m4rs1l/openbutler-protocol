@@ -17,6 +17,7 @@ pub trait Payload: Sized {
 }
 
 pub mod identity;
+pub mod session;
 pub use identity::{DeviceListPayload, DeviceRevokePayload};
 
 /// The schema definition name for an action's payload, once its family
@@ -25,8 +26,25 @@ pub use identity::{DeviceListPayload, DeviceRevokePayload};
 /// for every catalog entry.
 pub fn schema_name(action: &str) -> Option<&'static str> {
     match action {
+        "attach" => Some("AttachPayload"),
         "device.list" => Some("DeviceListPayload"),
         "device.revoke" => Some("DeviceRevokePayload"),
+        "session.add-entry" => Some("SessionAddEntryPayload"),
+        "session.answer" => Some("SessionAnswerPayload"),
+        "session.approve" => Some("SessionApprovePayload"),
+        "session.command" => Some("SessionCommandPayload"),
+        "session.compact" => Some("SessionCompactPayload"),
+        "session.entries-range" => Some("EntriesRangeRequest"),
+        "session.find-attachment" => Some("SessionFindAttachmentPayload"),
+        "session.flush" => Some("SessionFlushPayload"),
+        "session.list" => Some("SessionListPayload"),
+        "session.load" => Some("SessionLoadPayload"),
+        "session.new" => Some("SessionNewPayload"),
+        "session.queue" => Some("SessionQueuePayload"),
+        "session.search" => Some("SessionSearchPayload"),
+        "session.select-model" => Some("SessionSelectModelPayload"),
+        "session.send" => Some("SessionSendPayload"),
+        "session.stop" => Some("SessionStopPayload"),
         _ => None,
     }
 }
