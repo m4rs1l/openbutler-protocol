@@ -17,6 +17,7 @@ pub trait Payload: Sized {
 }
 
 pub mod identity;
+pub mod observability;
 pub mod session;
 pub use identity::{DeviceListPayload, DeviceRevokePayload};
 
@@ -29,6 +30,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "about.report" => Some("AboutReportPayload"),
         "admin.backup" => Some("AdminBackupPayload"),
         "attach" => Some("AttachPayload"),
+        "audit.query" => Some("AuditQueryPayload"),
         "auth.logout" => Some("AuthLogoutPayload"),
         "config.report" => Some("ConfigReportPayload"),
         "daemon.disable" => Some("DaemonDisablePayload"),
@@ -36,9 +38,16 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "daemon.update" => Some("DaemonUpdatePayload"),
         "device.list" => Some("DeviceListPayload"),
         "device.revoke" => Some("DeviceRevokePayload"),
+        "events.retry" => Some("EventsRetryPayload"),
         "keys.add" => Some("KeysAddPayload"),
         "keys.list" => Some("KeysListPayload"),
         "keys.remove" => Some("KeysRemovePayload"),
+        "ledger.actions" => Some("LedgerActionsPayload"),
+        "ledger.events" => Some("LedgerEventsPayload"),
+        "ledger.prune" => Some("LedgerPrunePayload"),
+        "logs.query" => Some("LogsQueryPayload"),
+        "logs.set-level" => Some("LogsSetLevelPayload"),
+        "logs.tail" => Some("LogsTailPayload"),
         "sandbox" => Some("SandboxPayload"),
         "session.add-entry" => Some("SessionAddEntryPayload"),
         "session.answer" => Some("SessionAnswerPayload"),
@@ -71,6 +80,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "user.list" => Some("UserListPayload"),
         "user.passwd" => Some("UserPasswdPayload"),
         "user.remove" => Some("UserRemovePayload"),
+        "usage.report" => Some("UsageReportPayload"),
         "whoami" => Some("WhoamiPayload"),
         _ => None,
     }

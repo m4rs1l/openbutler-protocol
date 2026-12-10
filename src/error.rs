@@ -120,4 +120,24 @@ pub enum ValidationError {
     /// A trusted-paths entry was a relative path.
     #[error("paths entries must be absolute (got {got:?}).")]
     PayloadPathsEntryAbsolute { got: String },
+    /// A whole-number `limit` field was out of range or not whole
+    /// (`as_u64` semantics: integral floats are refused).
+    #[error("limit must be a whole number between {min} and {max}.")]
+    PayloadLimitWhole { min: u64, max: u64 },
+    /// `logs.tail` lines was out of range or not whole.
+    #[error("lines must be a whole number between 1 and {max}.")]
+    PayloadLinesWhole { max: u64 },
+    /// A level name outside the five the log surfaces speak.
+    #[error("level must be error, warn, info, debug, or trace.")]
+    PayloadLevel,
+    /// `logs.set-level` category was not a single lowercase segment.
+    #[error("category must be a single lowercase segment under 64 bytes, without a dot.")]
+    PayloadCategoryShape,
+    /// `ledger.prune` kind was outside the closed set.
+    #[error("kind must be events or actions.")]
+    PayloadKind,
+    /// `usage.report` days was out of range or not whole
+    /// (`as_i64` semantics: integral floats are refused).
+    #[error("days must be a whole number between 1 and 3650.")]
+    PayloadDaysRange,
 }
