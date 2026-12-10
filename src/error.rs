@@ -87,4 +87,37 @@ pub enum ValidationError {
     /// `session.answer` answer was neither a string nor null.
     #[error("answer must be a string or null.")]
     PayloadAnswerShape,
+    /// `stop` restart was present and not a boolean.
+    #[error("restart must be a boolean.")]
+    PayloadRestartBool,
+    /// `sessions.prune` apply was present and not a boolean.
+    #[error("apply must be a boolean.")]
+    PayloadApplyBool,
+    /// A shared pruning duration failed the grammar (`<digits><m|h|d|w>`).
+    #[error("Invalid duration \"{got}\". Use a value like 30d, 12h, 90m, or 2w.")]
+    PayloadDurationInvalid { got: String },
+    /// `keys.add` keys was missing or not an array of strings.
+    #[error("keys must be an array of strings.")]
+    PayloadKeysShape,
+    /// `keys.add` carried more entries than one call accepts.
+    #[error("keys must carry at most {max} entries.")]
+    PayloadKeysCount { max: usize },
+    /// One key exceeded the credential byte cap.
+    #[error("a key is longer than a credential can be.")]
+    PayloadKeyTooLong,
+    /// `settings.set-listen` listen was missing or neither string nor null.
+    #[error("listen must be a host:port address or null.")]
+    PayloadListenShape,
+    /// `settings.set-update` enabled was missing or not a boolean.
+    #[error("enabled must be a boolean.")]
+    PayloadEnabledBool,
+    /// `settings.set-trusted-paths` paths was missing or neither list nor null.
+    #[error("paths must be a list of absolute paths or null.")]
+    PayloadPathsShape,
+    /// A trusted-paths entry was an empty string.
+    #[error("paths entries must be non-empty.")]
+    PayloadPathsEntryEmpty,
+    /// A trusted-paths entry was a relative path.
+    #[error("paths entries must be absolute (got {got:?}).")]
+    PayloadPathsEntryAbsolute { got: String },
 }

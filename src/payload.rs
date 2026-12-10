@@ -101,3 +101,35 @@ pub fn require_integer(
     }
     Ok(number as u64)
 }
+
+/// `parseRetentionDuration` (retention.ts L9): `<digits><m|h|d|w>`, trimmed
+/// and lowercased, a positive safe integer. One parser for every pruning
+/// surface (`sessions.prune` and `ledger.prune` share it).
+pub fn parse_duration(text: &str) -> Option<i64> {
+    let normalized = text.trim().to_lowercase();
+    // Split on the last character, never on the last byte: a multibyte unit
+    // is a refusal, and `str::split_at` panics when the index is not a char
+    // boundary (the payload is caller-controlled).
+    let (unit_index, unit) = normalized.char_indices().next_back()?;
+    let digits = &normalized[..unit_index];
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let value: i128 = digits.parse().ok()?;
+    if value <= 0 {
+        return None;
+    }
+    let unit_ms: i128 = match unit {
+        'm' => 60_000,
+        'h' => 3_600_000,
+        'd' => 86_400_000,
+        'w' => 604_800_000,
+        _ => return None,
+    };
+    let milliseconds = value * unit_ms;
+    // The source requires a safe integer; everything else is a refusal.
+    if milliseconds > 9_007_199_254_740_991 {
+        return None;
+    }
+    i64::try_from(milliseconds).ok()
+}
