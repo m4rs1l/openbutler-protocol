@@ -49,6 +49,7 @@ fn job_frames_carry_the_wire_keys_the_spec_pins() {
         state: "finished".to_owned(),
         exit_code: Some(0),
         error: None,
+        result: None,
     };
     let value = serde_json::to_value(&result).expect("result serialises");
     assert_eq!(value["jobId"], json!("job-1"));
@@ -56,6 +57,10 @@ fn job_frames_carry_the_wire_keys_the_spec_pins() {
     assert!(
         value.get("error").is_none(),
         "an absent error omits the key"
+    );
+    assert!(
+        value.get("result").is_none(),
+        "an absent tool result omits the key (shell-shaped transport)"
     );
 
     let resume = JobResume { last_seq: 12 };
@@ -67,9 +72,13 @@ fn job_frames_carry_the_wire_keys_the_spec_pins() {
         input: json!({ "command": "ls" }),
         cwd: Some("/home/u/project".to_owned()),
         workspace_root: "/home/u/project".to_owned(),
+        account: "usr-TEST000001".to_owned(),
+        session_id: "ses-TEST000001".to_owned(),
     };
     let value = serde_json::to_value(&classify).expect("classify serialises");
     assert_eq!(value["workspaceRoot"], json!("/home/u/project"));
+    assert_eq!(value["account"], json!("usr-TEST000001"));
+    assert_eq!(value["sessionId"], json!("ses-TEST000001"));
     let answer = ClassifyAnswer {
         scope: ScopeAnswer::Outside,
     };

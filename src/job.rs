@@ -51,6 +51,14 @@ pub struct ClassifyRequest {
     /// The session's locked workspace root (owner rule: chosen at session
     /// start, frozen with the first message).
     pub workspace_root: String,
+    /// The account the call runs for — the origin derives the same
+    /// per-account scratch root the daemon would. Empty from older
+    /// daemons.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub account: String,
+    /// The session that asked for the call.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub session_id: String,
 }
 
 /// Where a call lands; the wire strings are lower-case.
@@ -157,6 +165,12 @@ pub struct JobResult {
     /// The failure sentence, when the job failed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// The tool's own result value, when the origin ran a non-shell
+    /// tool: the daemon returns it verbatim instead of reconstructing
+    /// a shell-shaped answer from streamed chunks. Absent on the
+    /// shell path (chunks + exit code carry it, as before).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result: Option<Box<Value>>,
 }
 
 /// A reconnecting origin asks for everything after `last_seq`.

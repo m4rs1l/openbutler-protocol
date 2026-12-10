@@ -1196,6 +1196,10 @@
     "ClassifyRequest": {
       "description": "What a call would touch, decided where the files live.",
       "properties": {
+        "account": {
+          "description": "The account the call runs for — the origin derives the same\nper-account scratch root the daemon would. Empty from older\ndaemons.",
+          "type": "string"
+        },
         "cwd": {
           "description": "The origin's current directory, when the call names one.",
           "type": [
@@ -1205,6 +1209,10 @@
         },
         "input": {
           "description": "The call's arguments, shaped as the tool schema declares them."
+        },
+        "sessionId": {
+          "description": "The session that asked for the call.",
+          "type": "string"
         },
         "tool": {
           "description": "The tool the daemon is about to offer.",
@@ -1822,6 +1830,9 @@
         "jobId": {
           "description": "The job this result closes.",
           "type": "string"
+        },
+        "result": {
+          "description": "The tool's own result value, when the origin ran a non-shell\ntool: the daemon returns it verbatim instead of reconstructing\na shell-shaped answer from streamed chunks. Absent on the\nshell path (chunks + exit code carry it, as before)."
         },
         "state": {
           "description": "One of [`JOB_STATES`].",
