@@ -1,6 +1,7 @@
 //! The checked-in schema artifact must match what the crate generates,
 //! byte for byte, and the generator must be deterministic — a stale
 //! `schema/openbutler.schema.json` fails here before any SDK consumes it.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 /// Reads the checked-in artifact; a missing file reads as empty, which
 /// `schema_is_current` then reports as a mismatch.
@@ -44,6 +45,28 @@ fn schema_artifact_is_substantive() {
         artifact["definitions"].get("DaemonRequest").is_some(),
         "wire types must land in definitions"
     );
+}
+
+/// Every action entry names its payload definition, and every named
+/// definition exists — the SDK generates per-action request types from
+/// exactly these two facts.
+#[test]
+fn every_action_entry_carries_an_existing_payload_schema() {
+    let artifact: serde_json::Value =
+        serde_json::from_str(&openbutler_protocol::schema::schema_json()).unwrap_or_default();
+    let definitions = artifact["definitions"].as_object().unwrap();
+    let actions = artifact["actions"].as_array().unwrap();
+    assert_eq!(actions.len(), openbutler_protocol::ACTIONS.len());
+    for entry in actions {
+        let payload_schema = entry
+            .get("payloadSchema")
+            .and_then(|value| value.as_str())
+            .unwrap_or_else(|| panic!("{} misses payloadSchema", entry["name"]));
+        assert!(
+            definitions.contains_key(payload_schema),
+            "payload definition {payload_schema} must be exported"
+        );
+    }
 }
 
 /// Regenerates the checked-in artifact. Run explicitly:

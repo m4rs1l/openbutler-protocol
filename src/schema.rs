@@ -83,17 +83,120 @@ pub struct WireTypes<'wire> {
     pub account_file: crate::backend::AccountFile,
 }
 
+/// Every typed payload, one field per definition the SDK generates
+/// from the artifact's `payloadSchema` references.
+#[derive(JsonSchema)]
+#[allow(dead_code)]
+pub struct PayloadTypes {
+    // identity family
+    pub about_report: crate::payloads::identity::AboutReportPayload,
+    pub admin_backup: crate::payloads::identity::AdminBackupPayload,
+    pub auth_logout: crate::payloads::identity::AuthLogoutPayload,
+    pub config_report: crate::payloads::identity::ConfigReportPayload,
+    pub daemon_disable: crate::payloads::identity::DaemonDisablePayload,
+    pub daemon_enable: crate::payloads::identity::DaemonEnablePayload,
+    pub daemon_update: crate::payloads::identity::DaemonUpdatePayload,
+    pub device_list: crate::payloads::identity::DeviceListPayload,
+    pub device_revoke: crate::payloads::identity::DeviceRevokePayload,
+    pub keys_add: crate::payloads::identity::KeysAddPayload,
+    pub keys_list: crate::payloads::identity::KeysListPayload,
+    pub keys_remove: crate::payloads::identity::KeysRemovePayload,
+    pub sandbox: crate::payloads::identity::SandboxPayload,
+    pub sessions_prune: crate::payloads::identity::SessionsPrunePayload,
+    pub set_listen: crate::payloads::identity::SetListenPayload,
+    pub set_trusted_paths: crate::payloads::identity::SetTrustedPathsPayload,
+    pub set_update: crate::payloads::identity::SetUpdatePayload,
+    pub settings_reload: crate::payloads::identity::SettingsReloadPayload,
+    pub settings_setup: crate::payloads::identity::SettingsSetupPayload,
+    pub status: crate::payloads::identity::StatusPayload,
+    pub stop: crate::payloads::identity::StopPayload,
+    pub user_add: crate::payloads::identity::UserAddPayload,
+    pub user_disable: crate::payloads::identity::UserDisablePayload,
+    pub user_enable: crate::payloads::identity::UserEnablePayload,
+    pub user_list: crate::payloads::identity::UserListPayload,
+    pub user_passwd: crate::payloads::identity::UserPasswdPayload,
+    pub user_remove: crate::payloads::identity::UserRemovePayload,
+    pub whoami: crate::payloads::identity::WhoamiPayload,
+    // session family
+    pub attach: crate::payloads::session::AttachPayload,
+    pub entries_range: crate::session::EntriesRangeRequest,
+    pub session_add_entry: crate::payloads::session::SessionAddEntryPayload,
+    pub session_answer: crate::payloads::session::SessionAnswerPayload,
+    pub session_approve: crate::payloads::session::SessionApprovePayload,
+    pub session_command: crate::payloads::session::SessionCommandPayload,
+    pub session_compact: crate::payloads::session::SessionCompactPayload,
+    pub session_find_attachment: crate::payloads::session::SessionFindAttachmentPayload,
+    pub session_flush: crate::payloads::session::SessionFlushPayload,
+    pub session_list: crate::payloads::session::SessionListPayload,
+    pub session_load: crate::payloads::session::SessionLoadPayload,
+    pub session_new: crate::payloads::session::SessionNewPayload,
+    pub session_queue: crate::payloads::session::SessionQueuePayload,
+    pub session_search: crate::payloads::session::SessionSearchPayload,
+    pub session_select_model: crate::payloads::session::SessionSelectModelPayload,
+    pub session_send: crate::payloads::session::SessionSendPayload,
+    pub session_stop: crate::payloads::session::SessionStopPayload,
+    // observability family
+    pub audit_query: crate::payloads::observability::AuditQueryPayload,
+    pub events_retry: crate::payloads::observability::EventsRetryPayload,
+    pub ledger_actions: crate::payloads::observability::LedgerActionsPayload,
+    pub ledger_events: crate::payloads::observability::LedgerEventsPayload,
+    pub ledger_prune: crate::payloads::observability::LedgerPrunePayload,
+    pub logs_query: crate::payloads::observability::LogsQueryPayload,
+    pub logs_set_level: crate::payloads::observability::LogsSetLevelPayload,
+    pub logs_tail: crate::payloads::observability::LogsTailPayload,
+    pub skills_list: crate::payloads::observability::SkillsListPayload,
+    pub usage_report: crate::payloads::observability::UsageReportPayload,
+    // integrations and leftovers
+    pub auto_review_approve: crate::payloads::integrations::AutoReviewApprovePayload,
+    pub catalog_list_models: crate::payloads::integrations::CatalogListModelsPayload,
+    pub catalog_list_providers: crate::payloads::integrations::CatalogListProvidersPayload,
+    pub catalog_list_tool_models: crate::payloads::integrations::CatalogListToolModelsPayload,
+    pub mcp_manage: crate::payloads::integrations::McpManagePayload,
+    pub notifications_emit: crate::payloads::integrations::NotificationsEmitPayload,
+    pub notifications_list: crate::payloads::integrations::NotificationsListPayload,
+    pub notifications_mark_read: crate::payloads::integrations::NotificationsMarkReadPayload,
+    pub permissions_manage: crate::payloads::integrations::PermissionsManagePayload,
+    pub permissions_set_mode: crate::payloads::integrations::PermissionsSetModePayload,
+    pub runtime_save_approval_mode: crate::payloads::integrations::RuntimeSaveApprovalModePayload,
+    pub runtime_save_reasoning: crate::payloads::integrations::RuntimeSaveReasoningPayload,
+    pub runtime_save_show_reasoning: crate::payloads::integrations::RuntimeSaveShowReasoningPayload,
+    pub schedule_manage: crate::payloads::integrations::ScheduleManagePayload,
+    pub telegram: crate::payloads::integrations::TelegramPayload,
+    pub workspace_acknowledge_root: crate::payloads::integrations::WorkspaceAcknowledgeRootPayload,
+}
+
 /// The artifact bytes: `{ wireVersion, actions, definitions }`, keys in
 /// sorted order (serde_json's map is a BTreeMap without `preserve_order`),
 /// pretty-printed, newline-terminated — byte-identical on every run.
+/// Each action entry carries `payloadSchema`, the definition name the
+/// SDK generates its request type from.
 pub fn schema_json() -> String {
-    let root = schemars::schema_for!(WireTypes<'static>);
-    let root_value = serde_json::to_value(&root).unwrap_or(Value::Null);
-    let definitions = root_value
+    let core = schemars::schema_for!(WireTypes<'static>);
+    let payload_root = schemars::schema_for!(PayloadTypes);
+    let core_value = serde_json::to_value(&core).unwrap_or(Value::Null);
+    let payload_value = serde_json::to_value(&payload_root).unwrap_or(Value::Null);
+    let mut definitions = core_value
         .get("$defs")
         .cloned()
         .unwrap_or_else(|| json!({}));
-    let actions: Vec<Value> = ACTIONS.iter().map(|action| action.to_json()).collect();
+    if let (Some(target), Some(source)) = (
+        definitions.as_object_mut(),
+        payload_value.get("$defs").and_then(Value::as_object),
+    ) {
+        for (key, value) in source {
+            target.entry(key.clone()).or_insert_with(|| value.clone());
+        }
+    }
+    let actions: Vec<Value> = ACTIONS
+        .iter()
+        .map(|action| {
+            let mut entry = action.to_json();
+            if let Some(name) = crate::payloads::schema_name(action.name) {
+                entry["payloadSchema"] = json!(name);
+            }
+            entry
+        })
+        .collect();
     let artifact = json!({
         "actions": actions,
         "definitions": definitions,

@@ -5,6 +5,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "status",
+      "payloadSchema": "StatusPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -13,6 +14,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "whoami",
+      "payloadSchema": "WhoamiPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -21,6 +23,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "workspace.acknowledge-root",
+      "payloadSchema": "WorkspaceAcknowledgeRootPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -29,6 +32,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "stop",
+      "payloadSchema": "StopPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -37,6 +41,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "auth.logout",
+      "payloadSchema": "AuthLogoutPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -45,6 +50,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "device.list",
+      "payloadSchema": "DeviceListPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -53,6 +59,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "device.revoke",
+      "payloadSchema": "DeviceRevokePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -61,6 +68,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "about.report",
+      "payloadSchema": "AboutReportPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -69,6 +77,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "config.report",
+      "payloadSchema": "ConfigReportPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -77,6 +86,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "settings.reload",
+      "payloadSchema": "SettingsReloadPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -85,6 +95,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "settings.setup",
+      "payloadSchema": "SettingsSetupPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -93,6 +104,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "settings.setup.review",
+      "payloadSchema": "SettingsSetupPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -101,6 +113,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "settings.set-listen",
+      "payloadSchema": "SetListenPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -109,6 +122,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "settings.set-trusted-paths",
+      "payloadSchema": "SetTrustedPathsPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -117,6 +131,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "settings.set-update",
+      "payloadSchema": "SetUpdatePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -125,6 +140,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "admin.backup",
+      "payloadSchema": "AdminBackupPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -133,6 +149,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "user.list",
+      "payloadSchema": "UserListPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -141,6 +158,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "user.add",
+      "payloadSchema": "UserAddPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -149,6 +167,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "user.passwd",
+      "payloadSchema": "UserPasswdPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -157,6 +176,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "user.remove",
+      "payloadSchema": "UserRemovePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -165,6 +185,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "user.disable",
+      "payloadSchema": "UserDisablePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -173,6 +194,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "user.enable",
+      "payloadSchema": "UserEnablePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -181,6 +203,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "keys.list",
+      "payloadSchema": "KeysListPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -189,6 +212,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "keys.add",
+      "payloadSchema": "KeysAddPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -197,6 +221,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "keys.remove",
+      "payloadSchema": "KeysRemovePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -205,6 +230,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "permissions.set-mode",
+      "payloadSchema": "PermissionsSetModePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -213,6 +239,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "permissions.manage",
+      "payloadSchema": "PermissionsManagePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -221,6 +248,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "catalog.listProviders",
+      "payloadSchema": "CatalogListProvidersPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -229,6 +257,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "catalog.listModels",
+      "payloadSchema": "CatalogListModelsPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -237,6 +266,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "catalog.listToolModels",
+      "payloadSchema": "CatalogListToolModelsPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -245,6 +275,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "attach",
+      "payloadSchema": "AttachPayload",
       "streams": true,
       "viewOnly": false
     },
@@ -253,6 +284,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "session.list",
+      "payloadSchema": "SessionListPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -261,6 +293,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "session.search",
+      "payloadSchema": "SessionSearchPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -269,6 +302,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "session.load",
+      "payloadSchema": "SessionLoadPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -277,6 +311,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "session.entries-range",
+      "payloadSchema": "EntriesRangeRequest",
       "streams": false,
       "viewOnly": true
     },
@@ -285,6 +320,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "session.find-attachment",
+      "payloadSchema": "SessionFindAttachmentPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -293,6 +329,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.new",
+      "payloadSchema": "SessionNewPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -301,6 +338,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.select-model",
+      "payloadSchema": "SessionSelectModelPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -309,6 +347,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.flush",
+      "payloadSchema": "SessionFlushPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -317,6 +356,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.add-entry",
+      "payloadSchema": "SessionAddEntryPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -325,6 +365,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.send",
+      "payloadSchema": "SessionSendPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -333,6 +374,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.approve",
+      "payloadSchema": "SessionApprovePayload",
       "streams": false,
       "viewOnly": true
     },
@@ -341,6 +383,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.stop",
+      "payloadSchema": "SessionStopPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -349,6 +392,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.compact",
+      "payloadSchema": "SessionCompactPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -357,6 +401,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.queue",
+      "payloadSchema": "SessionQueuePayload",
       "streams": false,
       "viewOnly": true
     },
@@ -365,6 +410,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.answer",
+      "payloadSchema": "SessionAnswerPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -373,6 +419,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "session.command",
+      "payloadSchema": "SessionCommandPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -381,6 +428,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "runtime.save-reasoning",
+      "payloadSchema": "RuntimeSaveReasoningPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -389,6 +437,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "runtime.save-show-reasoning",
+      "payloadSchema": "RuntimeSaveShowReasoningPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -397,6 +446,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "runtime.save-approval-mode",
+      "payloadSchema": "RuntimeSaveApprovalModePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -405,6 +455,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "auto_review.approve",
+      "payloadSchema": "AutoReviewApprovePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -413,6 +464,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "ledger.events",
+      "payloadSchema": "LedgerEventsPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -421,6 +473,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "ledger.actions",
+      "payloadSchema": "LedgerActionsPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -429,6 +482,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "ledger.prune",
+      "payloadSchema": "LedgerPrunePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -437,6 +491,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "events.retry",
+      "payloadSchema": "EventsRetryPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -445,6 +500,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "usage.report",
+      "payloadSchema": "UsageReportPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -453,6 +509,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "skills.list",
+      "payloadSchema": "SkillsListPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -475,6 +532,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "mcp.manage",
+      "payloadSchema": "McpManagePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -521,6 +579,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "schedule.manage",
+      "payloadSchema": "ScheduleManagePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -529,6 +588,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "telegram.status",
+      "payloadSchema": "TelegramPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -537,6 +597,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "telegram.pair",
+      "payloadSchema": "TelegramPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -545,6 +606,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "telegram.test",
+      "payloadSchema": "TelegramPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -553,6 +615,7 @@
       "exposure": "local",
       "mutates": false,
       "name": "logs.tail",
+      "payloadSchema": "LogsTailPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -561,6 +624,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "logs.query",
+      "payloadSchema": "LogsQueryPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -569,6 +633,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "logs.set-level",
+      "payloadSchema": "LogsSetLevelPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -577,6 +642,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "audit.query",
+      "payloadSchema": "AuditQueryPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -585,6 +651,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "notifications.emit",
+      "payloadSchema": "NotificationsEmitPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -593,6 +660,7 @@
       "exposure": "remote",
       "mutates": false,
       "name": "notifications.list",
+      "payloadSchema": "NotificationsListPayload",
       "streams": false,
       "viewOnly": true
     },
@@ -601,6 +669,7 @@
       "exposure": "remote",
       "mutates": true,
       "name": "notifications.mark-read",
+      "payloadSchema": "NotificationsMarkReadPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -609,6 +678,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "sessions.prune",
+      "payloadSchema": "SessionsPrunePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -617,6 +687,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "daemon.enable",
+      "payloadSchema": "DaemonEnablePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -625,6 +696,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "daemon.disable",
+      "payloadSchema": "DaemonDisablePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -633,6 +705,7 @@
       "exposure": "local",
       "mutates": true,
       "name": "sandbox",
+      "payloadSchema": "SandboxPayload",
       "streams": false,
       "viewOnly": false
     },
@@ -641,11 +714,16 @@
       "exposure": "remote",
       "mutates": true,
       "name": "daemon.update",
+      "payloadSchema": "DaemonUpdatePayload",
       "streams": false,
       "viewOnly": false
     }
   ],
   "definitions": {
+    "AboutReportPayload": {
+      "description": "`about.report` — build and version facts.",
+      "type": "object"
+    },
     "AccountFile": {
       "description": "One stored account: the username `login` presents. Written at sign-in,\nkept across sign-outs so the next `login` knows who to ask a password\nfor; never a credential.\n\nRanges the writer is responsible for: `username` is 1..=64 JS string\nlength units. `saved_at` is informational, same rule as the target.",
       "properties": {
@@ -669,6 +747,10 @@
         "username",
         "savedAt"
       ],
+      "type": "object"
+    },
+    "AdminBackupPayload": {
+      "description": "`admin.backup` — snapshot the host's data.",
       "type": "object"
     },
     "AdmissionFrame": {
@@ -710,6 +792,79 @@
         "ask"
       ],
       "type": "string"
+    },
+    "AttachPayload": {
+      "description": "`attach` — the six position-stable top fields, validated here in the\ndaemon's order; the branch ladder's fields ride along leniently.",
+      "properties": {
+        "chatSessionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clientKind": {
+          "$ref": "#/$defs/LocalClientKind"
+        },
+        "entriesWindow": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "isolatedSession": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "newChatSession": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "originId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runningWorkerOf": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scheduleId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workerSessionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspaceRoot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "clientKind"
+      ],
+      "type": "object"
     },
     "AttachResult": {
       "description": "Result of the `attach` request (TS `AttachResult`).\n\nCapability fields double as version negotiation: a newer client reads a\nmissing `sessionAttachments` or an unexpected `clientKind` echo as \"this\nhost is older\" and reports a restart instruction instead of silently\ndegrading (the TS capability-order rule).",
@@ -781,6 +936,56 @@
         "snapshot",
         "runtime",
         "savedSessions"
+      ],
+      "type": "object"
+    },
+    "AuditQueryPayload": {
+      "description": "`audit.query` — limit and the three text filters, in the daemon's\norder; the RFC 3339 stamps and `order` validate daemon-side after\nthem, exactly as before.",
+      "properties": {
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "limit"
       ],
       "type": "object"
     },
@@ -864,6 +1069,10 @@
       ],
       "type": "object"
     },
+    "AuthLogoutPayload": {
+      "description": "`auth.logout` — revoke this connection's session.",
+      "type": "object"
+    },
     "AuthSuccess": {
       "description": "The success payload of an accepted `auth` frame.",
       "properties": {
@@ -875,6 +1084,20 @@
       "required": [
         "authenticated"
       ],
+      "type": "object"
+    },
+    "AutoReviewApprovePayload": {
+      "description": "`auto_review.approve` — an absent index lists the denials.",
+      "properties": {
+        "index": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "BackendTarget": {
@@ -913,6 +1136,48 @@
         "device",
         "savedAt"
       ],
+      "type": "object"
+    },
+    "CatalogListModelsPayload": {
+      "description": "`catalog.listModels` — the provider to list.",
+      "properties": {
+        "provider": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
+    "CatalogListProvidersPayload": {
+      "description": "`catalog.listProviders` carries no payload fields.",
+      "type": "object"
+    },
+    "CatalogListToolModelsPayload": {
+      "description": "`catalog.listToolModels` — the optional provider/filter/limit.",
+      "properties": {
+        "filter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "ClassifyAnswer": {
@@ -965,6 +1230,18 @@
         "failed"
       ],
       "type": "string"
+    },
+    "ConfigReportPayload": {
+      "description": "`config.report` — the effective configuration surface.",
+      "type": "object"
+    },
+    "DaemonDisablePayload": {
+      "description": "`daemon.disable` — refused with the control-plane sentence.",
+      "type": "object"
+    },
+    "DaemonEnablePayload": {
+      "description": "`daemon.enable` — write the login entry on the host.",
+      "type": "object"
     },
     "DaemonEvent": {
       "description": "Unsolicited host → client frame. Distinguished from a response by the\n`event` key.",
@@ -1189,6 +1466,26 @@
       ],
       "type": "object"
     },
+    "DaemonUpdatePayload": {
+      "description": "`daemon.update` — the staged swap on this host.",
+      "type": "object"
+    },
+    "DeviceListPayload": {
+      "description": "`device.list` carries no payload fields; the connection's account is\nthe only input. Braced (not unit) so the JSON Schema reads as an\nempty object, which is what travels on the wire.",
+      "type": "object"
+    },
+    "DeviceRevokePayload": {
+      "description": "`device.revoke`: the device session to revoke.",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "type": "object"
+    },
     "EntriesRangeRequest": {
       "description": "`session.entries-range` payload after validation: `before` is `None` when\nthe client asked for the tail (the answer substitutes `total`).",
       "properties": {
@@ -1217,6 +1514,18 @@
         "compaction"
       ],
       "type": "string"
+    },
+    "EventsRetryPayload": {
+      "description": "`events.retry` — the failed event to requeue.",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "eventId"
+      ],
+      "type": "object"
     },
     "ExecutionHost": {
       "description": "Where tool calls for this workspace execute. The wire spelling is\nstable; the backend behind `container` is the install's boundary\n(docker today, an OS-native sandbox where one exists).",
@@ -1540,6 +1849,41 @@
       ],
       "type": "object"
     },
+    "KeysAddPayload": {
+      "description": "`keys.add` — the provider first, then the credential array with its\ncount and per-key caps (the old `payload_keys`, moved verbatim).",
+      "properties": {
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "provider": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "keys"
+      ],
+      "type": "object"
+    },
+    "KeysListPayload": {
+      "description": "`keys.list` — the stored key surface.",
+      "type": "object"
+    },
+    "KeysRemovePayload": {
+      "description": "`keys.remove` — the provider whose keys are dropped.",
+      "properties": {
+        "provider": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
     "LedgerAction": {
       "description": "One recorded tool action as the feed returns it.",
       "properties": {
@@ -1597,6 +1941,13 @@
       ],
       "type": "object"
     },
+    "LedgerActionsPayload": {
+      "description": "`ledger.actions` — the same clamp passthrough.",
+      "properties": {
+        "limit": true
+      },
+      "type": "object"
+    },
     "LedgerEvent": {
       "description": "One observed event as the feed returns it.",
       "properties": {
@@ -1649,6 +2000,33 @@
         "status",
         "attempts",
         "payload"
+      ],
+      "type": "object"
+    },
+    "LedgerEventsPayload": {
+      "description": "`ledger.events` / `ledger.actions` — the feed clamps silently\ndaemon-side; the wire value passes through untouched.",
+      "properties": {
+        "limit": true
+      },
+      "type": "object"
+    },
+    "LedgerPrunePayload": {
+      "description": "`ledger.prune` — kind, then the retention window, then the write\nflag; the duration grammar is [`crate::payload::parse_duration`].",
+      "properties": {
+        "apply": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "olderThan": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "olderThan",
+        "apply"
       ],
       "type": "object"
     },
@@ -1806,6 +2184,144 @@
       ],
       "type": "object"
     },
+    "LogsQueryPayload": {
+      "description": "`logs.query` — limit, the four string filters and the level, in the\ndaemon's order; `since`/`until`/`order` extract leniently and stay\nvalidated daemon-side, after these fields as they always were.",
+      "properties": {
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "limit"
+      ],
+      "type": "object"
+    },
+    "LogsSetLevelPayload": {
+      "description": "`logs.set-level` — the category shape, the level closed set, and\nthe empty combo, exactly as the daemon's `set_level` answered them.",
+      "properties": {
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "LogsTailPayload": {
+      "description": "`logs.tail` — `lines` validates here; `file` (the platform path\ncheck), `level`, `event` and `format` extract leniently and stay\nvalidated daemon-side, in the original order after `lines`.",
+      "properties": {
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lines": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "type": "object"
+    },
+    "McpManagePayload": {
+      "description": "`mcp.manage` — the command set, validated early: the ladder's\nremote-refusal only ever fires for in-set commands, so the split\ncannot change which sentence a request meets first.",
+      "properties": {
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "NoticeTone": {
       "description": "Severity of a notice entry.",
       "enum": [
@@ -1870,6 +2386,91 @@
       ],
       "type": "object"
     },
+    "NotificationsEmitPayload": {
+      "description": "`notifications.emit` — the inbox row, in the daemon's order; null\nmeans the documented default for `body` and `level`.",
+      "properties": {
+        "body": {
+          "type": "string"
+        },
+        "dedupeKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extra": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "body",
+        "level"
+      ],
+      "type": "object"
+    },
+    "NotificationsListPayload": {
+      "description": "`notifications.list` — the inbox window.",
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unreadOnly": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "limit",
+        "unreadOnly"
+      ],
+      "type": "object"
+    },
+    "NotificationsMarkReadPayload": {
+      "description": "`notifications.mark-read` — one id or the whole inbox; the combo\ngate answers when neither target is present.",
+      "properties": {
+        "all": {
+          "type": "boolean"
+        },
+        "notificationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "type": "object"
+    },
     "PairSuccess": {
       "description": "Legacy: the success payload of an accepted `pair` frame.",
       "properties": {
@@ -1906,6 +2507,38 @@
       "required": [
         "id",
         "question"
+      ],
+      "type": "object"
+    },
+    "PermissionsManagePayload": {
+      "description": "`permissions.manage` — the flag grammar (timeouts, review model)\nstays daemon-side; this documents the top-level shape.",
+      "properties": {
+        "approvalTimeoutSeconds": true,
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewTimeoutSeconds": true
+      },
+      "type": "object"
+    },
+    "PermissionsSetModePayload": {
+      "description": "`permissions.set-mode` — the four accepted spellings (`ask` is the\nv1 value that migrates to the folder-scoped default).",
+      "properties": {
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
       ],
       "type": "object"
     },
@@ -2006,6 +2639,42 @@
         "id",
         "label",
         "providerOptions"
+      ],
+      "type": "object"
+    },
+    "RuntimeSaveApprovalModePayload": {
+      "description": "`runtime.save-approval-mode` — the closed mode set.",
+      "properties": {
+        "mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "RuntimeSaveReasoningPayload": {
+      "description": "`runtime.save-reasoning` — the reasoning variant to remember.",
+      "properties": {
+        "variantId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "variantId"
+      ],
+      "type": "object"
+    },
+    "RuntimeSaveShowReasoningPayload": {
+      "description": "`runtime.save-show-reasoning` — the visibility flag, required.",
+      "properties": {
+        "visible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "visible"
       ],
       "type": "object"
     },
@@ -2118,6 +2787,31 @@
       ],
       "type": "object"
     },
+    "SandboxPayload": {
+      "description": "`sandbox` — the op ladder's selector; the op-specific shapes\n(`CreateRequest` and friends) stay with the daemon's sandbox\nmodule, which validates them per op.",
+      "properties": {
+        "op": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    "ScheduleManagePayload": {
+      "description": "`schedule.manage` — the envelope object; the per-command grammar\n(add/remove/list, the schedule shape) is the daemon's ladder.",
+      "properties": {
+        "input": {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "type": "object"
+    },
     "ScopeAnswer": {
       "description": "Where a call lands; the wire strings are lower-case.",
       "oneOf": [
@@ -2156,6 +2850,71 @@
       "required": [
         "tone",
         "text"
+      ],
+      "type": "object"
+    },
+    "SessionAddEntryPayload": {
+      "description": "`session.add-entry` — presence only; the entry's shape is the\ndaemon's `parse_session_entry` to refuse.",
+      "properties": {
+        "entry": true
+      },
+      "type": "object"
+    },
+    "SessionAnswerPayload": {
+      "description": "`session.answer` — the question id, then the two answer shapes.",
+      "properties": {
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "questionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionId"
+      ],
+      "type": "object"
+    },
+    "SessionApprovePayload": {
+      "description": "`session.approve` — the decision resolves first, then the id.",
+      "properties": {
+        "approvalId": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "decision",
+        "approvalId"
+      ],
+      "type": "object"
+    },
+    "SessionCommandPayload": {
+      "description": "`session.command` — the slash command name; the registry resolves\nit to a target action whose own payload struct parses next.",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SessionCompactPayload": {
+      "description": "`session.compact` — run or defer; `recovery` validates when present.",
+      "properties": {
+        "recovery": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "recovery"
       ],
       "type": "object"
     },
@@ -2862,6 +3621,22 @@
       },
       "type": "object"
     },
+    "SessionFindAttachmentPayload": {
+      "description": "`session.find-attachment` — the attachment id to resolve.",
+      "properties": {
+        "attachmentId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "attachmentId"
+      ],
+      "type": "object"
+    },
+    "SessionFlushPayload": {
+      "description": "`session.flush` carries no payload fields.",
+      "type": "object"
+    },
     "SessionListAnswer": {
       "description": "Answer to `session.list`: the picker rows plus the screen the host\ncomposed. A client prints `lines`; `sessions` stays for programmatic\nconsumers that want the data rather than the screen.",
       "properties": {
@@ -2881,6 +3656,22 @@
       "required": [
         "sessions",
         "lines"
+      ],
+      "type": "object"
+    },
+    "SessionListPayload": {
+      "description": "`session.list` carries no payload fields.",
+      "type": "object"
+    },
+    "SessionLoadPayload": {
+      "description": "`session.load` — the chat to open by id.",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
       ],
       "type": "object"
     },
@@ -3064,6 +3855,18 @@
       ],
       "type": "object"
     },
+    "SessionNewPayload": {
+      "description": "`session.new` — an optional project binding.",
+      "properties": {
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "SessionPatch": {
       "description": "Incremental session state (TS `SessionPatchData`): the record *without*\nentries, an optional entries patch, the run state, and the runtime view.",
       "properties": {
@@ -3196,6 +3999,26 @@
         "folders",
         "workspaceRoot",
         "locked"
+      ],
+      "type": "object"
+    },
+    "SessionQueuePayload": {
+      "description": "`session.queue` — ids first, then the closed action set.",
+      "properties": {
+        "messageId": {
+          "type": "string"
+        },
+        "queueAction": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "messageId",
+        "queueAction"
       ],
       "type": "object"
     },
@@ -3510,6 +4333,32 @@
       ],
       "type": "object"
     },
+    "SessionSearchPayload": {
+      "description": "`session.search` — query and paging, in the daemon's order.",
+      "properties": {
+        "includeOutputs": {
+          "type": "boolean"
+        },
+        "limit": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "offset": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "limit",
+        "offset",
+        "includeOutputs"
+      ],
+      "type": "object"
+    },
     "SessionSearchRequest": {
       "description": "What to search for, and how much of the answer to return.\n\nThe query is keywords, not a sentence: matching is prefix-based and the\nhost drops the keywords that appear all over the corpus. The answer names\nboth lists, so a caller can see what was actually searched.",
       "properties": {
@@ -3543,6 +4392,32 @@
       },
       "required": [
         "query"
+      ],
+      "type": "object"
+    },
+    "SessionSelectModelPayload": {
+      "description": "`session.select-model` — provider first, then the model.",
+      "properties": {
+        "modelId": {
+          "type": "string"
+        },
+        "providerId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "providerId",
+        "modelId"
+      ],
+      "type": "object"
+    },
+    "SessionSendPayload": {
+      "description": "`session.send` — the message rides as-is; the daemon parses its\nshape (`session_send::parse_queued_message`), not this module.",
+      "properties": {
+        "message": true
+      },
+      "required": [
+        "message"
       ],
       "type": "object"
     },
@@ -3646,6 +4521,18 @@
         "queuedMessageCount",
         "queuedMessages"
       ],
+      "type": "object"
+    },
+    "SessionStopPayload": {
+      "description": "`session.stop` — `keepQueue` is a plain `=== true` check, never a\nrefusal: a non-boolean reads as absent.",
+      "properties": {
+        "keepQueue": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "SessionSummary": {
@@ -3891,6 +4778,87 @@
         "updatedAt",
         "providerId",
         "modelId",
+        "entries"
+      ],
+      "type": "object"
+    },
+    "SessionsPrunePayload": {
+      "description": "`sessions.prune` — the retention window and the write flag. The\nduration grammar itself lives in [`crate::payload::parse_duration`];\nthe caller re-parses it for the milliseconds it needs.",
+      "properties": {
+        "apply": {
+          "type": "boolean"
+        },
+        "olderThan": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "olderThan",
+        "apply"
+      ],
+      "type": "object"
+    },
+    "SetListenPayload": {
+      "description": "`settings.set-listen` — the host:port target or null to clear. The\ngrammar check (`parse_listen_target`) stays in the daemon: it only\never runs for strings, so the two validations are disjoint.",
+      "properties": {
+        "listen": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SetTrustedPathsPayload": {
+      "description": "`settings.set-trusted-paths` — a list of non-empty absolute paths,\nor null to clear (the old `parse_paths`, moved verbatim).",
+      "properties": {
+        "paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "paths"
+      ],
+      "type": "object"
+    },
+    "SetUpdatePayload": {
+      "description": "`settings.set-update` — the update flag, required.",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "SettingsReloadPayload": {
+      "description": "`settings.reload` — re-read the stored settings.",
+      "type": "object"
+    },
+    "SettingsSetupPayload": {
+      "description": "`settings.setup` / `settings.setup.review` — the wizard's top-level\nshape only; the deep entry grammar stays with the daemon's\n`SetupPayload`, which owns the atomic save.",
+      "properties": {
+        "defaultModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "defaultProvider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entries": true
+      },
+      "required": [
         "entries"
       ],
       "type": "object"
@@ -4355,6 +5323,30 @@
       ],
       "type": "object"
     },
+    "SkillsListPayload": {
+      "description": "`skills.list` carries no payload fields.",
+      "type": "object"
+    },
+    "StatusPayload": {
+      "description": "`status` — the host answers from its own state.",
+      "type": "object"
+    },
+    "StopPayload": {
+      "description": "`stop` — `restart` validates when present; an absent flag is an\nordinary stop.",
+      "properties": {
+        "restart": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "restart"
+      ],
+      "type": "object"
+    },
+    "TelegramPayload": {
+      "description": "`telegram.status` / `telegram.pair` / `telegram.test` — this build\nhas no telegram service; the arms answer without reading a payload.",
+      "type": "object"
+    },
     "TextDelta": {
       "description": "One text continuation inside a delta patch.",
       "properties": {
@@ -4562,6 +5554,75 @@
       ],
       "type": "string"
     },
+    "UsageReportPayload": {
+      "description": "`usage.report` — the window and the two optional string filters\n(the daemon's `days_of` / `optional_string`, moved verbatim).",
+      "properties": {
+        "days": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "days"
+      ],
+      "type": "object"
+    },
+    "UserAddPayload": {
+      "description": "`user.add` — username, password, role, in that order.",
+      "properties": {
+        "password": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "username",
+        "password",
+        "role"
+      ],
+      "type": "object"
+    },
+    "UserDisablePayload": {
+      "description": "`user.disable` — the account to sign off.",
+      "properties": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "type": "object"
+    },
+    "UserEnablePayload": {
+      "description": "`user.enable` — the account to let sign in again.",
+      "properties": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "type": "object"
+    },
     "UserEntrySource": {
       "description": "Where a user entry came from (TS `TURN_SOURCES` — the single authority\nshared by the type and the save validator).",
       "enum": [
@@ -4576,6 +5637,54 @@
         "worker"
       ],
       "type": "string"
+    },
+    "UserListPayload": {
+      "description": "`user.list` — the account surface.",
+      "type": "object"
+    },
+    "UserPasswdPayload": {
+      "description": "`user.passwd` — the caller's own current and next password.",
+      "properties": {
+        "current": {
+          "type": "string"
+        },
+        "next": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "current",
+        "next"
+      ],
+      "type": "object"
+    },
+    "UserRemovePayload": {
+      "description": "`user.remove` — the account to remove.",
+      "properties": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "username"
+      ],
+      "type": "object"
+    },
+    "WhoamiPayload": {
+      "description": "`whoami` — the connection's own identity.",
+      "type": "object"
+    },
+    "WorkspaceAcknowledgeRootPayload": {
+      "description": "`workspace.acknowledge-root` — the workspace record to acknowledge;\na missing id stays the store's answer, never a payload refusal.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
     },
     "WorkspaceKind": {
       "description": "How the workspace came to exist.",
