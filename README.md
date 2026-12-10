@@ -30,6 +30,9 @@ OpenButler as a product lives in the
 - `src/` — envelope, framing, and the session/runtime/ledger types.
 - `conformance/` — the wire vectors the tests decode and re-encode.
 - `tests/` — conformance and action-payload suites.
+- `docs/wire-client-spec.md` — every rule a client implements, each
+  one cited to the test or vector that pins it. Start there when
+  writing a client.
 
 ## Action catalog
 
