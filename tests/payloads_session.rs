@@ -144,6 +144,12 @@ fn attach_workspace_root_string_gate_then_absolute_sentence() {
     );
     let parsed = AttachPayload::parse(&payload(json!({}))).unwrap();
     assert_eq!(parsed.workspace_root, None);
+    // A client-machine root may speak the other platform's syntax:
+    // absolute in either spelling passes, on any host platform.
+    for root in [r"C:\work\project", "C:/work/project", r"\\host\share"] {
+        let parsed = AttachPayload::parse(&payload(json!({ "workspaceRoot": root }))).unwrap();
+        assert_eq!(parsed.workspace_root.as_deref(), Some(root));
+    }
 }
 
 #[test]

@@ -18,6 +18,22 @@ use super::Payload;
 
 /// The attach workspaceRoot byte cap — the wire's, owned here.
 pub const WORKSPACE_ROOT_MAX_BYTES: usize = 32 * 1024;
+
+/// Whether a path string is absolute in *either* wire syntax: POSIX
+/// (`/…`) or Windows (`C:\…`, `C:/…`, `\\…`). A workspace root may
+/// name a folder on the client's machine, whose syntax the daemon's
+/// platform cannot judge — the executing machine validates its own
+/// paths at job time; this gate only refuses relative spellings.
+fn is_absolute_anywhere(path: &str) -> bool {
+    if path.starts_with('/') || path.starts_with('\\') {
+        return true;
+    }
+    let bytes = path.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'/' || bytes[2] == b'\\')
+}
 /// `session.search` `limit` bounds and default (the daemon's page math
 /// must agree; a daemon test pins the two together).
 pub const SEARCH_LIMIT_MAX: u64 = 50;
@@ -79,7 +95,7 @@ impl Payload for AttachPayload {
             None => None,
             Some(root) => {
                 let path = require_string(Some(root), "workspaceRoot", WORKSPACE_ROOT_MAX_BYTES)?;
-                if !std::path::Path::new(&path).is_absolute() {
+                if !is_absolute_anywhere(&path) {
                     return Err(ValidationError::PayloadWorkspaceRootAbsolute { got: path });
                 }
                 Some(path)
