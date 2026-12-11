@@ -8,9 +8,9 @@
 
 use openbutler_protocol::payloads::Payload;
 use openbutler_protocol::payloads::identity::{
-    KeysAddPayload, SessionsPrunePayload, SetListenPayload, SetTrustedPathsPayload,
-    SetUpdatePayload, SettingsSetupPayload, StatusPayload, StopPayload, UserAddPayload,
-    UserPasswdPayload,
+    AgentComputerOp, KeysAddPayload, SessionsPrunePayload, SetAgentComputerPayload,
+    SetListenPayload, SetTrustedPathsPayload, SetUpdatePayload, SettingsSetupPayload,
+    StatusPayload, StopPayload, UserAddPayload, UserPasswdPayload,
 };
 use serde_json::{Value, json};
 
@@ -166,6 +166,30 @@ fn listen_shape_covers_missing_and_non_string() {
     assert_eq!(parsed.listen, None, "null clears");
     let parsed = SetListenPayload::parse(&payload(json!({ "listen": "127.0.0.1:9" }))).unwrap();
     assert_eq!(parsed.listen.as_deref(), Some("127.0.0.1:9"));
+}
+
+#[test]
+fn agent_computer_op_shape_covers_missing_unknown_and_non_string() {
+    assert_eq!(
+        sentence::<SetAgentComputerPayload>(json!({})),
+        "op must be enable, disable, or remove."
+    );
+    assert_eq!(
+        sentence::<SetAgentComputerPayload>(json!({ "op": "bogus" })),
+        "op must be enable, disable, or remove."
+    );
+    assert_eq!(
+        sentence::<SetAgentComputerPayload>(json!({ "op": true })),
+        "op must be enable, disable, or remove."
+    );
+    for (word, expected) in [
+        ("enable", AgentComputerOp::Enable),
+        ("disable", AgentComputerOp::Disable),
+        ("remove", AgentComputerOp::Remove),
+    ] {
+        let parsed = SetAgentComputerPayload::parse(&payload(json!({ "op": word }))).unwrap();
+        assert_eq!(parsed.op, expected, "{word} parses");
+    }
 }
 
 #[test]

@@ -82,6 +82,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "session.stop" => Some("SessionStopPayload"),
         "sessions.prune" => Some("SessionsPrunePayload"),
         "settings.reload" => Some("SettingsReloadPayload"),
+        "settings.set-agent-computer" => Some("SetAgentComputerPayload"),
         "settings.set-listen" => Some("SetListenPayload"),
         "settings.set-trusted-paths" => Some("SetTrustedPathsPayload"),
         "settings.set-update" => Some("SetUpdatePayload"),

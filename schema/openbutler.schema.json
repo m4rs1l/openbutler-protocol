@@ -110,6 +110,15 @@
     },
     {
       "capability": "settings.manage",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "settings.set-agent-computer",
+      "payloadSchema": "SetAgentComputerPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "settings.manage",
       "exposure": "local",
       "mutates": true,
       "name": "settings.set-listen",
@@ -782,6 +791,15 @@
         }
       },
       "type": "object"
+    },
+    "AgentComputerOp": {
+      "description": "`settings.set-agent-computer` — what happens to the agent computer\n(the per-account docker containers) on this host.",
+      "enum": [
+        "Enable",
+        "Disable",
+        "Remove"
+      ],
+      "type": "string"
     },
     "ApprovalMode": {
       "description": "Permission posture of a workspace (TS `ApprovalMode`).\n\n[`ApprovalMode::Ask`] is not selectable going forward: it is accepted only\nwhen an older host reports it, and readers canonicalize it to\n[`ApprovalMode::Workspace`] (the TS migration rule).",
@@ -4810,6 +4828,18 @@
       "required": [
         "olderThan",
         "apply"
+      ],
+      "type": "object"
+    },
+    "SetAgentComputerPayload": {
+      "description": "`settings.set-agent-computer` — enable provisions every account's\ncontainer, disable stops them all, remove deletes the containers\nwith all sandbox data. The closed op set is the whole grammar;\ndocker presence is validated daemon-side at enable time.",
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/AgentComputerOp"
+        }
+      },
+      "required": [
+        "op"
       ],
       "type": "object"
     },

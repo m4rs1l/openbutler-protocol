@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `settings.set-agent-computer` - the agent computer feature switch:
+  `{op}` is `enable`, `disable`, or `remove` (SettingsManage, callable
+  by a signed-in remote admin). The payload type, the closed op
+  grammar, and its refusal sentence (`PayloadAgentComputerOp`) land
+  with the catalog entry; the schema artifact is regenerated.
+
 ### Changed
 
 - `daemon.install` / `daemon.uninstall` are renamed to `daemon.enable`

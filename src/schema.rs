@@ -103,6 +103,7 @@ pub struct PayloadTypes {
     pub keys_remove: crate::payloads::identity::KeysRemovePayload,
     pub sandbox: crate::payloads::identity::SandboxPayload,
     pub sessions_prune: crate::payloads::identity::SessionsPrunePayload,
+    pub set_agent_computer: crate::payloads::identity::SetAgentComputerPayload,
     pub set_listen: crate::payloads::identity::SetListenPayload,
     pub set_trusted_paths: crate::payloads::identity::SetTrustedPathsPayload,
     pub set_update: crate::payloads::identity::SetUpdatePayload,

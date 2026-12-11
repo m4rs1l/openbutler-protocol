@@ -327,6 +327,16 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::SettingsManage,
     ),
+    // The agent computer switch: an account-plane admin operation a
+    // signed-in remote admin may call, unlike set-listen below which
+    // stays on the host machine.
+    Action::new(
+        "settings.set-agent-computer",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     Action::new(
         "settings.set-listen",
         Local,

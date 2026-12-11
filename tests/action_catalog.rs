@@ -126,6 +126,18 @@ fn only_the_calls_that_need_the_machine_are_local() {
 }
 
 #[test]
+fn agent_computer_action_is_remote_settings_manage() {
+    // The agent computer is an account-plane admin operation, not host
+    // machine config: a signed-in remote admin may call it, unlike
+    // settings.set-listen which stays Local.
+    let action = find("settings.set-agent-computer").unwrap();
+    assert_eq!(action.exposure, Exposure::Remote);
+    assert_eq!(action.capability, Capability::SettingsManage);
+    assert!(action.mutates);
+    assert!(!action.view_only);
+}
+
+#[test]
 fn only_attach_opens_a_live_stream() {
     // The browser bridge can serve any action whose answer is one envelope;
     // a streaming action needs the IPC connection, so the catalog names it and
@@ -141,7 +153,7 @@ fn only_attach_opens_a_live_stream() {
 
 #[test]
 fn every_action_declares_a_capability() {
-    // The contract at full detail: 62 actions, 11 keys, exact mapping. A
+    // The contract at full detail: 63 actions, 11 keys, exact mapping. A
     // capability reassignment is a permission change, so it must fail here
     // rather than land inside an unrelated refactor.
     let expected: &[(&str, Capability)] = &[
@@ -158,6 +170,7 @@ fn every_action_declares_a_capability() {
         ("settings.setup", Capability::SettingsManage),
         ("settings.setup.review", Capability::SettingsManage),
         ("settings.set-listen", Capability::SettingsManage),
+        ("settings.set-agent-computer", Capability::SettingsManage),
         ("settings.set-trusted-paths", Capability::SettingsManage),
         ("admin.backup", Capability::HostManage),
         ("user.list", Capability::UsersManage),

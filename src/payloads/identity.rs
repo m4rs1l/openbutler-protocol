@@ -329,6 +329,40 @@ impl Payload for SetListenPayload {
     }
 }
 
+/// `settings.set-agent-computer` — what happens to the agent computer
+/// (the per-account docker containers) on this host.
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AgentComputerOp {
+    Enable,
+    Disable,
+    Remove,
+}
+
+/// `settings.set-agent-computer` — enable provisions every account's
+/// container, disable stops them all, remove deletes the containers
+/// with all sandbox data. The closed op set is the whole grammar;
+/// docker presence is validated daemon-side at enable time.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SetAgentComputerPayload {
+    pub op: AgentComputerOp,
+}
+
+impl Payload for SetAgentComputerPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let op = match payload.get("op") {
+            Some(Value::String(text)) => match text.as_str() {
+                "enable" => AgentComputerOp::Enable,
+                "disable" => AgentComputerOp::Disable,
+                "remove" => AgentComputerOp::Remove,
+                _ => return Err(ValidationError::PayloadAgentComputerOp),
+            },
+            _ => return Err(ValidationError::PayloadAgentComputerOp),
+        };
+        Ok(Self { op })
+    }
+}
+
 /// `settings.set-update` — the update flag, required.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
 #[schemars(rename_all = "camelCase")]
