@@ -1,6 +1,6 @@
 [package]
 name = "openbutler-protocol"
-version = "0.0.7"
+version = "0.0.8"
 edition = "2024"
 license = "MIT"
 description = "The wire contract between the OpenButler daemon and its clients: frame encoding, action envelopes, and the shared state types."
