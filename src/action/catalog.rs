@@ -48,7 +48,13 @@ pub const ACTIONS: &[Action] = &[
     // The caller's enrolled origin machines (packaging spec section
     // 6): a read-only listing the daemon computes from durable
     // enrollments plus live flags.
-    Action::new("executor.origins", Remote, false, true, Capability::Identity),
+    Action::new(
+        "executor.origins",
+        Remote,
+        false,
+        true,
+        Capability::Identity,
+    ),
     Action::new("about.report", Remote, false, true, Capability::StatusRead),
     Action::new("config.report", Remote, false, true, Capability::StatusRead),
     Action::new(

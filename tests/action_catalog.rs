@@ -167,6 +167,7 @@ fn every_action_declares_a_capability() {
         ("auth.logout", Capability::Identity),
         ("device.list", Capability::Identity),
         ("device.revoke", Capability::Identity),
+        ("executor.origins", Capability::Identity),
         ("about.report", Capability::StatusRead),
         ("config.report", Capability::StatusRead),
         ("settings.reload", Capability::SettingsManage),
