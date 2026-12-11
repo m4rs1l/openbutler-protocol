@@ -78,11 +78,12 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::SettingsManage,
     ),
-    // The snapshot schedule switch lives beside the other settings
-    // writes; like set-listen it is a host-machine setting (Local).
+    // The snapshot schedule switch: the schedule loop lives in the
+    // daemon, so the setting belongs to the host the client dials
+    // (Remote, like set-agent-computer), not to this machine.
     Action::new(
         "settings.set-backup-schedule",
-        Local,
+        Remote,
         true,
         false,
         Capability::SettingsManage,
