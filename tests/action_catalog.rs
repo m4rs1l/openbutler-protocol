@@ -98,10 +98,13 @@ fn only_the_calls_that_need_the_machine_are_local() {
         .map(|action| action.name)
         .collect();
     let expected: BTreeSet<&str> = [
+        "admin.backup-delete",
+        "admin.backup-restore",
         "daemon.enable",
         "daemon.disable",
         "logs.tail",
         "sessions.prune",
+        "settings.set-backup-schedule",
         "settings.set-listen",
         "settings.set-trusted-paths",
         "sandbox",
@@ -153,7 +156,7 @@ fn only_attach_opens_a_live_stream() {
 
 #[test]
 fn every_action_declares_a_capability() {
-    // The contract at full detail: 63 actions, 11 keys, exact mapping. A
+    // The contract at full detail: 67 actions, 11 keys, exact mapping. A
     // capability reassignment is a permission change, so it must fail here
     // rather than land inside an unrelated refactor.
     let expected: &[(&str, Capability)] = &[
@@ -171,8 +174,12 @@ fn every_action_declares_a_capability() {
         ("settings.setup.review", Capability::SettingsManage),
         ("settings.set-listen", Capability::SettingsManage),
         ("settings.set-agent-computer", Capability::SettingsManage),
+        ("settings.set-backup-schedule", Capability::SettingsManage),
         ("settings.set-trusted-paths", Capability::SettingsManage),
         ("admin.backup", Capability::HostManage),
+        ("admin.backup-list", Capability::HostManage),
+        ("admin.backup-delete", Capability::HostManage),
+        ("admin.backup-restore", Capability::HostManage),
         ("user.list", Capability::UsersManage),
         ("user.add", Capability::UsersManage),
         ("user.remove", Capability::UsersManage),

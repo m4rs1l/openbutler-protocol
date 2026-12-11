@@ -8,9 +8,10 @@
 
 use openbutler_protocol::payloads::Payload;
 use openbutler_protocol::payloads::identity::{
-    AgentComputerOp, KeysAddPayload, SessionsPrunePayload, SetAgentComputerPayload,
-    SetListenPayload, SetTrustedPathsPayload, SetUpdatePayload, SettingsSetupPayload,
-    StatusPayload, StopPayload, UserAddPayload, UserPasswdPayload,
+    AgentComputerOp, BackupDeletePayload, BackupRestorePayload, KeysAddPayload,
+    SessionsPrunePayload, SetAgentComputerPayload, SetBackupSchedulePayload, SetListenPayload,
+    SetTrustedPathsPayload, SetUpdatePayload, SettingsSetupPayload, StatusPayload, StopPayload,
+    UserAddPayload, UserPasswdPayload,
 };
 use serde_json::{Value, json};
 
@@ -190,6 +191,51 @@ fn agent_computer_op_shape_covers_missing_unknown_and_non_string() {
         let parsed = SetAgentComputerPayload::parse(&payload(json!({ "op": word }))).unwrap();
         assert_eq!(parsed.op, expected, "{word} parses");
     }
+}
+
+#[test]
+fn backup_id_shape_covers_missing_empty_and_non_string() {
+    for value in [json!({}), json!({ "id": "" }), json!({ "id": true })] {
+        assert_eq!(
+            sentence::<BackupDeletePayload>(value.clone()),
+            "id must be a non-empty string under 64 bytes."
+        );
+        assert_eq!(
+            sentence::<BackupRestorePayload>(value),
+            "id must be a non-empty string under 64 bytes."
+        );
+    }
+    let parsed =
+        BackupDeletePayload::parse(&payload(json!({ "id": "20261211-053120-a3f9" }))).unwrap();
+    assert_eq!(parsed.id, "20261211-053120-a3f9");
+}
+
+#[test]
+fn backup_schedule_shape_covers_enabled_and_every_seconds() {
+    assert_eq!(
+        sentence::<SetBackupSchedulePayload>(json!({})),
+        "enabled must be a boolean."
+    );
+    assert_eq!(
+        sentence::<SetBackupSchedulePayload>(json!({ "enabled": true, "everySeconds": "daily" })),
+        "everySeconds must be a whole number of seconds."
+    );
+    assert_eq!(
+        sentence::<SetBackupSchedulePayload>(json!({ "enabled": true, "everySeconds": -5 })),
+        "everySeconds must be a whole number of seconds."
+    );
+    let parsed = SetBackupSchedulePayload::parse(&payload(json!({ "enabled": true }))).unwrap();
+    assert!(parsed.enabled);
+    assert_eq!(
+        parsed.every_seconds, None,
+        "absent interval: the daemon default"
+    );
+    let parsed = SetBackupSchedulePayload::parse(&payload(
+        json!({ "enabled": false, "everySeconds": 3600 }),
+    ))
+    .unwrap();
+    assert!(!parsed.enabled);
+    assert_eq!(parsed.every_seconds, Some(3600));
 }
 
 #[test]

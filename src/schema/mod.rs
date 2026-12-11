@@ -91,6 +91,9 @@ pub struct PayloadTypes {
     // identity family
     pub about_report: crate::payloads::identity::AboutReportPayload,
     pub admin_backup: crate::payloads::identity::AdminBackupPayload,
+    pub backup_delete: crate::payloads::identity::BackupDeletePayload,
+    pub backup_list: crate::payloads::identity::BackupListPayload,
+    pub backup_restore: crate::payloads::identity::BackupRestorePayload,
     pub auth_logout: crate::payloads::identity::AuthLogoutPayload,
     pub config_report: crate::payloads::identity::ConfigReportPayload,
     pub daemon_disable: crate::payloads::identity::DaemonDisablePayload,
@@ -104,6 +107,7 @@ pub struct PayloadTypes {
     pub sandbox: crate::payloads::identity::SandboxPayload,
     pub sessions_prune: crate::payloads::identity::SessionsPrunePayload,
     pub set_agent_computer: crate::payloads::identity::SetAgentComputerPayload,
+    pub set_backup_schedule: crate::payloads::identity::SetBackupSchedulePayload,
     pub set_listen: crate::payloads::identity::SetListenPayload,
     pub set_trusted_paths: crate::payloads::identity::SetTrustedPathsPayload,
     pub set_update: crate::payloads::identity::SetUpdatePayload,

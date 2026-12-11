@@ -111,6 +111,9 @@ pub enum ValidationError {
     /// `settings.set-agent-computer` op was missing or outside the closed set.
     #[error("op must be enable, disable, or remove.")]
     PayloadAgentComputerOp,
+    /// `settings.set-backup-schedule` everySeconds was present but not a whole number.
+    #[error("everySeconds must be a whole number of seconds.")]
+    PayloadBackupEverySeconds,
     /// `settings.set-update` enabled was missing or not a boolean.
     #[error("enabled must be a boolean.")]
     PayloadEnabledBool,

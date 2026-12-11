@@ -78,6 +78,15 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::SettingsManage,
     ),
+    // The snapshot schedule switch lives beside the other settings
+    // writes; like set-listen it is a host-machine setting (Local).
+    Action::new(
+        "settings.set-backup-schedule",
+        Local,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
     Action::new(
         "settings.set-listen",
         Local,
@@ -101,6 +110,27 @@ pub const ACTIONS: &[Action] = &[
     ),
     // Accounts, keys and permissions.
     Action::new("admin.backup", Remote, true, false, Capability::HostManage),
+    Action::new(
+        "admin.backup-list",
+        Remote,
+        false,
+        false,
+        Capability::HostManage,
+    ),
+    Action::new(
+        "admin.backup-delete",
+        Local,
+        true,
+        false,
+        Capability::HostManage,
+    ),
+    Action::new(
+        "admin.backup-restore",
+        Local,
+        true,
+        false,
+        Capability::HostManage,
+    ),
     // User accounts: who may sign in, and with which role (account
     // management itself needs `users.manage`).
     Action::new("user.list", Remote, false, false, Capability::UsersManage),

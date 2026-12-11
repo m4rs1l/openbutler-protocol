@@ -79,6 +79,8 @@ empty_payload!(
     AuthLogoutPayload,
     /// `admin.backup` — snapshot the host's data.
     AdminBackupPayload,
+    /// `admin.backup-list` — the snapshot roster, newest first.
+    BackupListPayload,
     /// `daemon.enable` — write the login entry on the host.
     DaemonEnablePayload,
     /// `daemon.update` — the staged swap on this host.
@@ -377,6 +379,71 @@ impl Payload for SetUpdatePayload {
             _ => return Err(ValidationError::PayloadEnabledBool),
         };
         Ok(Self { enabled })
+    }
+}
+
+/// `admin.backup-delete` / `admin.backup-restore` — the snapshot id
+/// the operator named (date-time plus the 4-char suffix, or a legacy
+/// stamp directory name). Existence and integrity are the daemon's
+/// to prove; the wire shape only carries the id.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct BackupDeletePayload {
+    pub id: String,
+}
+
+impl Payload for BackupDeletePayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            id: require_string(payload.get("id"), "id", 64)?,
+        })
+    }
+}
+
+/// `admin.backup-restore` — see [`BackupDeletePayload`] for the id.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct BackupRestorePayload {
+    pub id: String,
+}
+
+impl Payload for BackupRestorePayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            id: require_string(payload.get("id"), "id", 64)?,
+        })
+    }
+}
+
+/// `settings.set-backup-schedule` — the automatic snapshot switch:
+/// `enabled` required; `everySeconds` absent/null means the daemon's
+/// default interval (the daemon owns the range validation, like the
+/// listen target).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SetBackupSchedulePayload {
+    pub enabled: bool,
+    pub every_seconds: Option<u64>,
+}
+
+impl Payload for SetBackupSchedulePayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let enabled = match payload.get("enabled") {
+            Some(Value::Bool(flag)) => *flag,
+            _ => return Err(ValidationError::PayloadEnabledBool),
+        };
+        let every_seconds = match payload.get("everySeconds") {
+            None | Some(Value::Null) => None,
+            Some(Value::Number(number)) => match number.as_u64() {
+                Some(seconds) => Some(seconds),
+                None => return Err(ValidationError::PayloadBackupEverySeconds),
+            },
+            Some(_) => return Err(ValidationError::PayloadBackupEverySeconds),
+        };
+        Ok(Self {
+            enabled,
+            every_seconds,
+        })
     }
 }
 

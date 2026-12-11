@@ -121,6 +121,15 @@
       "capability": "settings.manage",
       "exposure": "local",
       "mutates": true,
+      "name": "settings.set-backup-schedule",
+      "payloadSchema": "SetBackupSchedulePayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "settings.manage",
+      "exposure": "local",
+      "mutates": true,
       "name": "settings.set-listen",
       "payloadSchema": "SetListenPayload",
       "streams": false,
@@ -150,6 +159,33 @@
       "mutates": true,
       "name": "admin.backup",
       "payloadSchema": "AdminBackupPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "host.manage",
+      "exposure": "remote",
+      "mutates": false,
+      "name": "admin.backup-list",
+      "payloadSchema": "BackupListPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "host.manage",
+      "exposure": "local",
+      "mutates": true,
+      "name": "admin.backup-delete",
+      "payloadSchema": "BackupDeletePayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "host.manage",
+      "exposure": "local",
+      "mutates": true,
+      "name": "admin.backup-restore",
+      "payloadSchema": "BackupRestorePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -1153,6 +1189,34 @@
         "port",
         "device",
         "savedAt"
+      ],
+      "type": "object"
+    },
+    "BackupDeletePayload": {
+      "description": "`admin.backup-delete` / `admin.backup-restore` — the snapshot id\nthe operator named (date-time plus the 4-char suffix, or a legacy\nstamp directory name). Existence and integrity are the daemon's\nto prove; the wire shape only carries the id.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "BackupListPayload": {
+      "description": "`admin.backup-list` — the snapshot roster, newest first.",
+      "type": "object"
+    },
+    "BackupRestorePayload": {
+      "description": "`admin.backup-restore` — see [`BackupDeletePayload`] for the id.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
       ],
       "type": "object"
     },
@@ -4840,6 +4904,26 @@
       },
       "required": [
         "op"
+      ],
+      "type": "object"
+    },
+    "SetBackupSchedulePayload": {
+      "description": "`settings.set-backup-schedule` — the automatic snapshot switch:\n`enabled` required; `everySeconds` absent/null means the daemon's\ndefault interval (the daemon owns the range validation, like the\nlisten target).",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "everySeconds": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "enabled"
       ],
       "type": "object"
     },

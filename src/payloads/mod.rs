@@ -30,6 +30,9 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
     match action {
         "about.report" => Some("AboutReportPayload"),
         "admin.backup" => Some("AdminBackupPayload"),
+        "admin.backup-delete" => Some("BackupDeletePayload"),
+        "admin.backup-list" => Some("BackupListPayload"),
+        "admin.backup-restore" => Some("BackupRestorePayload"),
         "attach" => Some("AttachPayload"),
         "audit.query" => Some("AuditQueryPayload"),
         "auto_review.approve" => Some("AutoReviewApprovePayload"),
@@ -83,6 +86,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "sessions.prune" => Some("SessionsPrunePayload"),
         "settings.reload" => Some("SettingsReloadPayload"),
         "settings.set-agent-computer" => Some("SetAgentComputerPayload"),
+        "settings.set-backup-schedule" => Some("SetBackupSchedulePayload"),
         "settings.set-listen" => Some("SetListenPayload"),
         "settings.set-trusted-paths" => Some("SetTrustedPathsPayload"),
         "settings.set-update" => Some("SetUpdatePayload"),
