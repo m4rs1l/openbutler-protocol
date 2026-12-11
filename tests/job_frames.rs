@@ -3,8 +3,9 @@
 //! (spec: remote client executor, faz8a task 1).
 
 use openbutler_protocol::job::{
-    ClassifyAnswer, ClassifyRequest, EXECUTOR_SUBSCRIBE, JOB_CANCEL, JOB_CLASSIFY, JOB_OFFER,
-    JOB_OUTPUT, JOB_RESULT, JOB_STATES, JobOffer, JobOutput, JobResult, JobResume, ScopeAnswer,
+    ClassifyAnswer, ClassifyRequest, EXECUTOR_HELLO, EXECUTOR_SUBSCRIBE, HelloRequest, JOB_CANCEL,
+    JOB_CLASSIFY, JOB_OFFER, JOB_OUTPUT, JOB_RESULT, JOB_STATES, JobOffer, JobOutput, JobResult,
+    JobResume, ScopeAnswer, select_common_version,
 };
 use openbutler_protocol::{DaemonRequest, MAX_DAEMON_FRAME_BYTES};
 use serde_json::json;
@@ -154,4 +155,24 @@ fn an_oversized_offer_encodes_past_the_frame_cap() {
         "an offer this large cannot travel: {} bytes",
         bytes.len()
     );
+}
+
+#[test]
+fn hello_selects_the_highest_common_version() {
+    assert_eq!(EXECUTOR_HELLO, "executor.hello");
+    assert_eq!(select_common_version(1, 3, 2, 4), Some(3));
+    assert_eq!(select_common_version(2, 2, 2, 2), Some(2));
+    assert_eq!(select_common_version(1, 2, 3, 4), None);
+    assert_eq!(select_common_version(4, 3, 1, 9), None);
+}
+
+#[test]
+fn hello_request_defaults_absent_fields() {
+    let req: HelloRequest =
+        serde_json::from_value(json!({"protocolMin": 2, "protocolMax": 2})).unwrap();
+    assert!(req.capabilities.is_empty());
+    assert!(req.executor_version.is_empty());
+    let value = serde_json::to_value(&req).expect("hello serialises");
+    assert_eq!(value["protocolMin"], json!(2));
+    assert_eq!(value["protocolMax"], json!(2));
 }

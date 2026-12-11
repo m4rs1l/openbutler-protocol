@@ -12,6 +12,12 @@ use serde_json::Value;
 /// The origin registers itself on the WebSocket door with this action.
 pub const EXECUTOR_SUBSCRIBE: &str = "executor.subscribe";
 
+/// The origin opens with this frame to negotiate the wire version
+/// before auth (packaging spec section 7). Read leniently by the door:
+/// it is the one frame allowed to arrive outside the strict envelope
+/// version gate, because its whole job is to agree that version.
+pub const EXECUTOR_HELLO: &str = "executor.hello";
+
 /// The daemon asks the origin where a call would land (scope).
 pub const JOB_CLASSIFY: &str = "job.classify";
 
@@ -185,4 +191,49 @@ pub struct JobResult {
 pub struct JobResume {
     /// The highest sequence the origin already holds for the job.
     pub last_seq: u64,
+}
+
+/// The first frame an executor sends: the versions it can speak and
+/// the job features it implements. Binary version numbers are
+/// unrelated counters per component; only these declared ranges
+/// carry compatibility meaning.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HelloRequest {
+    /// The lowest wire protocol version this executor speaks.
+    pub protocol_min: u32,
+    /// The highest wire protocol version this executor speaks.
+    pub protocol_max: u32,
+    /// The executor binary's own release version. Informational
+    /// only (diagnostics and support); never compared arithmetically.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub executor_version: String,
+    /// Implemented job features by wire name (e.g. `classify`,
+    /// `cancel`, `fingerprint`). Unknown strings are ignored by the
+    /// peer, per the additive wire rule.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub capabilities: Vec<String>,
+}
+
+/// The door's answer to a hello: the one wire version both sides
+/// speak for the rest of the connection.
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HelloAnswer {
+    /// The negotiated wire protocol version.
+    pub chosen_version: u32,
+}
+
+/// The highest wire version both ranges speak, or `None` when the
+/// ranges are disjoint or either range is inverted.
+pub fn select_common_version(
+    peer_min: u32,
+    peer_max: u32,
+    own_min: u32,
+    own_max: u32,
+) -> Option<u32> {
+    if peer_min > peer_max || own_min > own_max || peer_min > own_max || own_min > peer_max {
+        return None;
+    }
+    Some(peer_max.min(own_max))
 }
