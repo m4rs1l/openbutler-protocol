@@ -24,6 +24,19 @@ impl Payload for DeviceListPayload {
     }
 }
 
+/// `executor.origins` carries no payload fields; the connection's
+/// account scopes the listing. Braced like `DeviceListPayload` so
+/// the schema reads as an empty object.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct ExecutorOriginsPayload {}
+
+impl Payload for ExecutorOriginsPayload {
+    fn parse(_payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {})
+    }
+}
+
 /// `device.revoke`: the device session to revoke.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
 #[schemars(rename_all = "camelCase")]

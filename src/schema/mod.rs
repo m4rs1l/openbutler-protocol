@@ -101,6 +101,7 @@ pub struct PayloadTypes {
     pub daemon_update: crate::payloads::identity::DaemonUpdatePayload,
     pub device_list: crate::payloads::identity::DeviceListPayload,
     pub device_revoke: crate::payloads::identity::DeviceRevokePayload,
+    pub executor_origins: crate::payloads::identity::ExecutorOriginsPayload,
     pub keys_add: crate::payloads::identity::KeysAddPayload,
     pub keys_list: crate::payloads::identity::KeysListPayload,
     pub keys_remove: crate::payloads::identity::KeysRemovePayload,

@@ -64,6 +64,15 @@
       "viewOnly": false
     },
     {
+      "capability": "self",
+      "exposure": "remote",
+      "mutates": false,
+      "name": "executor.origins",
+      "payloadSchema": "ExecutorOriginsPayload",
+      "streams": false,
+      "viewOnly": true
+    },
+    {
       "capability": "status.read",
       "exposure": "remote",
       "mutates": false,
@@ -1631,6 +1640,10 @@
           "type": "string"
         }
       ]
+    },
+    "ExecutorOriginsPayload": {
+      "description": "`executor.origins` carries no payload fields; the connection's\naccount scopes the listing. Braced like `DeviceListPayload` so\nthe schema reads as an empty object.",
+      "type": "object"
     },
     "FileAttachment": {
       "description": "File-backed payload carried by user entries and inbox messages.",
