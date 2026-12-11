@@ -128,7 +128,7 @@
     },
     {
       "capability": "settings.manage",
-      "exposure": "local",
+      "exposure": "remote",
       "mutates": true,
       "name": "settings.set-backup-schedule",
       "payloadSchema": "SetBackupSchedulePayload",

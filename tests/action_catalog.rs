@@ -104,7 +104,6 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "daemon.disable",
         "logs.tail",
         "sessions.prune",
-        "settings.set-backup-schedule",
         "settings.set-listen",
         "settings.set-trusted-paths",
         "sandbox",
@@ -118,6 +117,7 @@ fn only_the_calls_that_need_the_machine_are_local() {
         "session.send",
         "keys.add",
         "settings.setup",
+        "settings.set-backup-schedule",
     ] {
         let action = find(name).unwrap();
         assert_eq!(
