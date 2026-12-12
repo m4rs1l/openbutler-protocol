@@ -128,10 +128,19 @@ pub struct AdmissionFrame {
 }
 
 impl AdmissionFrame {
+    /// Classifies against the client door version.
     pub fn classify(&self) -> FirstFrame<'_> {
+        self.classify_with_version(DAEMON_PROTOCOL_VERSION)
+    }
+
+    /// Classifies against the version negotiated for this door
+    /// (the executor door negotiates its own; see
+    /// `job::EXECUTOR_PROTOCOL_VERSION`).
+    pub fn classify_with_version(&self, expected_version: u32) -> FirstFrame<'_> {
         classify_fields(
             self.id.as_ref().and_then(Value::as_str).unwrap_or(""),
             Some(&self.version),
+            expected_version,
             self.action.as_ref().and_then(Value::as_str),
             self.username.as_ref().and_then(Value::as_str),
             self.password.as_ref().and_then(Value::as_str),
@@ -155,11 +164,18 @@ pub fn parse_admission_frame(frame: &[u8]) -> Option<AdmissionFrame> {
 
 /// Classifies a parsed first frame. Invalid ids are not echoed back.
 pub fn classify_first_frame(frame: &Value) -> FirstFrame<'_> {
+    classify_first_frame_with_version(frame, DAEMON_PROTOCOL_VERSION)
+}
+
+/// Classifies a parsed first frame against the version negotiated
+/// for its door. Invalid ids are not echoed back.
+pub fn classify_first_frame_with_version(frame: &Value, expected_version: u32) -> FirstFrame<'_> {
     let record = frame.as_object();
     let field = |name: &str| record.and_then(|record| record.get(name));
     classify_fields(
         field("id").and_then(Value::as_str).unwrap_or(""),
         field("version"),
+        expected_version,
         field("action").and_then(Value::as_str),
         field("username").and_then(Value::as_str),
         field("password").and_then(Value::as_str),
@@ -168,9 +184,11 @@ pub fn classify_first_frame(frame: &Value) -> FirstFrame<'_> {
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn classify_fields<'a>(
     id: &'a str,
     version: Option<&Value>,
+    expected_version: u32,
     action: Option<&'a str>,
     username: Option<&'a str>,
     password: Option<&'a str>,
@@ -180,7 +198,7 @@ fn classify_fields<'a>(
     let valid_id = (1..=MAX_ID_LENGTH).contains(&js_length(id));
     let refused_id = if valid_id { id } else { "" };
     let well_formed =
-        valid_id && version.and_then(Value::as_f64) == Some(f64::from(DAEMON_PROTOCOL_VERSION));
+        valid_id && version.and_then(Value::as_f64) == Some(f64::from(expected_version));
     if well_formed {
         if action == Some("login")
             && let Some(username) = username

@@ -681,6 +681,39 @@ fn typed_admission_matches_value_classification_and_enforces_caps() {
     ));
 }
 
+/// The executor door negotiates its own version (3): an auth frame
+/// stamped with it classifies only against that negotiated
+/// version — the client-door classifier still refuses it.
+#[test]
+fn auth_classifies_against_the_negotiated_door_version() {
+    use openbutler_protocol::auth::{self, FirstFrame, parse_admission_frame};
+    use openbutler_protocol::job::EXECUTOR_PROTOCOL_VERSION;
+    use serde_json::json;
+
+    let frame = json!({
+        "version": EXECUTOR_PROTOCOL_VERSION,
+        "id": "a1",
+        "action": "auth",
+        "token": "obt_example_token"
+    });
+    let typed = parse_admission_frame(&serde_json::to_vec(&frame).unwrap()).unwrap();
+    assert!(
+        matches!(typed.classify(), FirstFrame::Refused { .. }),
+        "the client-door classifier refuses a foreign door version"
+    );
+    assert!(
+        matches!(
+            typed.classify_with_version(EXECUTOR_PROTOCOL_VERSION),
+            FirstFrame::Auth { id: "a1", .. }
+        ),
+        "the negotiated-version classifier accepts it"
+    );
+    assert!(matches!(
+        auth::classify_first_frame_with_version(&frame, EXECUTOR_PROTOCOL_VERSION),
+        FirstFrame::Auth { id: "a1", .. }
+    ));
+}
+
 #[test]
 fn device_label_is_clamped_not_trusted() {
     use openbutler_protocol::auth::device_label;
