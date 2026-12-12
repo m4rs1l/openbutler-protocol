@@ -1,5 +1,11 @@
 # openbutler-protocol
 
+> [!WARNING]
+> **Pre-release: not ready for use.** The OpenButler ecosystem is not
+> ready yet. The product is not usable in its current state, and no
+> feature is guaranteed to work. Work on a stable release is in
+> progress, and it will be published soon.
+
 The wire contract between the OpenButler daemon and its clients: frame
 encoding, action envelopes, responses, and the shared session/state
 types. Shapes only — every rule, validation and computation lives in
