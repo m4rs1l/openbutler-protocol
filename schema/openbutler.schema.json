@@ -1911,6 +1911,13 @@
     "JobResult": {
       "description": "The terminal state of a job.",
       "properties": {
+        "boundary": {
+          "description": "The sandbox boundary the run actually executed under\n(`bwrap` / `seatbelt` / `mxc` / `none`), when the origin ran\na process. Diagnostic fact for labelling; never a claim the\norigin could not prove.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "error": {
           "description": "The failure sentence, when the job failed.",
           "type": [

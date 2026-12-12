@@ -52,6 +52,7 @@ fn job_frames_carry_the_wire_keys_the_spec_pins() {
         state: "finished".to_owned(),
         exit_code: Some(0),
         error: None,
+        boundary: None,
         result: None,
     };
     let value = serde_json::to_value(&result).expect("result serialises");
@@ -175,4 +176,29 @@ fn hello_request_defaults_absent_fields() {
     let value = serde_json::to_value(&req).expect("hello serialises");
     assert_eq!(value["protocolMin"], json!(2));
     assert_eq!(value["protocolMax"], json!(2));
+    assert!(req.shell.is_empty(), "absent shell defaults empty");
+}
+
+/// The v3 bridge job (2026-12-12): one command, the confined
+/// root and the turn budget — nothing tool-shaped travels.
+#[test]
+fn job_run_roundtrips_the_bridge_shape() {
+    use openbutler_protocol::job::{EXECUTOR_PROTOCOL_VERSION, JOB_RUN, JobRun};
+    assert_eq!(JOB_RUN, "job.run");
+    assert_eq!(EXECUTOR_PROTOCOL_VERSION, 3);
+    let run = JobRun {
+        job_id: "job-9".to_owned(),
+        command: "echo hi".to_owned(),
+        cwd: None,
+        workspace_root: "/ws".to_owned(),
+        timeout_seconds: 30,
+    };
+    let value = serde_json::to_value(&run).expect("run serialises");
+    assert_eq!(value["jobId"], json!("job-9"));
+    assert_eq!(value["command"], json!("echo hi"));
+    assert_eq!(value["workspaceRoot"], json!("/ws"));
+    assert_eq!(value["timeoutSeconds"], json!(30));
+    assert!(value.get("cwd").is_none(), "absent cwd stays absent");
+    let back: JobRun = serde_json::from_value(value).expect("run parses");
+    assert_eq!(back, run);
 }

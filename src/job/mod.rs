@@ -33,6 +33,19 @@ pub const JOB_RESULT: &str = "job.result";
 /// The daemon asks the origin to stop a running job.
 pub const JOB_CANCEL: &str = "job.cancel";
 
+/// The wire version the executor door speaks since the bridge
+/// redesign (2026-12-12): the executor is a tool-independent
+/// runner — the daemon sends one command to run, the executor runs
+/// it in its OS-native sandbox and streams the output back. Tool
+/// semantics (catalog, gating, translation, result shaping) live
+/// entirely on the daemon side; the executor never sees a tool
+/// name. Negotiated at hello exactly like the client door's
+/// version, and independent of it.
+pub const EXECUTOR_PROTOCOL_VERSION: u32 = 3;
+
+/// The daemon hands the origin one command to run (v3 door).
+pub const JOB_RUN: &str = "job.run";
+
 /// The job lifecycle, verbatim from the parent spec.
 pub const JOB_STATES: [&str; 6] = [
     "accepted",
@@ -177,6 +190,12 @@ pub struct JobResult {
     /// The failure sentence, when the job failed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// The sandbox boundary the run actually executed under
+    /// (`bwrap` / `seatbelt` / `mxc` / `none`), when the origin ran
+    /// a process. Diagnostic fact for labelling; never a claim the
+    /// origin could not prove.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundary: Option<String>,
     /// The tool's own result value, when the origin ran a non-shell
     /// tool: the daemon returns it verbatim instead of reconstructing
     /// a shell-shaped answer from streamed chunks. Absent on the
@@ -208,11 +227,38 @@ pub struct HelloRequest {
     /// only (diagnostics and support); never compared arithmetically.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub executor_version: String,
-    /// Implemented job features by wire name (e.g. `classify`,
-    /// `cancel`, `fingerprint`). Unknown strings are ignored by the
-    /// peer, per the additive wire rule.
+    /// Implemented job features by wire name (e.g. `cancel`).
+    /// Unknown strings are ignored by the peer, per the additive
+    /// wire rule.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub capabilities: Vec<String>,
+    /// The shell this machine resolves for runs, by dialect key
+    /// (`powershell` / `cmd` / `posix`). The daemon generates
+    /// commands in this dialect; empty from older executors.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub shell: String,
+}
+
+/// One command the daemon hands the origin to run (v3 door): the
+/// whole job. The executor spawns it under its OS-native sandbox in
+/// the working directory, streams output chunks, and closes with
+/// one terminal result. The child's stdin is empty; anything the
+/// command needs travels inside the command line itself.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JobRun {
+    /// Unique per call; the origin echoes it on every answer.
+    pub job_id: String,
+    /// The command line, in the shell dialect the origin declared
+    /// at hello.
+    pub command: String,
+    /// The working directory, absolute on the origin machine.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+    /// The locked workspace root the run is confined to.
+    pub workspace_root: String,
+    /// The daemon's budget for this run, in seconds.
+    pub timeout_seconds: u64,
 }
 
 /// The door's answer to a hello: the one wire version both sides
