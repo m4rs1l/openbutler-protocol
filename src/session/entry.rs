@@ -50,7 +50,6 @@ pub enum NoticeTone {
 pub enum UserEntrySource {
     Terminal,
     Web,
-    Telegram,
     Inbox,
     OwnerInbox,
     Schedule,

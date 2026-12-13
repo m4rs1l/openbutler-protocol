@@ -166,7 +166,6 @@ pub struct PayloadTypes {
     pub runtime_save_reasoning: crate::payloads::integrations::RuntimeSaveReasoningPayload,
     pub runtime_save_show_reasoning: crate::payloads::integrations::RuntimeSaveShowReasoningPayload,
     pub schedule_manage: crate::payloads::integrations::ScheduleManagePayload,
-    pub telegram: crate::payloads::integrations::TelegramPayload,
     pub workspace_acknowledge_root: crate::payloads::integrations::WorkspaceAcknowledgeRootPayload,
 }
 

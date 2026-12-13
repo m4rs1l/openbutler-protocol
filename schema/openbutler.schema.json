@@ -647,33 +647,6 @@
       "viewOnly": false
     },
     {
-      "capability": "settings.manage",
-      "exposure": "remote",
-      "mutates": false,
-      "name": "telegram.status",
-      "payloadSchema": "TelegramPayload",
-      "streams": false,
-      "viewOnly": false
-    },
-    {
-      "capability": "settings.manage",
-      "exposure": "remote",
-      "mutates": true,
-      "name": "telegram.pair",
-      "payloadSchema": "TelegramPayload",
-      "streams": false,
-      "viewOnly": false
-    },
-    {
-      "capability": "settings.manage",
-      "exposure": "remote",
-      "mutates": true,
-      "name": "telegram.test",
-      "payloadSchema": "TelegramPayload",
-      "streams": false,
-      "viewOnly": false
-    },
-    {
       "capability": "logs.read",
       "exposure": "local",
       "mutates": false,
@@ -5485,10 +5458,6 @@
       ],
       "type": "object"
     },
-    "TelegramPayload": {
-      "description": "`telegram.status` / `telegram.pair` / `telegram.test` — this build\nhas no telegram service; the arms answer without reading a payload.",
-      "type": "object"
-    },
     "TextDelta": {
       "description": "One text continuation inside a delta patch.",
       "properties": {
@@ -5770,7 +5739,6 @@
       "enum": [
         "terminal",
         "web",
-        "telegram",
         "inbox",
         "owner-inbox",
         "schedule",

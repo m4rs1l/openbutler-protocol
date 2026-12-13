@@ -1,8 +1,8 @@
 {
   "id": "evt-02",
   "source": "notification",
-  "kind": "telegram.pair",
-  "dedupeKey": "telegram:pair:xyz",
+  "kind": "channel.pair",
+  "dedupeKey": "channel:pair:xyz",
   "workspaceRoot": null,
   "occurredAt": "2026-11-16T03:00:00.000Z",
   "receivedAt": "2026-11-16T03:00:00.500Z",

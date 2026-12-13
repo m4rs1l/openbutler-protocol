@@ -232,12 +232,9 @@ fn permissions_manage_is_shape_only_the_flag_grammar_stays_daemon_side() {
 
 #[test]
 fn empty_leftovers_ignore_anything() {
-    use openbutler_protocol::payloads::integrations::{
-        CatalogListProvidersPayload, TelegramPayload,
-    };
+    use openbutler_protocol::payloads::integrations::CatalogListProvidersPayload;
     let junk = payload(json!({ "whatever": 1 }));
     assert!(CatalogListProvidersPayload::parse(&junk).is_ok());
-    assert!(TelegramPayload::parse(&junk).is_ok());
     assert!(
         openbutler_protocol::payloads::schema_name("skills.list").is_some(),
         "the skills struct landed in Task5 and only needed its registry entry"

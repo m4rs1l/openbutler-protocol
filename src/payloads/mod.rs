@@ -106,7 +106,6 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "usage.report" => Some("UsageReportPayload"),
         "whoami" => Some("WhoamiPayload"),
         "workspace.acknowledge-root" => Some("WorkspaceAcknowledgeRootPayload"),
-        "telegram.pair" | "telegram.status" | "telegram.test" => Some("TelegramPayload"),
         _ => None,
     }
 }

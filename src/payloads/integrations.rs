@@ -354,15 +354,3 @@ impl Payload for McpManagePayload {
         }
     }
 }
-
-/// `telegram.status` / `telegram.pair` / `telegram.test` — this build
-/// has no telegram service; the arms answer without reading a payload.
-#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
-#[schemars(rename_all = "camelCase")]
-pub struct TelegramPayload {}
-
-impl Payload for TelegramPayload {
-    fn parse(_payload: &Map<String, Value>) -> Result<Self, ValidationError> {
-        Ok(Self {})
-    }
-}

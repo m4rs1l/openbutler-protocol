@@ -364,29 +364,6 @@ pub const ACTIONS: &[Action] = &[
         Capability::SettingsManage,
     )
     .with_commands(SCHEDULE_COMMANDS),
-    // Telegram (deferred; the host answers with a refusal while the channel
-    // is out of scope).
-    Action::new(
-        "telegram.status",
-        Remote,
-        false,
-        false,
-        Capability::SettingsManage,
-    ),
-    Action::new(
-        "telegram.pair",
-        Remote,
-        true,
-        false,
-        Capability::SettingsManage,
-    ),
-    Action::new(
-        "telegram.test",
-        Remote,
-        true,
-        false,
-        Capability::SettingsManage,
-    ),
     // The host's own files and process.
     Action::new("logs.tail", Local, false, false, Capability::LogsRead),
     // The log system's query surface: the daemon serves its own log over
