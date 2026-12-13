@@ -237,6 +237,12 @@ pub struct HelloRequest {
     /// commands in this dialect; empty from older executors.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub shell: String,
+    /// The sandbox boundary runs actually execute under, as the
+    /// wire word (`bwrap` / `seatbelt` / `mxc` / `none`). Together
+    /// with `shell` this is the origin's declared capability pair;
+    /// empty from older executors.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sandbox: String,
 }
 
 /// One command the daemon hands the origin to run (v3 door): the

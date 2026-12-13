@@ -177,6 +177,7 @@ fn hello_request_defaults_absent_fields() {
     assert_eq!(value["protocolMin"], json!(2));
     assert_eq!(value["protocolMax"], json!(2));
     assert!(req.shell.is_empty(), "absent shell defaults empty");
+    assert!(req.sandbox.is_empty(), "absent sandbox defaults empty");
 }
 
 /// The v3 bridge job (2026-12-12): one command, the confined
