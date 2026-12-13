@@ -204,6 +204,16 @@ pub struct JobResult {
     pub result: Option<Box<Value>>,
 }
 
+/// The daemon asks the origin to stop one running job. The job
+/// id travels in the payload — never only in the envelope id,
+/// which is a correlation id other frames may reuse.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JobCancel {
+    /// The job to stop.
+    pub job_id: String,
+}
+
 /// A reconnecting origin asks for everything after `last_seq`.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
