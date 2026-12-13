@@ -96,6 +96,22 @@ pub struct JobCancel {
     pub job_id: String,
 }
 
+/// The daemon's answer to `executor.subscribe`: the subscription is
+/// live, the door echoes the capabilities the origin declared, and
+/// a first-time enrollment carries the minted per-origin credential
+/// the origin persists and presents on later claims.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExecutorSubscribeAck {
+    pub subscribed: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub capabilities: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sandbox: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin_credential: Option<String>,
+}
+
 /// The first frame an executor sends: the versions it can speak and
 /// the job features it implements. Binary version numbers are
 /// unrelated counters per component; only these declared ranges

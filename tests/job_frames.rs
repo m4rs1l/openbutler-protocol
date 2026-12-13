@@ -126,3 +126,57 @@ fn job_run_roundtrips_the_bridge_shape() {
     let back: JobRun = serde_json::from_value(value).expect("run parses");
     assert_eq!(back, run);
 }
+
+#[test]
+fn subscribe_ack_roundtrips_the_enrollment_shape() {
+    use openbutler_protocol::job::ExecutorSubscribeAck;
+    let ack = ExecutorSubscribeAck {
+        subscribed: true,
+        capabilities: vec!["cancel".to_owned()],
+        sandbox: "mxc".to_owned(),
+        origin_credential: Some("cred-1".to_owned()),
+    };
+    let value = serde_json::to_value(&ack).expect("ack serialises");
+    assert_eq!(value["subscribed"], json!(true));
+    assert_eq!(value["capabilities"], json!(["cancel"]));
+    assert_eq!(value["sandbox"], json!("mxc"));
+    assert_eq!(value["originCredential"], json!("cred-1"));
+    let back: ExecutorSubscribeAck = serde_json::from_value(value).expect("ack parses");
+    assert_eq!(back, ack);
+
+    let bare = ExecutorSubscribeAck {
+        subscribed: true,
+        capabilities: Vec::new(),
+        sandbox: String::new(),
+        origin_credential: None,
+    };
+    let value = serde_json::to_value(&bare).expect("bare ack serialises");
+    assert_eq!(value, json!({ "subscribed": true }));
+}
+
+#[test]
+fn executor_origin_rows_roundtrip_with_absent_optionals() {
+    use openbutler_protocol::payloads::identity::{ExecutorOriginRow, ExecutorOriginsResponse};
+    let rows = ExecutorOriginsResponse {
+        origins: vec![
+            ExecutorOriginRow {
+                origin_id: "org-1".to_owned(),
+                label: Some("laptop".to_owned()),
+                platform: Some("windows-x86_64".to_owned()),
+                live: true,
+            },
+            ExecutorOriginRow {
+                origin_id: "org-2".to_owned(),
+                label: None,
+                platform: None,
+                live: false,
+            },
+        ],
+    };
+    let value = serde_json::to_value(&rows).expect("rows serialise");
+    assert_eq!(value["origins"][0]["originId"], json!("org-1"));
+    assert_eq!(value["origins"][0]["live"], json!(true));
+    assert!(value["origins"][1].get("label").is_none(), "absent label stays absent");
+    let back: ExecutorOriginsResponse = serde_json::from_value(value).expect("rows parse");
+    assert_eq!(back, rows);
+}

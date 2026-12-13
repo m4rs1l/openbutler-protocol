@@ -2,6 +2,7 @@
 //! user/keys/auth actions joining as their dispatch arms adopt typed
 //! parsing.
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::constants::{MAX_PASSWORD_LENGTH, MAX_USERNAME_LENGTH};
@@ -35,6 +36,29 @@ impl Payload for ExecutorOriginsPayload {
     fn parse(_payload: &Map<String, Value>) -> Result<Self, ValidationError> {
         Ok(Self {})
     }
+}
+
+/// One enrolled origin machine in an `executor.origins` answer: the
+/// daemon computes the row (including liveness from its registry);
+/// clients render it as-is. `label`/`platform` are absent until the
+/// origin's first subscribe recorded them.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExecutorOriginRow {
+    pub origin_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub platform: Option<String>,
+    /// Whether an executor for this origin is subscribed right now.
+    pub live: bool,
+}
+
+/// The `executor.origins` answer payload.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExecutorOriginsResponse {
+    pub origins: Vec<ExecutorOriginRow>,
 }
 
 /// `device.revoke`: the device session to revoke.

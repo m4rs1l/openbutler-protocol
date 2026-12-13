@@ -60,6 +60,9 @@ pub struct WireTypes<'wire> {
     pub ledger_event: crate::ledger::LedgerEvent,
     pub ledger_action: crate::ledger::LedgerAction,
     // jobs and sidecar
+    pub executor_subscribe_ack: crate::job::ExecutorSubscribeAck,
+    pub executor_origin_row: crate::payloads::identity::ExecutorOriginRow,
+    pub executor_origins_response: crate::payloads::identity::ExecutorOriginsResponse,
     pub job_output: crate::job::JobOutput,
     pub job_result: crate::job::JobResult,
     pub sidecar_provider: crate::sidecar::SidecarProvider,

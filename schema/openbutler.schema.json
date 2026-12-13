@@ -1591,8 +1591,79 @@
         }
       ]
     },
+    "ExecutorOriginRow": {
+      "description": "One enrolled origin machine in an `executor.origins` answer: the\ndaemon computes the row (including liveness from its registry);\nclients render it as-is. `label`/`platform` are absent until the\norigin's first subscribe recorded them.",
+      "properties": {
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "live": {
+          "description": "Whether an executor for this origin is subscribed right now.",
+          "type": "boolean"
+        },
+        "originId": {
+          "type": "string"
+        },
+        "platform": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "originId",
+        "live"
+      ],
+      "type": "object"
+    },
     "ExecutorOriginsPayload": {
       "description": "`executor.origins` carries no payload fields; the connection's\naccount scopes the listing. Braced like `DeviceListPayload` so\nthe schema reads as an empty object.",
+      "type": "object"
+    },
+    "ExecutorOriginsResponse": {
+      "description": "The `executor.origins` answer payload.",
+      "properties": {
+        "origins": {
+          "items": {
+            "$ref": "#/$defs/ExecutorOriginRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "origins"
+      ],
+      "type": "object"
+    },
+    "ExecutorSubscribeAck": {
+      "description": "The daemon's answer to `executor.subscribe`: the subscription is\nlive, the door echoes the capabilities the origin declared, and\na first-time enrollment carries the minted per-origin credential\nthe origin persists and presents on later claims.",
+      "properties": {
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "originCredential": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sandbox": {
+          "type": "string"
+        },
+        "subscribed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "subscribed"
+      ],
       "type": "object"
     },
     "FileAttachment": {
