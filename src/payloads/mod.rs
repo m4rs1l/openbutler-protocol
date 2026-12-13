@@ -20,7 +20,7 @@ pub mod identity;
 pub mod integrations;
 pub mod observability;
 pub mod session;
-pub use identity::{DeviceListPayload, DeviceRevokePayload};
+pub use identity::{DeviceListPayload, DeviceRevokePayload, ExecutorOriginsPayload};
 
 /// The schema definition name for an action's payload, once its family
 /// adopts typed parsing; `None` marks an action still on free-form
@@ -47,6 +47,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "device.list" => Some("DeviceListPayload"),
         "device.revoke" => Some("DeviceRevokePayload"),
         "events.retry" => Some("EventsRetryPayload"),
+        "executor.origins" => Some("ExecutorOriginsPayload"),
         "keys.add" => Some("KeysAddPayload"),
         "keys.list" => Some("KeysListPayload"),
         "keys.remove" => Some("KeysRemovePayload"),

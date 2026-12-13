@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by a signed-in remote admin). The payload type, the closed op
   grammar, and its refusal sentence (`PayloadAgentComputerOp`) land
   with the catalog entry; the schema artifact is regenerated.
+- `executor.hello` negotiation shapes: `HelloRequest` /
+  `HelloAnswer`, the `executor.hello` frame name, and
+  `select_common_version` (highest common wire version, `None` on
+  disjoint or inverted ranges). Additive only; the legacy
+  auth-first flow is unchanged.
 
 ### Changed
 

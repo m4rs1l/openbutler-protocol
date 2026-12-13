@@ -38,6 +38,7 @@ pub mod runtime;
 pub mod schema;
 pub mod screen;
 pub mod session;
+pub mod shell;
 pub mod sidecar;
 pub mod util;
 
