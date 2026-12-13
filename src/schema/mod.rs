@@ -112,6 +112,7 @@ pub struct PayloadTypes {
     pub set_update: crate::payloads::identity::SetUpdatePayload,
     pub settings_reload: crate::payloads::identity::SettingsReloadPayload,
     pub settings_setup: crate::payloads::identity::SettingsSetupPayload,
+    pub settings_models: crate::payloads::identity::SettingsModelsPayload,
     pub status: crate::payloads::identity::StatusPayload,
     pub stop: crate::payloads::identity::StopPayload,
     pub user_add: crate::payloads::identity::UserAddPayload,

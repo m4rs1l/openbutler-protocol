@@ -52,6 +52,10 @@ pub struct AttachPayload {
     pub entries_window: Option<i64>,
     pub workspace_root: Option<String>,
     pub origin_id: Option<String>,
+    /// The fresh chat's explicit provider/model pair, stamped on
+    /// the draft at creation. Both or neither; there is no default.
+    pub provider_id: Option<String>,
+    pub model_id: Option<String>,
     pub isolated_session: Option<bool>,
     pub new_chat_session: Option<bool>,
     // Lenient branch fields: the daemon's ladder validates these where
@@ -127,11 +131,21 @@ impl Payload for AttachPayload {
         };
         // Branch fields, extracted leniently: their sentences belong to
         // the ladder that decides when they apply.
+        let provider_id = match payload.get("providerId") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "providerId", 256)?),
+        };
+        let model_id = match payload.get("modelId") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "modelId", 512)?),
+        };
         Ok(Self {
             client_kind,
             entries_window,
             workspace_root,
             origin_id,
+            provider_id,
+            model_id,
             isolated_session,
             new_chat_session,
             chat_session_id: payload

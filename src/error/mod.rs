@@ -170,6 +170,13 @@ pub enum ValidationError {
     /// `notifications.list` limit was present and not a whole number.
     #[error("limit must be a whole number.")]
     PayloadNotificationsLimit,
+    /// `settings.models` command was outside the closed set.
+    #[error("command must be add or remove.")]
+    PayloadModelsCommand,
+    /// `settings.setup` removeProviders was not an array of at most
+    /// 32 provider id strings.
+    #[error("removeProviders must be an array of at most 32 provider ids.")]
+    PayloadRemoveProvidersShape,
     /// `mcp.manage` command was outside the closed set.
     #[error("mcp.manage action must be list, add, or remove.")]
     PayloadMcpCommand,

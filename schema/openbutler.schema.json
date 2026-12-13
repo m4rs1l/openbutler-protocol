@@ -121,6 +121,15 @@
       "capability": "settings.manage",
       "exposure": "remote",
       "mutates": true,
+      "name": "settings.models",
+      "payloadSchema": "SettingsModelsPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "settings.manage",
+      "exposure": "remote",
+      "mutates": true,
       "name": "settings.set-agent-computer",
       "payloadSchema": "SetAgentComputerPayload",
       "streams": false,
@@ -881,6 +890,12 @@
             "null"
           ]
         },
+        "modelId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "newChatSession": {
           "type": [
             "boolean",
@@ -894,6 +909,13 @@
           ]
         },
         "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "providerId": {
+          "description": "The fresh chat's explicit provider/model pair, stamped on\nthe draft at creation. Both or neither; there is no default.",
           "type": [
             "string",
             "null"
@@ -1281,7 +1303,23 @@
       "type": "string"
     },
     "ConfigReportPayload": {
-      "description": "`config.report` — the effective configuration surface.",
+      "description": "`config.report` — the effective configuration surface. The\noptional `limit`/`filter` bound the provider rows the daemon\ncomposes (the `providers list` surface); absent means the\nfull report, as before.",
+      "properties": {
+        "filter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
       "type": "object"
     },
     "DaemonDisablePayload": {
@@ -4902,29 +4940,44 @@
       ],
       "type": "object"
     },
+    "SettingsModelsPayload": {
+      "description": "`settings.models` — add or remove one custom model id on a\nconfigured provider's own model list.",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "provider",
+        "model"
+      ],
+      "type": "object"
+    },
     "SettingsReloadPayload": {
       "description": "`settings.reload` — re-read the stored settings.",
       "type": "object"
     },
     "SettingsSetupPayload": {
-      "description": "`settings.setup` / `settings.setup.review` — the wizard's top-level\nshape only; the deep entry grammar stays with the daemon's\n`SetupPayload`, which owns the atomic save.",
+      "description": "`settings.setup` / `settings.setup.review` — the provider upsert\nand removal shape; the deep entry grammar stays with the daemon's\n`SetupPayload`, which owns the atomic save. There is no default\nprovider or model anywhere in this contract: a session carries\nthe pair it was opened with.",
       "properties": {
-        "defaultModel": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "defaultProvider": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "entries": true
+        "providers": true,
+        "removeProviders": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
       },
       "required": [
-        "entries"
+        "providers",
+        "removeProviders"
       ],
       "type": "object"
     },

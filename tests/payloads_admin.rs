@@ -269,20 +269,22 @@ fn trusted_paths_three_sentences_and_null_clear() {
 }
 
 #[test]
-fn settings_setup_is_shape_only_the_wizard_parses_deep() {
+fn settings_setup_is_shape_only_the_daemon_parses_deep() {
     let parsed = SettingsSetupPayload::parse(&payload(json!({
-        "entries": [{ "id": "openrouter" }],
-        "defaultProvider": "openrouter",
-        "defaultModel": 42
+        "providers": [{ "id": "openrouter" }],
+        "removeProviders": ["legacy"]
     })))
     .unwrap();
-    assert!(parsed.entries.is_array());
-    assert_eq!(parsed.default_provider.as_deref(), Some("openrouter"));
-    assert_eq!(parsed.default_model, None, "wrong type extracts as absent");
+    assert!(parsed.providers.is_array());
+    assert_eq!(parsed.remove_providers, ["legacy"]);
     let parsed = SettingsSetupPayload::parse(&payload(json!({}))).unwrap();
-    assert!(
-        parsed.entries.is_null(),
-        "absent entries stay the wizard's input"
+    assert!(parsed.providers.is_null(), "absent providers stay null");
+    assert!(parsed.remove_providers.is_empty());
+    assert_eq!(
+        SettingsSetupPayload::parse(&payload(json!({ "removeProviders": "x" })))
+            .expect_err("wrong shape refuses")
+            .to_string(),
+        "removeProviders must be an array of at most 32 provider ids."
     );
 }
 

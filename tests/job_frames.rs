@@ -176,7 +176,10 @@ fn executor_origin_rows_roundtrip_with_absent_optionals() {
     let value = serde_json::to_value(&rows).expect("rows serialise");
     assert_eq!(value["origins"][0]["originId"], json!("org-1"));
     assert_eq!(value["origins"][0]["live"], json!(true));
-    assert!(value["origins"][1].get("label").is_none(), "absent label stays absent");
+    assert!(
+        value["origins"][1].get("label").is_none(),
+        "absent label stays absent"
+    );
     let back: ExecutorOriginsResponse = serde_json::from_value(value).expect("rows parse");
     assert_eq!(back, rows);
 }

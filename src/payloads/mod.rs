@@ -93,6 +93,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "settings.set-update" => Some("SetUpdatePayload"),
         "settings.setup" => Some("SettingsSetupPayload"),
         "settings.setup.review" => Some("SettingsSetupPayload"),
+        "settings.models" => Some("SettingsModelsPayload"),
         "skills.list" => Some("SkillsListPayload"),
         "status" => Some("StatusPayload"),
         "stop" => Some("StopPayload"),

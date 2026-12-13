@@ -106,8 +106,6 @@ empty_payload!(
     WhoamiPayload,
     /// `about.report` — build and version facts.
     AboutReportPayload,
-    /// `config.report` — the effective configuration surface.
-    ConfigReportPayload,
     /// `keys.list` — the stored key surface.
     KeysListPayload,
     /// `user.list` — the account surface.
@@ -127,6 +125,36 @@ empty_payload!(
     /// `settings.reload` — re-read the stored settings.
     SettingsReloadPayload,
 );
+
+/// `config.report` — the effective configuration surface. The
+/// optional `limit`/`filter` bound the provider rows the daemon
+/// composes (the `providers list` surface); absent means the
+/// full report, as before.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct ConfigReportPayload {
+    pub limit: Option<u64>,
+    pub filter: Option<String>,
+}
+
+impl Payload for ConfigReportPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let limit = match payload.get("limit") {
+            None | Some(Value::Null) => None,
+            Some(value) => match value.as_u64().filter(|limit| (1..=1000).contains(limit)) {
+                Some(limit) => Some(limit),
+                None => {
+                    return Err(ValidationError::PayloadLimitWhole { min: 1, max: 1000 });
+                }
+            },
+        };
+        let filter = match payload.get("filter") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "filter", 256)?),
+        };
+        Ok(Self { limit, filter })
+    }
+}
 
 /// `status` — the host answers from its own state; the optional
 /// `actions` list is the client stating the actions it knows, refused
@@ -522,29 +550,62 @@ impl Payload for SetTrustedPathsPayload {
     }
 }
 
-/// `settings.setup` / `settings.setup.review` — the wizard's top-level
-/// shape only; the deep entry grammar stays with the daemon's
-/// `SetupPayload`, which owns the atomic save.
+/// `settings.setup` / `settings.setup.review` — the provider upsert
+/// and removal shape; the deep entry grammar stays with the daemon's
+/// `SetupPayload`, which owns the atomic save. There is no default
+/// provider or model anywhere in this contract: a session carries
+/// the pair it was opened with.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq)]
 #[schemars(rename_all = "camelCase")]
 pub struct SettingsSetupPayload {
-    pub entries: Value,
-    pub default_provider: Option<String>,
-    pub default_model: Option<String>,
+    pub providers: Value,
+    pub remove_providers: Vec<String>,
 }
 
 impl Payload for SettingsSetupPayload {
     fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let remove_providers = match payload.get("removeProviders") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(Value::Array(items)) if items.len() <= 32 => {
+                let mut ids = Vec::with_capacity(items.len());
+                for item in items {
+                    ids.push(require_string(Some(item), "removeProviders", 256)?);
+                }
+                ids
+            }
+            Some(_) => return Err(ValidationError::PayloadRemoveProvidersShape),
+        };
         Ok(Self {
-            entries: payload.get("entries").cloned().unwrap_or(Value::Null),
-            default_provider: payload
-                .get("defaultProvider")
-                .and_then(Value::as_str)
-                .map(str::to_owned),
-            default_model: payload
-                .get("defaultModel")
-                .and_then(Value::as_str)
-                .map(str::to_owned),
+            providers: payload.get("providers").cloned().unwrap_or(Value::Null),
+            remove_providers,
+        })
+    }
+}
+
+/// `settings.models` — add or remove one custom model id on a
+/// configured provider's own model list.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SettingsModelsPayload {
+    pub command: String,
+    pub provider: String,
+    pub model: String,
+}
+
+impl Payload for SettingsModelsPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let command = match payload.get("command") {
+            Some(Value::String(command)) if command == "add" || command == "remove" => {
+                command.clone()
+            }
+            _ => return Err(ValidationError::PayloadModelsCommand),
+        };
+        let provider = require_string(payload.get("provider"), "provider", 256)?;
+        let model = require_string(payload.get("model"), "model", 512)?;
+        Ok(Self {
+            command,
+            provider,
+            model,
         })
     }
 }

@@ -165,6 +165,20 @@ fn attach_origin_id_ascii_gate() {
 }
 
 #[test]
+fn attach_provider_model_pair_extracts_when_present() {
+    let parsed = AttachPayload::parse(&payload(json!({
+        "providerId": "vercel",
+        "modelId": "xiaomi/mimo-v2.6-flash"
+    })))
+    .unwrap();
+    assert_eq!(parsed.provider_id.as_deref(), Some("vercel"));
+    assert_eq!(parsed.model_id.as_deref(), Some("xiaomi/mimo-v2.6-flash"));
+    let parsed = AttachPayload::parse(&payload(json!({}))).unwrap();
+    assert_eq!(parsed.provider_id, None);
+    assert_eq!(parsed.model_id, None);
+}
+
+#[test]
 fn attach_boolean_fields_keep_their_sentences() {
     assert_eq!(
         sentence::<AttachPayload>(json!({ "isolatedSession": "yes" })),

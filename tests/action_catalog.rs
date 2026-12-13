@@ -173,6 +173,7 @@ fn every_action_declares_a_capability() {
         ("settings.reload", Capability::SettingsManage),
         ("settings.setup", Capability::SettingsManage),
         ("settings.setup.review", Capability::SettingsManage),
+        ("settings.models", Capability::SettingsManage),
         ("settings.set-listen", Capability::SettingsManage),
         ("settings.set-agent-computer", Capability::SettingsManage),
         ("settings.set-backup-schedule", Capability::SettingsManage),
