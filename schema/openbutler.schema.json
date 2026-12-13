@@ -3929,7 +3929,20 @@
     "SessionNewPayload": {
       "description": "`session.new` — an optional project binding.",
       "properties": {
+        "modelId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "providerId": {
+          "description": "The fresh chat's explicit provider/model pair, stamped on\nthe draft at creation. Both or neither; there is no default.",
           "type": [
             "string",
             "null"

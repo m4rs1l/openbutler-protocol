@@ -248,6 +248,10 @@ impl Payload for SessionLoadPayload {
 #[schemars(rename_all = "camelCase")]
 pub struct SessionNewPayload {
     pub project_id: Option<String>,
+    /// The fresh chat's explicit provider/model pair, stamped on
+    /// the draft at creation. Both or neither; there is no default.
+    pub provider_id: Option<String>,
+    pub model_id: Option<String>,
 }
 
 impl Payload for SessionNewPayload {
@@ -259,7 +263,19 @@ impl Payload for SessionNewPayload {
                 None => return Err(ValidationError::PayloadProjectId),
             },
         };
-        Ok(Self { project_id })
+        let provider_id = match payload.get("providerId") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "providerId", 256)?),
+        };
+        let model_id = match payload.get("modelId") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "modelId", 512)?),
+        };
+        Ok(Self {
+            project_id,
+            provider_id,
+            model_id,
+        })
     }
 }
 
