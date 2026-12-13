@@ -8,6 +8,8 @@
 //! exceeds the line cap, is a protocol violation and kills the process.
 //! Source decision record: `docs/sidecar-door.md`.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -96,14 +98,80 @@ pub struct SidecarCall {
     pub schema: Option<Value>,
 }
 
+/// One MCP server definition the host resolved for a call: env and
+/// header values are already resolved from the host's variables by
+/// the daemon (definitions themselves store names only). The sidecar
+/// caches connections by the hash of this shape per account.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpServerDef {
+    pub id: String,
+    /// `stdio`, `http` or `sse` — the transport the sidecar connects.
+    pub transport: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub args: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub env: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
+}
+
+/// One tool an MCP server announces (its raw definition, unchanged).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpToolDef {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    pub input_schema: Value,
+}
+
+/// One server's discovery outcome: its tools, or the sentence its
+/// connection failed with (one dead server never fails the list).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpListedServer {
+    pub id: String,
+    pub tools: Vec<McpToolDef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
 /// Host → sidecar commands.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type")]
+#[serde(tag = "type", rename_all_fields = "camelCase")]
 pub enum SidecarCommand {
     #[serde(rename = "call")]
     Call(Box<SidecarCall>),
     #[serde(rename = "cancel")]
     Cancel { id: String },
+    /// Discover one account's MCP tools (connecting what the pool
+    /// lacks). Answered by an `mcp-tools` event for `request_id`.
+    #[serde(rename = "mcp.list")]
+    McpList {
+        request_id: String,
+        account_key: String,
+        servers: Vec<McpServerDef>,
+    },
+    /// Invoke one MCP tool. Answered by an `mcp-result` event (or the
+    /// shared `error` event) for `request_id`.
+    #[serde(rename = "mcp.call")]
+    McpCall {
+        request_id: String,
+        account_key: String,
+        servers: Vec<McpServerDef>,
+        server_id: String,
+        tool: String,
+        arguments: Value,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        timeout_ms: Option<u64>,
+    },
 }
 
 /// The sidecar's startup announcement. The host refuses to send calls
@@ -201,6 +269,15 @@ pub enum SidecarEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         response_id: Option<String>,
     },
+    /// Discovery answer for one `mcp.list` command.
+    #[serde(rename = "mcp-tools")]
+    McpTools {
+        request_id: String,
+        servers: Vec<McpListedServer>,
+    },
+    /// One `mcp.call` result, verbatim from the server.
+    #[serde(rename = "mcp-result")]
+    McpResult { request_id: String, result: Value },
     #[serde(rename = "error")]
     Error {
         id: String,
@@ -213,4 +290,72 @@ pub enum SidecarEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         message: Option<String>,
     },
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mcp_commands_and_events_round_trip_camel_case() {
+        let servers = vec![McpServerDef {
+            id: "echo".to_owned(),
+            transport: "stdio".to_owned(),
+            command: Some("npx".to_owned()),
+            args: vec!["-y".to_owned(), "pkg".to_owned()],
+            env: BTreeMap::from([("TOKEN".to_owned(), "resolved-value".to_owned())]),
+            cwd: None,
+            url: None,
+            headers: BTreeMap::new(),
+        }];
+        let command = SidecarCommand::McpList {
+            request_id: "mcp-list-1".to_owned(),
+            account_key: "usr-1".to_owned(),
+            servers: servers.clone(),
+        };
+        let wire = serde_json::to_string(&command).expect("encode");
+        assert!(wire.contains("\"requestId\""), "{wire}");
+        assert!(wire.contains("\"accountKey\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarCommand>(&wire).expect("decode"),
+            command
+        );
+
+        let call = SidecarCommand::McpCall {
+            request_id: "mcp-call-1".to_owned(),
+            account_key: "usr-1".to_owned(),
+            servers,
+            server_id: "echo".to_owned(),
+            tool: "echo".to_owned(),
+            arguments: serde_json::json!({ "text": "hi" }),
+            timeout_ms: Some(30_000),
+        };
+        let wire = serde_json::to_string(&call).expect("encode");
+        assert!(wire.contains("\"mcp.call\""), "{wire}");
+        assert!(wire.contains("\"serverId\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarCommand>(&wire).expect("decode"),
+            call
+        );
+
+        let event = SidecarEvent::McpTools {
+            request_id: "mcp-list-1".to_owned(),
+            servers: vec![McpListedServer {
+                id: "echo".to_owned(),
+                tools: vec![McpToolDef {
+                    name: "echo".to_owned(),
+                    description: Some("Echo".to_owned()),
+                    input_schema: serde_json::json!({ "type": "object" }),
+                }],
+                error: None,
+            }],
+        };
+        let wire = serde_json::to_string(&event).expect("encode");
+        assert!(wire.contains("\"mcp-tools\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
+            event
+        );
+    }
 }

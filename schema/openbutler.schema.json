@@ -2379,6 +2379,31 @@
       ],
       "type": "object"
     },
+    "McpListedServer": {
+      "description": "One server's discovery outcome: its tools, or the sentence its\nconnection failed with (one dead server never fails the list).",
+      "properties": {
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "$ref": "#/$defs/McpToolDef"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "tools"
+      ],
+      "type": "object"
+    },
     "McpManagePayload": {
       "description": "`mcp.manage` — the command set, validated early: the ladder's\nremote-refusal only ever fires for in-set commands, so the split\ncannot change which sentence a request meets first.",
       "properties": {
@@ -2396,6 +2421,79 @@
           ]
         }
       },
+      "type": "object"
+    },
+    "McpServerDef": {
+      "description": "One MCP server definition the host resolved for a call: env and\nheader values are already resolved from the host's variables by\nthe daemon (definitions themselves store names only). The sidecar\ncaches connections by the hash of this shape per account.",
+      "properties": {
+        "args": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "transport": {
+          "description": "`stdio`, `http` or `sse` — the transport the sidecar connects.",
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "transport"
+      ],
+      "type": "object"
+    },
+    "McpToolDef": {
+      "description": "One tool an MCP server announces (its raw definition, unchanged).",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputSchema": true,
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "inputSchema"
+      ],
       "type": "object"
     },
     "NoticeTone": {
@@ -5075,6 +5173,80 @@
             "id"
           ],
           "type": "object"
+        },
+        {
+          "description": "Discover one account's MCP tools (connecting what the pool\nlacks). Answered by an `mcp-tools` event for `request_id`.",
+          "properties": {
+            "accountKey": {
+              "type": "string"
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "servers": {
+              "items": {
+                "$ref": "#/$defs/McpServerDef"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "mcp.list",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId",
+            "accountKey",
+            "servers"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Invoke one MCP tool. Answered by an `mcp-result` event (or the\nshared `error` event) for `request_id`.",
+          "properties": {
+            "accountKey": {
+              "type": "string"
+            },
+            "arguments": true,
+            "requestId": {
+              "type": "string"
+            },
+            "serverId": {
+              "type": "string"
+            },
+            "servers": {
+              "items": {
+                "$ref": "#/$defs/McpServerDef"
+              },
+              "type": "array"
+            },
+            "timeoutMs": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "tool": {
+              "type": "string"
+            },
+            "type": {
+              "const": "mcp.call",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId",
+            "accountKey",
+            "servers",
+            "serverId",
+            "tool",
+            "arguments"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -5313,6 +5485,49 @@
           "required": [
             "type",
             "id"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Discovery answer for one `mcp.list` command.",
+          "properties": {
+            "requestId": {
+              "type": "string"
+            },
+            "servers": {
+              "items": {
+                "$ref": "#/$defs/McpListedServer"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "mcp-tools",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId",
+            "servers"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "One `mcp.call` result, verbatim from the server.",
+          "properties": {
+            "requestId": {
+              "type": "string"
+            },
+            "result": true,
+            "type": {
+              "const": "mcp-result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId",
+            "result"
           ],
           "type": "object"
         },
