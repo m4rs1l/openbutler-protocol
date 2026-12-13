@@ -1271,56 +1271,6 @@
       },
       "type": "object"
     },
-    "ClassifyAnswer": {
-      "description": "The origin's answer to [`ClassifyRequest`].",
-      "properties": {
-        "scope": {
-          "$ref": "#/$defs/ScopeAnswer",
-          "description": "Where the call would land."
-        }
-      },
-      "required": [
-        "scope"
-      ],
-      "type": "object"
-    },
-    "ClassifyRequest": {
-      "description": "What a call would touch, decided where the files live.",
-      "properties": {
-        "account": {
-          "description": "The account the call runs for — the origin derives the same\nper-account scratch root the daemon would. Empty from older\ndaemons.",
-          "type": "string"
-        },
-        "cwd": {
-          "description": "The origin's current directory, when the call names one.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "input": {
-          "description": "The call's arguments, shaped as the tool schema declares them."
-        },
-        "sessionId": {
-          "description": "The session that asked for the call.",
-          "type": "string"
-        },
-        "tool": {
-          "description": "The tool the daemon is about to offer.",
-          "type": "string"
-        },
-        "workspaceRoot": {
-          "description": "The session's locked workspace root (owner rule: chosen at session\nstart, frozen with the first message).",
-          "type": "string"
-        }
-      },
-      "required": [
-        "tool",
-        "input",
-        "workspaceRoot"
-      ],
-      "type": "object"
-    },
     "CompactionStatus": {
       "description": "Progress of a compaction row in the transcript.",
       "enum": [
@@ -1816,68 +1766,6 @@
       ],
       "type": "object"
     },
-    "JobOffer": {
-      "description": "An approved call handed to the origin.",
-      "properties": {
-        "account": {
-          "description": "The account the job belongs to (container naming, audit).",
-          "type": "string"
-        },
-        "cwd": {
-          "description": "The working directory for the call, when the call names one.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "fingerprint": {
-          "description": "Fingerprint of the exact approved call (tool, input,\nworkspace), recomputed by the origin before spawning: drift\nbetween approval and spawn fails the job. Empty from older\ndaemons, which the origin runs unverified.",
-          "type": "string"
-        },
-        "input": {
-          "description": "The call's arguments."
-        },
-        "jobId": {
-          "description": "Unique per call; the origin echoes it on every answer.",
-          "type": "string"
-        },
-        "seq": {
-          "description": "Monotonic within the job: output frames order by it.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "sessionId": {
-          "description": "The session that asked for the call.",
-          "type": "string"
-        },
-        "timeoutSeconds": {
-          "description": "The daemon's turn budget for this call, in seconds.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "tool": {
-          "description": "The tool name, as the catalog spells it.",
-          "type": "string"
-        },
-        "workspaceRoot": {
-          "description": "The locked workspace root the offer runs under.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "jobId",
-        "sessionId",
-        "seq",
-        "tool",
-        "input",
-        "workspaceRoot",
-        "timeoutSeconds",
-        "account"
-      ],
-      "type": "object"
-    },
     "JobOutput": {
       "description": "One captured chunk of a job's output.",
       "properties": {
@@ -1937,9 +1825,6 @@
           "description": "The job this result closes.",
           "type": "string"
         },
-        "result": {
-          "description": "The tool's own result value, when the origin ran a non-shell\ntool: the daemon returns it verbatim instead of reconstructing\na shell-shaped answer from streamed chunks. Absent on the\nshell path (chunks + exit code carry it, as before)."
-        },
         "state": {
           "description": "One of [`JOB_STATES`].",
           "type": "string"
@@ -1948,21 +1833,6 @@
       "required": [
         "jobId",
         "state"
-      ],
-      "type": "object"
-    },
-    "JobResume": {
-      "description": "A reconnecting origin asks for everything after `last_seq`.",
-      "properties": {
-        "lastSeq": {
-          "description": "The highest sequence the origin already holds for the job.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "lastSeq"
       ],
       "type": "object"
     },
@@ -2928,31 +2798,6 @@
         "input"
       ],
       "type": "object"
-    },
-    "ScopeAnswer": {
-      "description": "Where a call lands; the wire strings are lower-case.",
-      "oneOf": [
-        {
-          "const": "workspace",
-          "description": "Inside the workspace grant: read and write without asking.",
-          "type": "string"
-        },
-        {
-          "const": "outside",
-          "description": "Outside every grant: the approval gate decides.",
-          "type": "string"
-        },
-        {
-          "const": "state",
-          "description": "The application's own data: never on offer, never approved.",
-          "type": "string"
-        },
-        {
-          "const": "unknown",
-          "description": "Not established: fail closed, ask.",
-          "type": "string"
-        }
-      ]
     },
     "ScreenLine": {
       "description": "One finished screen line: a tone and the text the host composed.",

@@ -1,13 +1,13 @@
 //! The `job.*` frames a remote origin executor travels on
 //! (spec: remote client executor, faz8a task 1).
 //!
-//! The daemon routes an approved tool call to the workspace's origin
-//! machine as an offer; the origin classifies, executes and streams the
-//! result back. The wire is additive: frame names, the lifecycle strings
-//! and these five shapes pin the vocabulary every later faz8 task reads.
+//! The daemon hands the origin one command to run; the origin runs
+//! it in its sandbox and streams the result back. Scope decisions
+//! and result shaping live on the daemon side — no tool-shaped
+//! frame exists on this wire. The wire is additive: frame names,
+//! the lifecycle strings and these shapes pin the vocabulary.
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 /// The origin registers itself on the WebSocket door with this action.
 pub const EXECUTOR_SUBSCRIBE: &str = "executor.subscribe";
@@ -17,12 +17,6 @@ pub const EXECUTOR_SUBSCRIBE: &str = "executor.subscribe";
 /// it is the one frame allowed to arrive outside the strict envelope
 /// version gate, because its whole job is to agree that version.
 pub const EXECUTOR_HELLO: &str = "executor.hello";
-
-/// The daemon asks the origin where a call would land (scope).
-pub const JOB_CLASSIFY: &str = "job.classify";
-
-/// The daemon hands an approved call to the origin.
-pub const JOB_OFFER: &str = "job.offer";
 
 /// The origin streams a captured chunk back.
 pub const JOB_OUTPUT: &str = "job.output";
@@ -55,112 +49,6 @@ pub const JOB_STATES: [&str; 6] = [
     "cancelled",
     "timed_out",
 ];
-
-/// What a call would touch, decided where the files live.
-#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ClassifyRequest {
-    /// The tool the daemon is about to offer.
-    pub tool: String,
-    /// The call's arguments, shaped as the tool schema declares them.
-    pub input: Value,
-    /// The origin's current directory, when the call names one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cwd: Option<String>,
-    /// The session's locked workspace root (owner rule: chosen at session
-    /// start, frozen with the first message).
-    pub workspace_root: String,
-    /// The account the call runs for — the origin derives the same
-    /// per-account scratch root the daemon would. Empty from older
-    /// daemons.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub account: String,
-    /// The session that asked for the call.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub session_id: String,
-}
-
-/// Where a call lands; the wire strings are lower-case.
-#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ScopeAnswer {
-    /// Inside the workspace grant: read and write without asking.
-    #[serde(rename = "workspace")]
-    Workspace,
-    /// Outside every grant: the approval gate decides.
-    #[serde(rename = "outside")]
-    Outside,
-    /// The application's own data: never on offer, never approved.
-    #[serde(rename = "state")]
-    State,
-    /// Not established: fail closed, ask.
-    #[serde(rename = "unknown")]
-    Unknown,
-}
-
-impl ScopeAnswer {
-    /// The wire word for this answer.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            ScopeAnswer::Workspace => "workspace",
-            ScopeAnswer::Outside => "outside",
-            ScopeAnswer::State => "state",
-            ScopeAnswer::Unknown => "unknown",
-        }
-    }
-
-    /// Parse a wire word; only lower-case answers exist. Deliberately not
-    /// the `FromStr` trait: a wire word that does not match is an absent
-    /// answer (`None`), not an error to carry.
-    #[allow(clippy::should_implement_trait)]
-    pub fn from_str(text: &str) -> Option<Self> {
-        match text {
-            "workspace" => Some(ScopeAnswer::Workspace),
-            "outside" => Some(ScopeAnswer::Outside),
-            "state" => Some(ScopeAnswer::State),
-            "unknown" => Some(ScopeAnswer::Unknown),
-            _ => None,
-        }
-    }
-}
-
-/// The origin's answer to [`ClassifyRequest`].
-#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ClassifyAnswer {
-    /// Where the call would land.
-    pub scope: ScopeAnswer,
-}
-
-/// An approved call handed to the origin.
-#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct JobOffer {
-    /// Unique per call; the origin echoes it on every answer.
-    pub job_id: String,
-    /// The session that asked for the call.
-    pub session_id: String,
-    /// Monotonic within the job: output frames order by it.
-    pub seq: u64,
-    /// The tool name, as the catalog spells it.
-    pub tool: String,
-    /// The call's arguments.
-    pub input: Value,
-    /// The working directory for the call, when the call names one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cwd: Option<String>,
-    /// The locked workspace root the offer runs under.
-    pub workspace_root: String,
-    /// The daemon's turn budget for this call, in seconds.
-    pub timeout_seconds: u64,
-    /// The account the job belongs to (container naming, audit).
-    pub account: String,
-    /// Fingerprint of the exact approved call (tool, input,
-    /// workspace), recomputed by the origin before spawning: drift
-    /// between approval and spawn fails the job. Empty from older
-    /// daemons, which the origin runs unverified.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub fingerprint: String,
-}
 
 /// One captured chunk of a job's output.
 #[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -196,12 +84,6 @@ pub struct JobResult {
     /// origin could not prove.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boundary: Option<String>,
-    /// The tool's own result value, when the origin ran a non-shell
-    /// tool: the daemon returns it verbatim instead of reconstructing
-    /// a shell-shaped answer from streamed chunks. Absent on the
-    /// shell path (chunks + exit code carry it, as before).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub result: Option<Box<Value>>,
 }
 
 /// The daemon asks the origin to stop one running job. The job
@@ -212,14 +94,6 @@ pub struct JobResult {
 pub struct JobCancel {
     /// The job to stop.
     pub job_id: String,
-}
-
-/// A reconnecting origin asks for everything after `last_seq`.
-#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct JobResume {
-    /// The highest sequence the origin already holds for the job.
-    pub last_seq: u64,
 }
 
 /// The first frame an executor sends: the versions it can speak and

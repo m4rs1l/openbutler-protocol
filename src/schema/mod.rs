@@ -60,13 +60,8 @@ pub struct WireTypes<'wire> {
     pub ledger_event: crate::ledger::LedgerEvent,
     pub ledger_action: crate::ledger::LedgerAction,
     // jobs and sidecar
-    pub classify_request: crate::job::ClassifyRequest,
-    pub scope_answer: crate::job::ScopeAnswer,
-    pub classify_answer: crate::job::ClassifyAnswer,
-    pub job_offer: crate::job::JobOffer,
     pub job_output: crate::job::JobOutput,
     pub job_result: crate::job::JobResult,
-    pub job_resume: crate::job::JobResume,
     pub sidecar_provider: crate::sidecar::SidecarProvider,
     pub sidecar_tool: crate::sidecar::SidecarTool,
     pub sidecar_call_kind: crate::sidecar::SidecarCallKind,
