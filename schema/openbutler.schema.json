@@ -2382,6 +2382,13 @@
     "McpManagePayload": {
       "description": "`mcp.manage` — the command set, validated early: the ladder's\nremote-refusal only ever fires for in-set commands, so the split\ncannot change which sentence a request meets first.",
       "properties": {
+        "account": {
+          "description": "The account whose MCP set the command addresses. Absent means\nthe caller's own account for reads; writes from a trusted local\ncaller must name the target account (the daemon refuses a\nwrite without one in its own sentence).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "command": {
           "type": [
             "string",

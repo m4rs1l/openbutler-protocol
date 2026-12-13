@@ -208,8 +208,16 @@ fn mcp_command_set_is_validated_early_and_safely() {
     );
     let parsed = McpManagePayload::parse(&payload(json!({}))).unwrap();
     assert_eq!(parsed.command, None, "absent means list");
+    assert_eq!(parsed.account, None, "absent account stays absent");
     let parsed = McpManagePayload::parse(&payload(json!({ "command": "add" }))).unwrap();
     assert_eq!(parsed.command.as_deref(), Some("add"));
+    let parsed =
+        McpManagePayload::parse(&payload(json!({ "command": "add", "account": "alice" }))).unwrap();
+    assert_eq!(parsed.account.as_deref(), Some("alice"));
+    assert_eq!(
+        sentence::<McpManagePayload>(json!({ "command": "add", "account": 42 })),
+        "account must be a non-empty string under 256 bytes."
+    );
 }
 
 #[test]

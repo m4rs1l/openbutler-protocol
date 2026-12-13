@@ -341,14 +341,27 @@ impl Payload for ScheduleManagePayload {
 #[schemars(rename_all = "camelCase")]
 pub struct McpManagePayload {
     pub command: Option<String>,
+    /// The account whose MCP set the command addresses. Absent means
+    /// the caller's own account for reads; writes from a trusted local
+    /// caller must name the target account (the daemon refuses a
+    /// write without one in its own sentence).
+    pub account: Option<String>,
 }
 
 impl Payload for McpManagePayload {
     fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let account = match payload.get("account") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "account", 256)?),
+        };
         match payload.get("command").and_then(Value::as_str) {
-            None => Ok(Self { command: None }),
+            None => Ok(Self {
+                command: None,
+                account,
+            }),
             Some(command @ ("list" | "add" | "remove")) => Ok(Self {
                 command: Some(command.to_owned()),
+                account,
             }),
             Some(_) => Err(ValidationError::PayloadMcpCommand),
         }
