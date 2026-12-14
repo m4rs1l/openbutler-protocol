@@ -618,7 +618,7 @@
       "viewOnly": false
     },
     {
-      "capability": "sessions.write",
+      "capability": "self",
       "exposure": "remote",
       "mutates": true,
       "name": "sandbox.network",
