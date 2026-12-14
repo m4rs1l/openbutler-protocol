@@ -5779,41 +5779,6 @@
           "type": "object"
         },
         {
-          "description": "One progress notification from a running `mcp.call`: the\nserver reports work in flight (progress toward total, with an\noptional human line). Informational only — it never completes\nthe call; the daemon forwards it to the call's live-output\nsink when one is registered, and drops it otherwise.",
-          "properties": {
-            "message": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "progress": {
-              "format": "double",
-              "type": "number"
-            },
-            "requestId": {
-              "type": "string"
-            },
-            "total": {
-              "format": "double",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "type": {
-              "const": "mcp-progress",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "requestId",
-            "progress"
-          ],
-          "type": "object"
-        },
-        {
           "description": "Relay transport bytes for the daemon to forward to the\norigin executor as `host.input`. Unsolicited by any call.",
           "properties": {
             "dataBase64": {

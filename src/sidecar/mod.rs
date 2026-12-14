@@ -304,20 +304,6 @@ pub enum SidecarEvent {
     /// One `mcp.call` result, verbatim from the server.
     #[serde(rename = "mcp-result")]
     McpResult { request_id: String, result: Value },
-    /// One progress notification from a running `mcp.call`: the
-    /// server reports work in flight (progress toward total, with an
-    /// optional human line). Informational only — it never completes
-    /// the call; the daemon forwards it to the call's live-output
-    /// sink when one is registered, and drops it otherwise.
-    #[serde(rename = "mcp-progress")]
-    McpProgress {
-        request_id: String,
-        progress: f64,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        total: Option<f64>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        message: Option<String>,
-    },
     /// Relay transport bytes for the daemon to forward to the
     /// origin executor as `host.input`. Unsolicited by any call.
     #[serde(rename = "host-data")]
@@ -408,20 +394,6 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
             event
-        );
-
-        let progress = SidecarEvent::McpProgress {
-            request_id: "mcp-call-1".to_owned(),
-            progress: 3.0,
-            total: Some(10.0),
-            message: Some("halfway".to_owned()),
-        };
-        let wire = serde_json::to_string(&progress).expect("encode");
-        assert!(wire.contains("\"mcp-progress\""), "{wire}");
-        assert!(wire.contains("\"requestId\""), "{wire}");
-        assert_eq!(
-            serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
-            progress
         );
     }
 
