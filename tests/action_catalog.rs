@@ -226,7 +226,7 @@ fn every_action_declares_a_capability() {
         ("mcp.manage", Capability::McpManage),
         ("oauth.begin", Capability::McpManage),
         ("oauth.complete", Capability::McpManage),
-        ("sandbox.network", Capability::SessionsWrite),
+        ("sandbox.network", Capability::Identity),
         ("schedule.manage", Capability::SettingsManage),
         ("logs.tail", Capability::LogsRead),
         ("logs.query", Capability::LogsRead),

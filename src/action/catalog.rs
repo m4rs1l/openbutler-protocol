@@ -357,14 +357,10 @@ pub const ACTIONS: &[Action] = &[
     Action::new("oauth.complete", Remote, true, false, Capability::McpManage),
     // Per-account sandbox network: mode (off / restricted / open)
     // and the egress allowlist. Every account manages its own;
-    // the daemon enforces the own-account rule in the handler.
-    Action::new(
-        "sandbox.network",
-        Remote,
-        true,
-        false,
-        Capability::SessionsWrite,
-    ),
+    // the daemon enforces the own-account rule in the handler. The
+    // identity key is the gate: every signed-in account and the
+    // machine identity hold it, nobody else does.
+    Action::new("sandbox.network", Remote, true, false, Capability::Identity),
     // Schedules and team.
     Action::new(
         "schedule.manage",
