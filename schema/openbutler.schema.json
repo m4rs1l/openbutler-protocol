@@ -1949,6 +1949,10 @@
     "HostedServerInfo": {
       "description": "One locally defined hosted server the origin reports at\nsubscribe (id + transport only — definitions and their resolved\nvalues never leave the client machine).",
       "properties": {
+        "configHash": {
+          "description": "Content hash of the locally written definition (empty from\nolder executors). The daemon reuses a hosted session only\nwhile the hash matches; a changed definition closes and\nreopens the session on the next turn.",
+          "type": "string"
+        },
         "id": {
           "type": "string"
         },

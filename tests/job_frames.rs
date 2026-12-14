@@ -205,10 +205,12 @@ fn host_frames_roundtrip_the_relay_shape() {
     let info = HostedServerInfo {
         id: "echo".to_owned(),
         transport: "stdio".to_owned(),
+        config_hash: "abc123".to_owned(),
     };
     let value = serde_json::to_value(&info).expect("info serialises");
     assert_eq!(value["id"], json!("echo"));
     assert_eq!(value["transport"], json!("stdio"));
+    assert_eq!(value["configHash"], json!("abc123"));
     let back: HostedServerInfo = serde_json::from_value(value).expect("info parses");
     assert_eq!(back, info);
 }

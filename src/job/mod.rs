@@ -125,6 +125,12 @@ pub struct JobCancel {
 pub struct HostedServerInfo {
     pub id: String,
     pub transport: String,
+    /// Content hash of the locally written definition (empty from
+    /// older executors). The daemon reuses a hosted session only
+    /// while the hash matches; a changed definition closes and
+    /// reopens the session on the next turn.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub config_hash: String,
 }
 
 /// Daemon → origin: open this locally defined server under the
