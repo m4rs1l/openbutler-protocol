@@ -1958,6 +1958,13 @@
         },
         "transport": {
           "type": "string"
+        },
+        "url": {
+          "description": "The dial address for a `transport: \"http\"` origin server\n(the origin dials it; the sidecar speaks HTTP over the relay\nand never resolves it from the daemon host). Absent for stdio\nservers and older executors.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2615,8 +2622,33 @@
           "description": "The definition carries an OAuth block: the daemon resolves a\nfresh access token per turn and injects the Authorization\nheader before the sidecar sees the definition.",
           "type": "boolean"
         },
+        "relayConfigHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relayOrigin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "relaySessionId": {
           "description": "Origin-scope relay: the daemon already opened a hosted\nsession for this server on its origin machine; the sidecar\nconnects through that session instead of spawning anything.\nAbsent on every daemon-home definition.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relayUrl": {
+          "description": "Relay-HTTP addressing (origin-scope HTTP servers): the\ndaemon opens one byte-relay session per HTTP connection\nthrough the origin, which dials `relay_url` itself — header\nvalues never leave that machine, the executor injects them.\n`relay_origin` names the origin machine; the workspace root\nand definition hash scope the session like a stdio relay.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relayWorkspaceRoot": {
           "type": [
             "string",
             "null"
@@ -5494,6 +5526,35 @@
             "sessionId"
           ],
           "type": "object"
+        },
+        {
+          "description": "Answer to a sidecar `host-open-request`: the session the\ndaemon opened on the origin (or why it could not).",
+          "properties": {
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "sessionId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "host.opened",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -5775,6 +5836,39 @@
             "type",
             "requestId",
             "result"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The sidecar asks the daemon to open one relay session for\nan origin HTTP server (one per HTTP connection; the origin\ndials the definition's address itself). Answered by a\n`host.opened` command for `request_id`.",
+          "properties": {
+            "configHash": {
+              "type": "string"
+            },
+            "origin": {
+              "type": "string"
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "serverId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "host-open-request",
+              "type": "string"
+            },
+            "workspaceRoot": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "requestId",
+            "origin",
+            "serverId",
+            "workspaceRoot",
+            "configHash"
           ],
           "type": "object"
         },

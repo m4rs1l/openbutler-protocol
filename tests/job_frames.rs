@@ -206,13 +206,26 @@ fn host_frames_roundtrip_the_relay_shape() {
         id: "echo".to_owned(),
         transport: "stdio".to_owned(),
         config_hash: "abc123".to_owned(),
+        url: None,
     };
     let value = serde_json::to_value(&info).expect("info serialises");
     assert_eq!(value["id"], json!("echo"));
     assert_eq!(value["transport"], json!("stdio"));
     assert_eq!(value["configHash"], json!("abc123"));
+    assert!(value.get("url").is_none(), "absent url omits the key");
     let back: HostedServerInfo = serde_json::from_value(value).expect("info parses");
     assert_eq!(back, info);
+
+    let http_info = HostedServerInfo {
+        id: "lan".to_owned(),
+        transport: "http".to_owned(),
+        config_hash: "def456".to_owned(),
+        url: Some("http://192.168.1.50:3000/mcp".to_owned()),
+    };
+    let value = serde_json::to_value(&http_info).expect("http info serialises");
+    assert_eq!(value["url"], json!("http://192.168.1.50:3000/mcp"));
+    let back: HostedServerInfo = serde_json::from_value(value).expect("http info parses");
+    assert_eq!(back, http_info);
 }
 
 #[test]

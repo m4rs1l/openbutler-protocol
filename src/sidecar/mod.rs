@@ -131,6 +131,20 @@ pub struct McpServerDef {
     /// Absent on every daemon-home definition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relay_session_id: Option<String>,
+    /// Relay-HTTP addressing (origin-scope HTTP servers): the
+    /// daemon opens one byte-relay session per HTTP connection
+    /// through the origin, which dials `relay_url` itself — header
+    /// values never leave that machine, the executor injects them.
+    /// `relay_origin` names the origin machine; the workspace root
+    /// and definition hash scope the session like a stdio relay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_origin: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_workspace_root: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_config_hash: Option<String>,
 }
 
 /// One tool an MCP server announces (its raw definition, unchanged).
@@ -195,6 +209,16 @@ pub enum SidecarCommand {
     #[serde(rename = "host.closed")]
     HostClosed {
         session_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        error: Option<String>,
+    },
+    /// Answer to a sidecar `host-open-request`: the session the
+    /// daemon opened on the origin (or why it could not).
+    #[serde(rename = "host.opened")]
+    HostOpened {
+        request_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        session_id: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         error: Option<String>,
     },
@@ -304,6 +328,18 @@ pub enum SidecarEvent {
     /// One `mcp.call` result, verbatim from the server.
     #[serde(rename = "mcp-result")]
     McpResult { request_id: String, result: Value },
+    /// The sidecar asks the daemon to open one relay session for
+    /// an origin HTTP server (one per HTTP connection; the origin
+    /// dials the definition's address itself). Answered by a
+    /// `host.opened` command for `request_id`.
+    #[serde(rename = "host-open-request")]
+    HostOpenRequest {
+        request_id: String,
+        origin: String,
+        server_id: String,
+        workspace_root: String,
+        config_hash: String,
+    },
     /// Relay transport bytes for the daemon to forward to the
     /// origin executor as `host.input`. Unsolicited by any call.
     #[serde(rename = "host-data")]
@@ -346,6 +382,10 @@ mod tests {
             headers: BTreeMap::new(),
             oauth: false,
             relay_session_id: None,
+            relay_url: None,
+            relay_origin: None,
+            relay_workspace_root: None,
+            relay_config_hash: None,
         }];
         let command = SidecarCommand::McpList {
             request_id: "mcp-list-1".to_owned(),
@@ -395,6 +435,33 @@ mod tests {
             serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
             event
         );
+
+        let open_request = SidecarEvent::HostOpenRequest {
+            request_id: "open-1".to_owned(),
+            origin: "org-1".to_owned(),
+            server_id: "lan".to_owned(),
+            workspace_root: "/repo".to_owned(),
+            config_hash: "def456".to_owned(),
+        };
+        let wire = serde_json::to_string(&open_request).expect("encode");
+        assert!(wire.contains("\"host-open-request\""), "{wire}");
+        assert!(wire.contains("\"workspaceRoot\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
+            open_request
+        );
+
+        let opened = SidecarCommand::HostOpened {
+            request_id: "open-1".to_owned(),
+            session_id: Some("sess-9".to_owned()),
+            error: None,
+        };
+        let wire = serde_json::to_string(&opened).expect("encode");
+        assert!(wire.contains("\"host.opened\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarCommand>(&wire).expect("decode"),
+            opened
+        );
     }
 
     #[test]
@@ -410,6 +477,10 @@ mod tests {
             headers: BTreeMap::new(),
             oauth: false,
             relay_session_id: Some("s-1".to_owned()),
+            relay_url: None,
+            relay_origin: None,
+            relay_workspace_root: None,
+            relay_config_hash: None,
         };
         let wire = serde_json::to_string(&relay_def).expect("encode");
         assert!(wire.contains("\"relaySessionId\":\"s-1\""), "{wire}");

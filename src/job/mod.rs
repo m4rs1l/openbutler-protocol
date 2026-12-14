@@ -131,6 +131,12 @@ pub struct HostedServerInfo {
     /// reopens the session on the next turn.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub config_hash: String,
+    /// The dial address for a `transport: "http"` origin server
+    /// (the origin dials it; the sidecar speaks HTTP over the relay
+    /// and never resolves it from the daemon host). Absent for stdio
+    /// servers and older executors.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
 }
 
 /// Daemon → origin: open this locally defined server under the
