@@ -22,6 +22,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   launcher flags, dialect of an executable name) shared by the daemon
   and the executor, so the two cannot drift apart.
 
+## [0.1.1] - 2026-12-14
+
+### Added
+
+- `sandbox.network` action: one account's sandbox egress mode
+  (off / restricted / open) and domain allowlist, gated on the
+  identity capability with the own-account rule in the daemon.
+- Origin HTTP relay addressing: `HostedServerInfo.url` for http
+  origin servers the executor dials itself, the matching
+  `McpServerDef` relay fields, and the sidecar door pair
+  (`host-open-request` event / `host.opened` command) the sidecar
+  uses to open one relay session per HTTP connection.
+
+### Changed
+
+- Job cancellation is a typed `JobCancel` payload carrying the
+  job id, stamped at the negotiated executor-door version.
+
 ## [Unreleased]
 
 ### Added
