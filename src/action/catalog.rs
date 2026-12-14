@@ -8,8 +8,8 @@ use Exposure::{Local, Remote};
 
 const MCP_COMMANDS: &[CommandExposure] = &[
     CommandExposure::new("list", Remote, false),
-    CommandExposure::new("add", Local, true),
-    CommandExposure::new("remove", Local, true),
+    CommandExposure::new("add", Remote, true),
+    CommandExposure::new("remove", Remote, true),
 ];
 
 const SCHEDULE_COMMANDS: &[CommandExposure] = &[
@@ -347,14 +347,8 @@ pub const ACTIONS: &[Action] = &[
     Action::new("usage.report", Remote, false, true, Capability::StatusRead),
     // Skills, MCP servers and the tool surface.
     Action::new("skills.list", Remote, false, false, Capability::CatalogRead),
-    Action::new(
-        "mcp.manage",
-        Remote,
-        true,
-        false,
-        Capability::SettingsManage,
-    )
-    .with_commands(MCP_COMMANDS),
+    Action::new("mcp.manage", Remote, true, false, Capability::McpManage)
+        .with_commands(MCP_COMMANDS),
     // Schedules and team.
     Action::new(
         "schedule.manage",

@@ -577,10 +577,10 @@
       "viewOnly": false
     },
     {
-      "capability": "settings.manage",
+      "capability": "mcp.manage",
       "commands": {
         "add": {
-          "exposure": "local",
+          "exposure": "remote",
           "mutates": true
         },
         "list": {
@@ -588,7 +588,7 @@
           "mutates": false
         },
         "remove": {
-          "exposure": "local",
+          "exposure": "remote",
           "mutates": true
         }
       },

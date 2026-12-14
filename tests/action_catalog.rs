@@ -223,7 +223,7 @@ fn every_action_declares_a_capability() {
         ("events.retry", Capability::HostManage),
         ("usage.report", Capability::StatusRead),
         ("skills.list", Capability::CatalogRead),
-        ("mcp.manage", Capability::SettingsManage),
+        ("mcp.manage", Capability::McpManage),
         ("schedule.manage", Capability::SettingsManage),
         ("logs.tail", Capability::LogsRead),
         ("logs.query", Capability::LogsRead),
@@ -268,6 +268,7 @@ fn every_action_declares_a_capability() {
             "host.manage",
             "users.manage",
             "keys.manage",
+            "mcp.manage",
             "logs.read",
             "catalog.read",
             "status.read",
@@ -402,8 +403,8 @@ fn mcp_manage_publishes_each_commands_authority() {
         rendered["commands"],
         json!({
             "list": { "exposure": "remote", "mutates": false },
-            "add": { "exposure": "local", "mutates": true },
-            "remove": { "exposure": "local", "mutates": true },
+            "add": { "exposure": "remote", "mutates": true },
+            "remove": { "exposure": "remote", "mutates": true },
         })
     );
     assert_eq!(rendered["name"], "mcp.manage");

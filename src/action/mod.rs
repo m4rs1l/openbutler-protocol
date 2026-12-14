@@ -102,6 +102,10 @@ pub enum Capability {
     UsersManage,
     /// The provider credential store.
     KeysManage,
+    /// The caller's own per-account MCP servers (definitions whose
+    /// stdio servers execute inside the account's sandbox): managing
+    /// them is a granted permission, never a member default.
+    McpManage,
     /// The operational log, the ledgers and the audit chain.
     LogsRead,
     /// The provider/model catalog and the skills list.
@@ -125,6 +129,7 @@ impl Capability {
             Self::HostManage => "host.manage",
             Self::UsersManage => "users.manage",
             Self::KeysManage => "keys.manage",
+            Self::McpManage => "mcp.manage",
             Self::LogsRead => "logs.read",
             Self::CatalogRead => "catalog.read",
             Self::StatusRead => "status.read",
@@ -143,6 +148,7 @@ impl Capability {
         Self::HostManage,
         Self::UsersManage,
         Self::KeysManage,
+        Self::McpManage,
         Self::LogsRead,
         Self::CatalogRead,
         Self::StatusRead,
@@ -160,6 +166,7 @@ impl Capability {
         Self::UsersManage,
         Self::SettingsManage,
         Self::KeysManage,
+        Self::McpManage,
         Self::StatusRead,
         Self::LogsRead,
         Self::CatalogRead,
