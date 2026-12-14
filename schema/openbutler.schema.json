@@ -618,6 +618,15 @@
       "viewOnly": false
     },
     {
+      "capability": "sessions.write",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "sandbox.network",
+      "payloadSchema": "SandboxNetworkPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
       "capability": "settings.manage",
       "commands": {
         "add": {
@@ -3193,6 +3202,39 @@
         "reasoningDefault",
         "reasoningPreference",
         "showReasoningDefault"
+      ],
+      "type": "object"
+    },
+    "SandboxNetworkPayload": {
+      "description": "`sandbox.network` — one account's sandbox egress: read the mode\nand allowlist (`get`, the default when no command is sent), set\nthe mode (`set` + network), or edit the allowlist (`allow` /\n`remove` + domain). The spelled mode and domain validity are\nthe daemon's call; this layer only shapes the request.",
+      "properties": {
+        "account": {
+          "description": "The account whose sandbox is addressed. Absent means the\ncaller's own account; naming another account is refused by\nthe daemon unless the caller is the machine identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "domain": {
+          "description": "The domain for `allow` / `remove`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "description": "The target mode for `set` (off / restricted / open).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "command"
       ],
       "type": "object"
     },

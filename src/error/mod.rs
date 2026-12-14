@@ -180,6 +180,9 @@ pub enum ValidationError {
     /// `mcp.manage` command was outside the closed set.
     #[error("mcp.manage action must be list, add, or remove.")]
     PayloadMcpCommand,
+    /// `sandbox.network` command was outside the closed set.
+    #[error("sandbox.network action must be get, set, allow, or remove.")]
+    PayloadSandboxCommand,
     /// `status` actions was present, non-null, and not an array of strings.
     #[error("actions must be an array of action names.")]
     PayloadActionsShape,

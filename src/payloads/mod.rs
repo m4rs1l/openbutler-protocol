@@ -69,6 +69,7 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "runtime.save-reasoning" => Some("RuntimeSaveReasoningPayload"),
         "runtime.save-show-reasoning" => Some("RuntimeSaveShowReasoningPayload"),
         "sandbox" => Some("SandboxPayload"),
+        "sandbox.network" => Some("SandboxNetworkPayload"),
         "schedule.manage" => Some("ScheduleManagePayload"),
         "session.add-entry" => Some("SessionAddEntryPayload"),
         "session.answer" => Some("SessionAnswerPayload"),

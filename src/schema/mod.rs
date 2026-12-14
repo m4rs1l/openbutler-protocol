@@ -166,6 +166,7 @@ pub struct PayloadTypes {
     pub mcp_manage: crate::payloads::integrations::McpManagePayload,
     pub oauth_begin: crate::payloads::integrations::OAuthBeginPayload,
     pub oauth_complete: crate::payloads::integrations::OAuthCompletePayload,
+    pub sandbox_network: crate::payloads::integrations::SandboxNetworkPayload,
     pub notifications_emit: crate::payloads::integrations::NotificationsEmitPayload,
     pub notifications_list: crate::payloads::integrations::NotificationsListPayload,
     pub notifications_mark_read: crate::payloads::integrations::NotificationsMarkReadPayload,

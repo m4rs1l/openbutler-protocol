@@ -355,6 +355,16 @@ pub const ACTIONS: &[Action] = &[
     // mcp.manage (the daemon enforces them in the handler).
     Action::new("oauth.begin", Remote, true, false, Capability::McpManage),
     Action::new("oauth.complete", Remote, true, false, Capability::McpManage),
+    // Per-account sandbox network: mode (off / restricted / open)
+    // and the egress allowlist. Every account manages its own;
+    // the daemon enforces the own-account rule in the handler.
+    Action::new(
+        "sandbox.network",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
     // Schedules and team.
     Action::new(
         "schedule.manage",

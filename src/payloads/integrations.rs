@@ -412,3 +412,52 @@ impl Payload for OAuthCompletePayload {
         })
     }
 }
+
+/// `sandbox.network` — one account's sandbox egress: read the mode
+/// and allowlist (`get`, the default when no command is sent), set
+/// the mode (`set` + network), or edit the allowlist (`allow` /
+/// `remove` + domain). The spelled mode and domain validity are
+/// the daemon's call; this layer only shapes the request.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SandboxNetworkPayload {
+    pub command: String,
+    /// The account whose sandbox is addressed. Absent means the
+    /// caller's own account; naming another account is refused by
+    /// the daemon unless the caller is the machine identity.
+    pub account: Option<String>,
+    /// The target mode for `set` (off / restricted / open).
+    pub network: Option<String>,
+    /// The domain for `allow` / `remove`.
+    pub domain: Option<String>,
+}
+
+impl Payload for SandboxNetworkPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let command = match payload.get("command") {
+            None | Some(Value::Null) => "get".to_owned(),
+            Some(value) => {
+                let command = require_string(Some(value), "command", 32)?;
+                match command.as_str() {
+                    "get" | "set" | "allow" | "remove" => command,
+                    _ => return Err(ValidationError::PayloadSandboxCommand),
+                }
+            }
+        };
+        Ok(Self {
+            command,
+            account: match payload.get("account") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(require_string(Some(value), "account", 256)?),
+            },
+            network: match payload.get("network") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(require_string(Some(value), "network", 32)?),
+            },
+            domain: match payload.get("domain") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(require_string(Some(value), "domain", 253)?),
+            },
+        })
+    }
+}
