@@ -120,6 +120,11 @@ pub struct McpServerDef {
     pub url: Option<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub headers: BTreeMap<String, String>,
+    /// The definition carries an OAuth block: the daemon resolves a
+    /// fresh access token per turn and injects the Authorization
+    /// header before the sidecar sees the definition.
+    #[serde(default)]
+    pub oauth: bool,
 }
 
 /// One tool an MCP server announces (its raw definition, unchanged).
@@ -308,6 +313,7 @@ mod tests {
             cwd: None,
             url: None,
             headers: BTreeMap::new(),
+            oauth: false,
         }];
         let command = SidecarCommand::McpList {
             request_id: "mcp-list-1".to_owned(),

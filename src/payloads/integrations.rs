@@ -367,3 +367,48 @@ impl Payload for McpManagePayload {
         }
     }
 }
+
+/// `oauth.begin` — start the authorization-code flow for one HTTP
+/// MCP server of one account. The answer carries the authorization
+/// URL; the pending flow (verifier, state, issuer) is daemon state.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct OAuthBeginPayload {
+    pub server_id: String,
+    pub account: Option<String>,
+}
+
+impl Payload for OAuthBeginPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            server_id: require_string(payload.get("serverId"), "serverId", 256)?,
+            account: match payload.get("account") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(require_string(Some(value), "account", 256)?),
+            },
+        })
+    }
+}
+
+/// `oauth.complete` — finish the flow from the callback URL the
+/// user pasted back after approving in their browser.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct OAuthCompletePayload {
+    pub server_id: String,
+    pub account: Option<String>,
+    pub callback_url: String,
+}
+
+impl Payload for OAuthCompletePayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            server_id: require_string(payload.get("serverId"), "serverId", 256)?,
+            account: match payload.get("account") {
+                None | Some(Value::Null) => None,
+                Some(value) => Some(require_string(Some(value), "account", 256)?),
+            },
+            callback_url: require_string(payload.get("callbackUrl"), "callbackUrl", 4096)?,
+        })
+    }
+}

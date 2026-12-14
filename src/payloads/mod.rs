@@ -58,6 +58,8 @@ pub fn schema_name(action: &str) -> Option<&'static str> {
         "logs.set-level" => Some("LogsSetLevelPayload"),
         "logs.tail" => Some("LogsTailPayload"),
         "mcp.manage" => Some("McpManagePayload"),
+        "oauth.begin" => Some("OAuthBeginPayload"),
+        "oauth.complete" => Some("OAuthCompletePayload"),
         "notifications.emit" => Some("NotificationsEmitPayload"),
         "notifications.list" => Some("NotificationsListPayload"),
         "notifications.mark-read" => Some("NotificationsMarkReadPayload"),

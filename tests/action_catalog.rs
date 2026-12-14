@@ -224,6 +224,8 @@ fn every_action_declares_a_capability() {
         ("usage.report", Capability::StatusRead),
         ("skills.list", Capability::CatalogRead),
         ("mcp.manage", Capability::McpManage),
+        ("oauth.begin", Capability::McpManage),
+        ("oauth.complete", Capability::McpManage),
         ("schedule.manage", Capability::SettingsManage),
         ("logs.tail", Capability::LogsRead),
         ("logs.query", Capability::LogsRead),

@@ -600,6 +600,24 @@
       "viewOnly": false
     },
     {
+      "capability": "mcp.manage",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "oauth.begin",
+      "payloadSchema": "OAuthBeginPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "mcp.manage",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "oauth.complete",
+      "payloadSchema": "OAuthCompletePayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
       "capability": "settings.manage",
       "commands": {
         "add": {
@@ -2459,6 +2477,11 @@
         "id": {
           "type": "string"
         },
+        "oauth": {
+          "default": false,
+          "description": "The definition carries an OAuth block: the daemon resolves a\nfresh access token per turn and injects the Authorization\nheader before the sidecar sees the definition.",
+          "type": "boolean"
+        },
         "transport": {
           "description": "`stdio`, `http` or `sse` — the transport the sidecar connects.",
           "type": "string"
@@ -2642,6 +2665,46 @@
       },
       "required": [
         "all"
+      ],
+      "type": "object"
+    },
+    "OAuthBeginPayload": {
+      "description": "`oauth.begin` — start the authorization-code flow for one HTTP\nMCP server of one account. The answer carries the authorization\nURL; the pending flow (verifier, state, issuer) is daemon state.",
+      "properties": {
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId"
+      ],
+      "type": "object"
+    },
+    "OAuthCompletePayload": {
+      "description": "`oauth.complete` — finish the flow from the callback URL the\nuser pasted back after approving in their browser.",
+      "properties": {
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "callbackUrl": {
+          "type": "string"
+        },
+        "serverId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "callbackUrl"
       ],
       "type": "object"
     },

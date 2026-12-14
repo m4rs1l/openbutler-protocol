@@ -349,6 +349,12 @@ pub const ACTIONS: &[Action] = &[
     Action::new("skills.list", Remote, false, false, Capability::CatalogRead),
     Action::new("mcp.manage", Remote, true, false, Capability::McpManage)
         .with_commands(MCP_COMMANDS),
+    // OAuth for HTTP MCP servers the account authorized: begin
+    // returns the authorization URL, complete finishes the exchange
+    // from the pasted callback. Same capability, same owner rules as
+    // mcp.manage (the daemon enforces them in the handler).
+    Action::new("oauth.begin", Remote, true, false, Capability::McpManage),
+    Action::new("oauth.complete", Remote, true, false, Capability::McpManage),
     // Schedules and team.
     Action::new(
         "schedule.manage",
