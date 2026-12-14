@@ -1833,6 +1833,135 @@
         }
       ]
     },
+    "HostClose": {
+      "description": "Daemon → origin: end one hosted session.",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "type": "object"
+    },
+    "HostClosed": {
+      "description": "Origin → daemon: a hosted process ended.",
+      "properties": {
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "type": "object"
+    },
+    "HostData": {
+      "description": "Origin → daemon: stdout bytes of a hosted process (base64).",
+      "properties": {
+        "dataBase64": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "dataBase64"
+      ],
+      "type": "object"
+    },
+    "HostInput": {
+      "description": "Daemon → origin: stdin bytes for a hosted process (base64).",
+      "properties": {
+        "dataBase64": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "dataBase64"
+      ],
+      "type": "object"
+    },
+    "HostOpen": {
+      "description": "Daemon → origin: open this locally defined server under the\nworkspace root the session is bound to.",
+      "properties": {
+        "serverId": {
+          "description": "The locally defined server id to host.",
+          "type": "string"
+        },
+        "sessionId": {
+          "description": "Relay session id, unique per open; echoed on every frame.",
+          "type": "string"
+        },
+        "workspaceRoot": {
+          "description": "The locked workspace root the process is confined to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "serverId",
+        "workspaceRoot"
+      ],
+      "type": "object"
+    },
+    "HostOpened": {
+      "description": "Origin → daemon: the hosted spawn settled. `boundary` carries\nthe wire word of the sandbox the process actually runs under.",
+      "properties": {
+        "boundary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "ok"
+      ],
+      "type": "object"
+    },
+    "HostedServerInfo": {
+      "description": "One locally defined hosted server the origin reports at\nsubscribe (id + transport only — definitions and their resolved\nvalues never leave the client machine).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "transport": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "transport"
+      ],
+      "type": "object"
+    },
     "IndexedEntry": {
       "description": "One queued message reference inside a delta patch.",
       "properties": {
@@ -2481,6 +2610,13 @@
           "default": false,
           "description": "The definition carries an OAuth block: the daemon resolves a\nfresh access token per turn and injects the Authorization\nheader before the sidecar sees the definition.",
           "type": "boolean"
+        },
+        "relaySessionId": {
+          "description": "Origin-scope relay: the daemon already opened a hosted\nsession for this server on its origin machine; the sidecar\nconnects through that session instead of spawning anything.\nAbsent on every daemon-home definition.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "transport": {
           "description": "`stdio`, `http` or `sse` — the transport the sidecar connects.",
@@ -5310,6 +5446,50 @@
             "arguments"
           ],
           "type": "object"
+        },
+        {
+          "description": "Origin stdin bytes for a relay transport, forwarded by the\ndaemon from the origin executor. Unsolicited: it answers no\nrequest, it feeds the session's message pump.",
+          "properties": {
+            "dataBase64": {
+              "type": "string"
+            },
+            "sessionId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "host.data",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId",
+            "dataBase64"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An origin hosted process ended; its relay transport closes.",
+          "properties": {
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sessionId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "host.closed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -5591,6 +5771,44 @@
             "type",
             "requestId",
             "result"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Relay transport bytes for the daemon to forward to the\norigin executor as `host.input`. Unsolicited by any call.",
+          "properties": {
+            "dataBase64": {
+              "type": "string"
+            },
+            "sessionId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "host-data",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId",
+            "dataBase64"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A relay transport closed; the daemon ends its session.",
+          "properties": {
+            "sessionId": {
+              "type": "string"
+            },
+            "type": {
+              "const": "host-close",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId"
           ],
           "type": "object"
         },

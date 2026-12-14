@@ -125,6 +125,12 @@ pub struct McpServerDef {
     /// header before the sidecar sees the definition.
     #[serde(default)]
     pub oauth: bool,
+    /// Origin-scope relay: the daemon already opened a hosted
+    /// session for this server on its origin machine; the sidecar
+    /// connects through that session instead of spawning anything.
+    /// Absent on every daemon-home definition.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_session_id: Option<String>,
 }
 
 /// One tool an MCP server announces (its raw definition, unchanged).
@@ -176,6 +182,21 @@ pub enum SidecarCommand {
         arguments: Value,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         timeout_ms: Option<u64>,
+    },
+    /// Origin stdin bytes for a relay transport, forwarded by the
+    /// daemon from the origin executor. Unsolicited: it answers no
+    /// request, it feeds the session's message pump.
+    #[serde(rename = "host.data")]
+    HostData {
+        session_id: String,
+        data_base64: String,
+    },
+    /// An origin hosted process ended; its relay transport closes.
+    #[serde(rename = "host.closed")]
+    HostClosed {
+        session_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        error: Option<String>,
     },
 }
 
@@ -283,6 +304,16 @@ pub enum SidecarEvent {
     /// One `mcp.call` result, verbatim from the server.
     #[serde(rename = "mcp-result")]
     McpResult { request_id: String, result: Value },
+    /// Relay transport bytes for the daemon to forward to the
+    /// origin executor as `host.input`. Unsolicited by any call.
+    #[serde(rename = "host-data")]
+    HostData {
+        session_id: String,
+        data_base64: String,
+    },
+    /// A relay transport closed; the daemon ends its session.
+    #[serde(rename = "host-close")]
+    HostClose { session_id: String },
     #[serde(rename = "error")]
     Error {
         id: String,
@@ -314,6 +345,7 @@ mod tests {
             url: None,
             headers: BTreeMap::new(),
             oauth: false,
+            relay_session_id: None,
         }];
         let command = SidecarCommand::McpList {
             request_id: "mcp-list-1".to_owned(),
@@ -362,6 +394,72 @@ mod tests {
         assert_eq!(
             serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
             event
+        );
+    }
+
+    #[test]
+    fn host_relay_commands_and_events_round_trip() {
+        let relay_def = McpServerDef {
+            id: "client:echo".to_owned(),
+            transport: "relay".to_owned(),
+            command: None,
+            args: Vec::new(),
+            env: BTreeMap::new(),
+            cwd: None,
+            url: None,
+            headers: BTreeMap::new(),
+            oauth: false,
+            relay_session_id: Some("s-1".to_owned()),
+        };
+        let wire = serde_json::to_string(&relay_def).expect("encode");
+        assert!(wire.contains("\"relaySessionId\":\"s-1\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<McpServerDef>(&wire).expect("decode"),
+            relay_def
+        );
+
+        let command = SidecarCommand::HostData {
+            session_id: "s-1".to_owned(),
+            data_base64: "e30=".to_owned(),
+        };
+        let wire = serde_json::to_string(&command).expect("encode");
+        assert!(wire.contains("\"host.data\""), "{wire}");
+        assert!(wire.contains("\"dataBase64\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarCommand>(&wire).expect("decode"),
+            command
+        );
+
+        let closed = SidecarCommand::HostClosed {
+            session_id: "s-1".to_owned(),
+            error: Some("process exited".to_owned()),
+        };
+        let wire = serde_json::to_string(&closed).expect("encode");
+        assert!(wire.contains("\"host.closed\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarCommand>(&wire).expect("decode"),
+            closed
+        );
+
+        let event = SidecarEvent::HostData {
+            session_id: "s-1".to_owned(),
+            data_base64: "aGk=".to_owned(),
+        };
+        let wire = serde_json::to_string(&event).expect("encode");
+        assert!(wire.contains("\"host-data\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
+            event
+        );
+
+        let close = SidecarEvent::HostClose {
+            session_id: "s-1".to_owned(),
+        };
+        let wire = serde_json::to_string(&close).expect("encode");
+        assert!(wire.contains("\"host-close\""), "{wire}");
+        assert_eq!(
+            serde_json::from_str::<SidecarEvent>(&wire).expect("decode"),
+            close
         );
     }
 }

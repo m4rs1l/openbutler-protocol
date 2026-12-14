@@ -86,6 +86,27 @@ pub struct JobResult {
     pub boundary: Option<String>,
 }
 
+/// The daemon asks the origin to host one MCP server process for
+/// the origin-scope relay: the executor spawns the locally defined
+/// server under its OS sandbox and relays raw bytes both ways. The
+/// executor stays tool-blind — it never parses the relayed stream.
+pub const HOST_OPEN: &str = "host.open";
+
+/// Daemon → origin: bytes for a hosted process's stdin (base64).
+pub const HOST_INPUT: &str = "host.input";
+
+/// Daemon → origin: end one hosted session; the process is killed.
+pub const HOST_CLOSE: &str = "host.close";
+
+/// Origin → daemon: a hosted spawn settled, successfully or not.
+pub const HOST_OPENED: &str = "host.opened";
+
+/// Origin → daemon: bytes from a hosted process's stdout (base64).
+pub const HOST_DATA: &str = "host.data";
+
+/// Origin → daemon: a hosted process ended.
+pub const HOST_CLOSED: &str = "host.closed";
+
 /// The daemon asks the origin to stop one running job. The job
 /// id travels in the payload — never only in the envelope id,
 /// which is a correlation id other frames may reuse.
@@ -94,6 +115,74 @@ pub struct JobResult {
 pub struct JobCancel {
     /// The job to stop.
     pub job_id: String,
+}
+
+/// One locally defined hosted server the origin reports at
+/// subscribe (id + transport only — definitions and their resolved
+/// values never leave the client machine).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostedServerInfo {
+    pub id: String,
+    pub transport: String,
+}
+
+/// Daemon → origin: open this locally defined server under the
+/// workspace root the session is bound to.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostOpen {
+    /// Relay session id, unique per open; echoed on every frame.
+    pub session_id: String,
+    /// The locally defined server id to host.
+    pub server_id: String,
+    /// The locked workspace root the process is confined to.
+    pub workspace_root: String,
+}
+
+/// Daemon → origin: stdin bytes for a hosted process (base64).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostInput {
+    pub session_id: String,
+    pub data_base64: String,
+}
+
+/// Daemon → origin: end one hosted session.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostClose {
+    pub session_id: String,
+}
+
+/// Origin → daemon: the hosted spawn settled. `boundary` carries
+/// the wire word of the sandbox the process actually runs under.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostOpened {
+    pub session_id: String,
+    pub ok: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundary: Option<String>,
+}
+
+/// Origin → daemon: stdout bytes of a hosted process (base64).
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostData {
+    pub session_id: String,
+    pub data_base64: String,
+}
+
+/// Origin → daemon: a hosted process ended.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HostClosed {
+    pub session_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 /// The daemon's answer to `executor.subscribe`: the subscription is

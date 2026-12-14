@@ -127,6 +127,92 @@ fn job_run_roundtrips_the_bridge_shape() {
     assert_eq!(back, run);
 }
 
+/// The hosted-process relay frames (origin-scope MCP): byte
+/// relay only — no frame carries anything tool-shaped.
+#[test]
+fn host_frames_roundtrip_the_relay_shape() {
+    use openbutler_protocol::job::{
+        HOST_CLOSE, HOST_CLOSED, HOST_DATA, HOST_INPUT, HOST_OPEN, HOST_OPENED, HostClose,
+        HostClosed, HostData, HostInput, HostOpen, HostOpened, HostedServerInfo,
+    };
+    assert_eq!(HOST_OPEN, "host.open");
+    assert_eq!(HOST_INPUT, "host.input");
+    assert_eq!(HOST_CLOSE, "host.close");
+    assert_eq!(HOST_OPENED, "host.opened");
+    assert_eq!(HOST_DATA, "host.data");
+    assert_eq!(HOST_CLOSED, "host.closed");
+
+    let open = HostOpen {
+        session_id: "s-1".to_owned(),
+        server_id: "echo".to_owned(),
+        workspace_root: "/ws".to_owned(),
+    };
+    let value = serde_json::to_value(&open).expect("open serialises");
+    assert_eq!(value["sessionId"], json!("s-1"));
+    assert_eq!(value["serverId"], json!("echo"));
+    assert_eq!(value["workspaceRoot"], json!("/ws"));
+    let back: HostOpen = serde_json::from_value(value).expect("open parses");
+    assert_eq!(back, open);
+
+    let input = HostInput {
+        session_id: "s-1".to_owned(),
+        data_base64: "aGk=".to_owned(),
+    };
+    let back: HostInput =
+        serde_json::from_value(serde_json::to_value(&input).expect("input serialises"))
+            .expect("input parses");
+    assert_eq!(back, input);
+
+    let close = HostClose {
+        session_id: "s-1".to_owned(),
+    };
+    let back: HostClose =
+        serde_json::from_value(serde_json::to_value(&close).expect("close serialises"))
+            .expect("close parses");
+    assert_eq!(back, close);
+
+    let opened = HostOpened {
+        session_id: "s-1".to_owned(),
+        ok: false,
+        error: Some("no such server".to_owned()),
+        boundary: Some("none".to_owned()),
+    };
+    let value = serde_json::to_value(&opened).expect("opened serialises");
+    assert_eq!(value["ok"], json!(false));
+    assert_eq!(value["error"], json!("no such server"));
+    assert_eq!(value["boundary"], json!("none"));
+    let back: HostOpened = serde_json::from_value(value).expect("opened parses");
+    assert_eq!(back, opened);
+
+    let data = HostData {
+        session_id: "s-1".to_owned(),
+        data_base64: "e30=".to_owned(),
+    };
+    let back: HostData =
+        serde_json::from_value(serde_json::to_value(&data).expect("data serialises"))
+            .expect("data parses");
+    assert_eq!(back, data);
+
+    let closed = HostClosed {
+        session_id: "s-1".to_owned(),
+        error: None,
+    };
+    let value = serde_json::to_value(&closed).expect("closed serialises");
+    assert!(value.get("error").is_none(), "absent error omits the key");
+    let back: HostClosed = serde_json::from_value(value).expect("closed parses");
+    assert_eq!(back, closed);
+
+    let info = HostedServerInfo {
+        id: "echo".to_owned(),
+        transport: "stdio".to_owned(),
+    };
+    let value = serde_json::to_value(&info).expect("info serialises");
+    assert_eq!(value["id"], json!("echo"));
+    assert_eq!(value["transport"], json!("stdio"));
+    let back: HostedServerInfo = serde_json::from_value(value).expect("info parses");
+    assert_eq!(back, info);
+}
+
 #[test]
 fn subscribe_ack_roundtrips_the_enrollment_shape() {
     use openbutler_protocol::job::ExecutorSubscribeAck;
