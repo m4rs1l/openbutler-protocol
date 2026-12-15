@@ -6,11 +6,13 @@
 //! grammar) keep validating daemon-side; only their top-level shape
 //! lives here.
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::error::ValidationError;
 use crate::notifications::{BODY_MAX, DEDUPE_KEY_MAX, TITLE_MAX};
 use crate::payload::{require_integer, require_string};
+use crate::runtime::{ApprovalPolicy, ApprovalsReviewer, SandboxMode};
 
 use super::Payload;
 
@@ -460,4 +462,274 @@ impl Payload for SandboxNetworkPayload {
             },
         })
     }
+}
+
+/// An optional `sandboxMode` axis: absent or null means "leave it",
+/// anything else must spell one of the three closed values.
+fn optional_sandbox_mode(
+    payload: &Map<String, Value>,
+) -> Result<Option<SandboxMode>, ValidationError> {
+    match payload.get("sandboxMode") {
+        None | Some(Value::Null) => Ok(None),
+        Some(value) => serde_json::from_value(value.clone())
+            .map(Some)
+            .map_err(|_| ValidationError::PayloadSandboxMode),
+    }
+}
+
+/// An optional `approvalPolicy` axis, granular object included.
+fn optional_approval_policy(
+    payload: &Map<String, Value>,
+) -> Result<Option<ApprovalPolicy>, ValidationError> {
+    match payload.get("approvalPolicy") {
+        None | Some(Value::Null) => Ok(None),
+        Some(value) => serde_json::from_value(value.clone())
+            .map(Some)
+            .map_err(|_| ValidationError::PayloadApprovalPolicy),
+    }
+}
+
+/// An optional `approvalsReviewer` axis.
+fn optional_approvals_reviewer(
+    payload: &Map<String, Value>,
+) -> Result<Option<ApprovalsReviewer>, ValidationError> {
+    match payload.get("approvalsReviewer") {
+        None | Some(Value::Null) => Ok(None),
+        Some(value) => serde_json::from_value(value.clone())
+            .map(Some)
+            .map_err(|_| ValidationError::PayloadApprovalsReviewer),
+    }
+}
+
+/// `settings.set-policy` — any subset of the policy axes as the
+/// host seed defaults for new sessions, plus the reviewer timeouts
+/// and model the flag grammar already carried (`permissions.manage`).
+/// The timeout values stay lenient here (the daemon's ladder owns
+/// their grammar, exactly as it did); the axes are closed sets.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SetPolicyPayload {
+    pub sandbox_mode: Option<SandboxMode>,
+    pub approval_policy: Option<ApprovalPolicy>,
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
+    pub review_timeout_seconds: Option<Value>,
+    pub approval_timeout_seconds: Option<Value>,
+    pub review_model: Option<String>,
+}
+
+impl Payload for SetPolicyPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            sandbox_mode: optional_sandbox_mode(payload)?,
+            approval_policy: optional_approval_policy(payload)?,
+            approvals_reviewer: optional_approvals_reviewer(payload)?,
+            review_timeout_seconds: payload.get("reviewTimeoutSeconds").cloned(),
+            approval_timeout_seconds: payload.get("approvalTimeoutSeconds").cloned(),
+            review_model: payload
+                .get("reviewModel")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+        })
+    }
+}
+
+/// `runtime.save-policy` — the caller's account seed axes (the
+/// successor of `runtime.save-approval-mode`): each axis is written
+/// only when present, and only ever seeds new sessions.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct RuntimeSavePolicyPayload {
+    pub sandbox_mode: Option<SandboxMode>,
+    pub approval_policy: Option<ApprovalPolicy>,
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
+}
+
+impl Payload for RuntimeSavePolicyPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        Ok(Self {
+            sandbox_mode: optional_sandbox_mode(payload)?,
+            approval_policy: optional_approval_policy(payload)?,
+            approvals_reviewer: optional_approvals_reviewer(payload)?,
+        })
+    }
+}
+
+/// `session.set-policy` — stamp axes onto one session: the named
+/// session, or the attached one when `sessionId` is absent. Absent
+/// axes keep their stored values.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct SessionSetPolicyPayload {
+    pub session_id: Option<String>,
+    pub sandbox_mode: Option<SandboxMode>,
+    pub approval_policy: Option<ApprovalPolicy>,
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
+}
+
+impl Payload for SessionSetPolicyPayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let session_id = match payload.get("sessionId") {
+            None | Some(Value::Null) => None,
+            value => Some(require_string(value, "sessionId", 64)?),
+        };
+        Ok(Self {
+            session_id,
+            sandbox_mode: optional_sandbox_mode(payload)?,
+            approval_policy: optional_approval_policy(payload)?,
+            approvals_reviewer: optional_approvals_reviewer(payload)?,
+        })
+    }
+}
+
+/// `rules.manage` pattern bounds (the per-account MCP discipline:
+/// closed and bounded): token positions, alternatives per position,
+/// and the byte cap of one token.
+pub const RULE_PATTERN_MAX_TOKENS: usize = 32;
+pub const RULE_PATTERN_MAX_ALTERNATIVES: usize = 32;
+pub const RULE_TOKEN_MAX_BYTES: usize = 256;
+pub const RULE_JUSTIFICATION_MAX_BYTES: usize = 512;
+
+/// One command-prefix rule's decision.
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RuleDecision {
+    Allow,
+    Prompt,
+    Forbidden,
+}
+
+/// `rules.manage` — add, list, or remove one per-account command
+/// prefix rule (the MCP-management shape: the caller's own account
+/// unless `account` names another, which the daemon refuses unless
+/// the caller is the machine identity). A pattern is one token
+/// position per entry, each entry the literal alternatives that
+/// position accepts; a single-element entry is a literal token.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq)]
+#[schemars(rename_all = "camelCase")]
+pub struct RulesManagePayload {
+    pub command: Option<String>,
+    pub account: Option<String>,
+    pub pattern: Option<Vec<Vec<String>>>,
+    pub decision: Option<RuleDecision>,
+    pub justification: Option<String>,
+    pub rule_id: Option<String>,
+}
+
+impl Payload for RulesManagePayload {
+    fn parse(payload: &Map<String, Value>) -> Result<Self, ValidationError> {
+        let account = match payload.get("account") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "account", 256)?),
+        };
+        let command = match payload.get("command").and_then(Value::as_str) {
+            None => None,
+            Some(command @ ("list" | "add" | "remove")) => Some(command.to_owned()),
+            Some(_) => return Err(ValidationError::PayloadRulesCommand),
+        };
+        let pattern = match payload.get("pattern") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(parse_rule_pattern(value)?),
+        };
+        let decision = match payload.get("decision") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(
+                serde_json::from_value(value.clone())
+                    .map_err(|_| ValidationError::PayloadRuleDecision)?,
+            ),
+        };
+        let justification = match payload.get("justification") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(
+                Some(value),
+                "justification",
+                RULE_JUSTIFICATION_MAX_BYTES,
+            )?),
+        };
+        let rule_id = match payload.get("ruleId") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(require_string(Some(value), "ruleId", 64)?),
+        };
+        // Per-command requirements ride with the command: an add
+        // without its pattern or decision, and a remove without its
+        // rule id, cannot be acted on.
+        match command.as_deref() {
+            Some("add") => {
+                if pattern.is_none() {
+                    return Err(ValidationError::PayloadRulePattern);
+                }
+                if decision.is_none() {
+                    return Err(ValidationError::PayloadRuleDecision);
+                }
+            }
+            Some("remove") if rule_id.is_none() => {
+                return Err(ValidationError::PayloadString {
+                    name: "ruleId",
+                    max_bytes: 64,
+                });
+            }
+            _ => {}
+        }
+        Ok(Self {
+            command,
+            account,
+            pattern,
+            decision,
+            justification,
+            rule_id,
+        })
+    }
+}
+
+/// One rule pattern: a non-empty list of positions, each a non-empty
+/// list of bounded literal alternatives.
+fn parse_rule_pattern(value: &Value) -> Result<Vec<Vec<String>>, ValidationError> {
+    let Some(positions) = value.as_array() else {
+        return Err(ValidationError::PayloadRulePattern);
+    };
+    if positions.is_empty() || positions.len() > RULE_PATTERN_MAX_TOKENS {
+        return Err(ValidationError::PayloadRulePattern);
+    }
+    let mut pattern = Vec::with_capacity(positions.len());
+    for position in positions {
+        let Some(alternatives) = position.as_array() else {
+            return Err(ValidationError::PayloadRulePattern);
+        };
+        if alternatives.is_empty() || alternatives.len() > RULE_PATTERN_MAX_ALTERNATIVES {
+            return Err(ValidationError::PayloadRulePattern);
+        }
+        let mut tokens = Vec::with_capacity(alternatives.len());
+        for token in alternatives {
+            let Some(text) = token.as_str() else {
+                return Err(ValidationError::PayloadRulePattern);
+            };
+            if text.is_empty() || text.len() > RULE_TOKEN_MAX_BYTES {
+                return Err(ValidationError::PayloadRulePattern);
+            }
+            tokens.push(text.to_owned());
+        }
+        pattern.push(tokens);
+    }
+    Ok(pattern)
+}
+
+/// One stored rule in a `rules.manage` answer, as the daemon
+/// composes it. `justification` is omitted while empty; `account`
+/// rides only on machine-identity listings that name an account.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RuleRecord {
+    pub id: String,
+    pub pattern: Vec<Vec<String>>,
+    pub decision: RuleDecision,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub justification: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
+}
+
+/// The `rules.manage` list answer.
+#[derive(schemars::JsonSchema, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RulesListAnswer {
+    pub rules: Vec<RuleRecord>,
 }

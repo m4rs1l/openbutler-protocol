@@ -7,4 +7,7 @@ pub mod status;
 pub mod view;
 
 pub use status::DaemonStatus;
-pub use view::{ApprovalMode, LocalClientKind, ReasoningLabel, ReasoningSupport, RuntimeViewData};
+pub use view::{
+    ApprovalPolicy, ApprovalsReviewer, GranularPolicy, LocalClientKind, ReasoningLabel,
+    ReasoningSupport, RuntimeViewData, SandboxMode,
+};

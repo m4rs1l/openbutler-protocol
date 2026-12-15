@@ -62,7 +62,7 @@ fn the_parent_specs_job_strings_are_pinned() {
 
 #[test]
 fn an_oversized_run_encodes_past_the_frame_cap() {
-    use openbutler_protocol::job::{JOB_RUN, JobRun};
+    use openbutler_protocol::job::{JOB_RUN, JobRun, JobSandbox};
     let huge = "x".repeat(MAX_DAEMON_FRAME_BYTES);
     let run = JobRun {
         job_id: "job-1".to_owned(),
@@ -70,6 +70,7 @@ fn an_oversized_run_encodes_past_the_frame_cap() {
         cwd: None,
         workspace_root: "/home/u/project".to_owned(),
         timeout_seconds: 300,
+        sandbox: JobSandbox::Wrap,
     };
     let request = DaemonRequest::new("f1", JOB_RUN)
         .with("run", serde_json::to_value(&run).expect("run value"));
@@ -107,7 +108,7 @@ fn hello_request_defaults_absent_fields() {
 /// root and the turn budget — nothing tool-shaped travels.
 #[test]
 fn job_run_roundtrips_the_bridge_shape() {
-    use openbutler_protocol::job::{EXECUTOR_PROTOCOL_VERSION, JOB_RUN, JobRun};
+    use openbutler_protocol::job::{EXECUTOR_PROTOCOL_VERSION, JOB_RUN, JobRun, JobSandbox};
     assert_eq!(JOB_RUN, "job.run");
     assert_eq!(EXECUTOR_PROTOCOL_VERSION, 3);
     let run = JobRun {
@@ -116,12 +117,14 @@ fn job_run_roundtrips_the_bridge_shape() {
         cwd: None,
         workspace_root: "/ws".to_owned(),
         timeout_seconds: 30,
+        sandbox: JobSandbox::Wrap,
     };
     let value = serde_json::to_value(&run).expect("run serialises");
     assert_eq!(value["jobId"], json!("job-9"));
     assert_eq!(value["command"], json!("echo hi"));
     assert_eq!(value["workspaceRoot"], json!("/ws"));
     assert_eq!(value["timeoutSeconds"], json!(30));
+    assert_eq!(value["sandbox"], json!("wrap"));
     assert!(value.get("cwd").is_none(), "absent cwd stays absent");
     let back: JobRun = serde_json::from_value(value).expect("run parses");
     assert_eq!(back, run);

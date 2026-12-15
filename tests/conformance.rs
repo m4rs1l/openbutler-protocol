@@ -299,8 +299,16 @@ fn runtime_view_round_trip() {
     assert_eq!(runtime.context_window_tokens, Some(65_536));
     assert_eq!(runtime.reasoning_variants.len(), 2);
     assert_eq!(
-        runtime.approval_mode,
-        Some(openbutler_protocol::runtime::ApprovalMode::FullAccess)
+        runtime.sandbox_mode,
+        Some(openbutler_protocol::runtime::SandboxMode::WorkspaceWrite)
+    );
+    assert_eq!(
+        runtime.approval_policy,
+        Some(openbutler_protocol::runtime::ApprovalPolicy::Never)
+    );
+    assert_eq!(
+        runtime.approvals_reviewer,
+        Some(openbutler_protocol::runtime::ApprovalsReviewer::User)
     );
     assert_eq!(
         runtime.reasoning_variants[0].provider_options["reasoningEffort"],

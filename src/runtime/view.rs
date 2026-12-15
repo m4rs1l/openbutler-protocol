@@ -3,18 +3,67 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// Permission posture of a workspace (TS `ApprovalMode`).
-///
-/// [`ApprovalMode::Ask`] is not selectable going forward: it is accepted only
-/// when an older host reports it, and readers canonicalize it to
-/// [`ApprovalMode::Workspace`] (the TS migration rule).
-#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// The technical execution boundary a session runs inside
+/// (`sandboxMode`): where commands and file tools may write.
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
 #[serde(rename_all = "kebab-case")]
-pub enum ApprovalMode {
-    Workspace,
+pub enum SandboxMode {
+    ReadOnly,
+    #[default]
+    WorkspaceWrite,
+    DangerFullAccess,
+}
+
+/// Per-category prompt switches for the granular approval policy:
+/// `true` lets that prompt category surface, `false` auto-rejects it.
+/// Every category is present on the wire; the default surfaces all
+/// of them (the `on-request` behaviour, split per category).
+#[derive(schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GranularPolicy {
+    pub sandbox_approval: bool,
+    pub rules: bool,
+    pub mcp: bool,
+    pub request_permissions: bool,
+    pub skill_scripts: bool,
+}
+
+impl Default for GranularPolicy {
+    fn default() -> Self {
+        Self {
+            sandbox_approval: true,
+            rules: true,
+            mcp: true,
+            request_permissions: true,
+            skill_scripts: true,
+        }
+    }
+}
+
+/// When the agent must stop and ask (`approvalPolicy`). The granular
+/// variant travels as a `granular`-keyed object.
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum ApprovalPolicy {
+    #[default]
+    OnRequest,
+    Never,
+    Granular(GranularPolicy),
+}
+
+/// Who answers when a prompt surfaces (`approvalsReviewer`).
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum ApprovalsReviewer {
+    #[default]
+    User,
     AutoReview,
-    FullAccess,
-    Ask,
 }
 
 /// Which local surface owns a socket (TS `LocalClientKind`).
@@ -99,6 +148,27 @@ pub struct RuntimeViewData {
     pub show_reasoning_default: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoning_titles: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approval_mode: Option<ApprovalMode>,
+    /// The resolved policy triple for this attachment, composed by the
+    /// host: the sandbox boundary, when prompts surface, and who
+    /// answers them. Each axis is absent until the host supplies it;
+    /// the session stamp is the per-session authority this view
+    /// reports resolved.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "sandboxMode"
+    )]
+    pub sandbox_mode: Option<SandboxMode>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "approvalPolicy"
+    )]
+    pub approval_policy: Option<ApprovalPolicy>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "approvalsReviewer"
+    )]
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
 }

@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use super::entry::{SessionEntry, SessionProject};
-use crate::runtime::{ReasoningLabel, ReasoningSupport};
+use crate::runtime::{
+    ApprovalPolicy, ApprovalsReviewer, ReasoningLabel, ReasoningSupport, SandboxMode,
+};
 use crate::screen::ScreenLine;
 
 /// Saved-record fields shared by a full view and a patch view: everything
@@ -79,6 +81,27 @@ pub struct SessionMeta {
         rename = "reasoningTitles"
     )]
     pub reasoning_titles: Option<bool>,
+    /// The session's own sandbox/approval stamp: each axis is
+    /// independently optional, and an absent axis resolves from the
+    /// seed defaults. A present axis always wins over the seeds.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "sandboxMode"
+    )]
+    pub sandbox_mode: Option<SandboxMode>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "approvalPolicy"
+    )]
+    pub approval_policy: Option<ApprovalPolicy>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "approvalsReviewer"
+    )]
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",

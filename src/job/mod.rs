@@ -254,6 +254,22 @@ pub struct HelloRequest {
     pub sandbox: String,
 }
 
+/// How the origin wraps one job's process (`sandbox`): the probed
+/// native wrap, a plain spawn with no wrap, or the wrap with
+/// read-only bindings where the backend supports them. Absent on
+/// frames from a daemon that predates the field, where it reads as
+/// the probed wrap.
+#[derive(
+    schemars::JsonSchema, Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum JobSandbox {
+    #[default]
+    Wrap,
+    Plain,
+    ReadOnly,
+}
+
 /// One command the daemon hands the origin to run (v3 door): the
 /// whole job. The executor spawns it under its OS-native sandbox in
 /// the working directory, streams output chunks, and closes with
@@ -274,6 +290,10 @@ pub struct JobRun {
     pub workspace_root: String,
     /// The daemon's budget for this run, in seconds.
     pub timeout_seconds: u64,
+    /// The wrap instruction for this job; an older daemon's frames
+    /// carry no field and read as the probed wrap.
+    #[serde(default)]
+    pub sandbox: JobSandbox,
 }
 
 /// The door's answer to a hello: the one wire version both sides

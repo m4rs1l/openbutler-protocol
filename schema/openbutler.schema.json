@@ -172,6 +172,15 @@
       "viewOnly": false
     },
     {
+      "capability": "settings.manage",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "settings.set-policy",
+      "payloadSchema": "SetPolicyPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
       "capability": "host.manage",
       "exposure": "remote",
       "mutates": true,
@@ -517,6 +526,24 @@
       "capability": "sessions.write",
       "exposure": "remote",
       "mutates": true,
+      "name": "runtime.save-policy",
+      "payloadSchema": "RuntimeSavePolicyPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "sessions.write",
+      "exposure": "remote",
+      "mutates": true,
+      "name": "session.set-policy",
+      "payloadSchema": "SessionSetPolicyPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "sessions.write",
+      "exposure": "remote",
+      "mutates": true,
       "name": "auto_review.approve",
       "payloadSchema": "AutoReviewApprovePayload",
       "streams": false,
@@ -623,6 +650,29 @@
       "mutates": true,
       "name": "sandbox.network",
       "payloadSchema": "SandboxNetworkPayload",
+      "streams": false,
+      "viewOnly": false
+    },
+    {
+      "capability": "self",
+      "commands": {
+        "add": {
+          "exposure": "remote",
+          "mutates": true
+        },
+        "list": {
+          "exposure": "remote",
+          "mutates": false
+        },
+        "remove": {
+          "exposure": "remote",
+          "mutates": true
+        }
+      },
+      "exposure": "remote",
+      "mutates": true,
+      "name": "rules.manage",
+      "payloadSchema": "RulesManagePayload",
       "streams": false,
       "viewOnly": false
     },
@@ -855,13 +905,35 @@
       ],
       "type": "string"
     },
-    "ApprovalMode": {
-      "description": "Permission posture of a workspace (TS `ApprovalMode`).\n\n[`ApprovalMode::Ask`] is not selectable going forward: it is accepted only\nwhen an older host reports it, and readers canonicalize it to\n[`ApprovalMode::Workspace`] (the TS migration rule).",
+    "ApprovalPolicy": {
+      "description": "When the agent must stop and ask (`approvalPolicy`). The granular\nvariant travels as a `granular`-keyed object.",
+      "oneOf": [
+        {
+          "enum": [
+            "on-request",
+            "never"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "granular": {
+              "$ref": "#/$defs/GranularPolicy"
+            }
+          },
+          "required": [
+            "granular"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ApprovalsReviewer": {
+      "description": "Who answers when a prompt surfaces (`approvalsReviewer`).",
       "enum": [
-        "workspace",
-        "auto-review",
-        "full-access",
-        "ask"
+        "user",
+        "auto-review"
       ],
       "type": "string"
     },
@@ -1842,6 +1914,34 @@
         }
       ]
     },
+    "GranularPolicy": {
+      "description": "Per-category prompt switches for the granular approval policy:\n`true` lets that prompt category surface, `false` auto-rejects it.\nEvery category is present on the wire; the default surfaces all\nof them (the `on-request` behaviour, split per category).",
+      "properties": {
+        "mcp": {
+          "type": "boolean"
+        },
+        "requestPermissions": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "boolean"
+        },
+        "sandboxApproval": {
+          "type": "boolean"
+        },
+        "skillScripts": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sandboxApproval",
+        "rules",
+        "mcp",
+        "requestPermissions",
+        "skillScripts"
+      ],
+      "type": "object"
+    },
     "HostClose": {
       "description": "Daemon → origin: end one hosted session.",
       "properties": {
@@ -2084,6 +2184,57 @@
         "state"
       ],
       "type": "object"
+    },
+    "JobRun": {
+      "description": "One command the daemon hands the origin to run (v3 door): the\nwhole job. The executor spawns it under its OS-native sandbox in\nthe working directory, streams output chunks, and closes with\none terminal result. The child's stdin is empty; anything the\ncommand needs travels inside the command line itself.",
+      "properties": {
+        "command": {
+          "description": "The command line, in the shell dialect the origin declared\nat hello.",
+          "type": "string"
+        },
+        "cwd": {
+          "description": "The working directory, absolute on the origin machine.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jobId": {
+          "description": "Unique per call; the origin echoes it on every answer.",
+          "type": "string"
+        },
+        "sandbox": {
+          "$ref": "#/$defs/JobSandbox",
+          "default": "wrap",
+          "description": "The wrap instruction for this job; an older daemon's frames\ncarry no field and read as the probed wrap."
+        },
+        "timeoutSeconds": {
+          "description": "The daemon's budget for this run, in seconds.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "workspaceRoot": {
+          "description": "The locked workspace root the run is confined to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId",
+        "command",
+        "workspaceRoot",
+        "timeoutSeconds"
+      ],
+      "type": "object"
+    },
+    "JobSandbox": {
+      "description": "How the origin wraps one job's process (`sandbox`): the probed\nnative wrap, a plain spawn with no wrap, or the wrap with\nread-only bindings where the backend supports them. Absent on\nframes from a daemon that predates the field, where it reads as\nthe probed wrap.",
+      "enum": [
+        "wrap",
+        "plain",
+        "read-only"
+      ],
+      "type": "string"
     },
     "KeysAddPayload": {
       "description": "`keys.add` — the provider first, then the credential array with its\ncount and per-key caps (the old `payload_keys`, moved verbatim).",
@@ -3060,6 +3211,117 @@
       ],
       "type": "object"
     },
+    "RuleDecision": {
+      "description": "One command-prefix rule's decision.",
+      "enum": [
+        "allow",
+        "prompt",
+        "forbidden"
+      ],
+      "type": "string"
+    },
+    "RuleRecord": {
+      "description": "One stored rule in a `rules.manage` answer, as the daemon\ncomposes it. `justification` is omitted while empty; `account`\nrides only on machine-identity listings that name an account.",
+      "properties": {
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "$ref": "#/$defs/RuleDecision"
+        },
+        "id": {
+          "type": "string"
+        },
+        "justification": {
+          "type": "string"
+        },
+        "pattern": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "pattern",
+        "decision"
+      ],
+      "type": "object"
+    },
+    "RulesListAnswer": {
+      "description": "The `rules.manage` list answer.",
+      "properties": {
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RuleRecord"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "type": "object"
+    },
+    "RulesManagePayload": {
+      "description": "`rules.manage` — add, list, or remove one per-account command\nprefix rule (the MCP-management shape: the caller's own account\nunless `account` names another, which the daemon refuses unless\nthe caller is the machine identity). A pattern is one token\nposition per entry, each entry the literal alternatives that\nposition accepts; a single-element entry is a literal token.",
+      "properties": {
+        "account": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RuleDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "justification": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pattern": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "ruleId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "RuntimeSaveApprovalModePayload": {
       "description": "`runtime.save-approval-mode` — the closed mode set.",
       "properties": {
@@ -3070,6 +3332,42 @@
       "required": [
         "mode"
       ],
+      "type": "object"
+    },
+    "RuntimeSavePolicyPayload": {
+      "description": "`runtime.save-policy` — the caller's account seed axes (the\nsuccessor of `runtime.save-approval-mode`): each axis is written\nonly when present, and only ever seeds new sessions.",
+      "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "type": "object"
     },
     "RuntimeSaveReasoningPayload": {
@@ -3099,10 +3397,20 @@
     "RuntimeViewData": {
       "description": "View of the active runtime, as sent in `snapshot` events and attach\nresults (TS `RuntimeViewData`).\n\nThe TypeScript interface also carries *function* members\n(`saveReasoningPreference`, `saveShowReasoningPreference`,\n`saveApprovalModePreference`, `reportRetry`). `JSON.stringify` never emits\nfunction values, so they are absent from the wire and omitted here; serde\nignores them if a peer ever sends anything under those names anyway.",
       "properties": {
-        "approvalMode": {
+        "approvalPolicy": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ApprovalMode"
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
             },
             {
               "type": "null"
@@ -3169,6 +3477,17 @@
           },
           "type": "array"
         },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The resolved policy triple for this attachment, composed by the\nhost: the sandbox boundary, when prompts surface, and who\nanswers them. Each axis is absent until the host supplies it;\nthe session stamp is the per-session authority this view\nreports resolved."
+        },
         "showReasoningDefault": {
           "type": "boolean"
         },
@@ -3204,6 +3523,15 @@
         "showReasoningDefault"
       ],
       "type": "object"
+    },
+    "SandboxMode": {
+      "description": "The technical execution boundary a session runs inside\n(`sandboxMode`): where commands and file tools may write.",
+      "enum": [
+        "read-only",
+        "workspace-write",
+        "danger-full-access"
+      ],
+      "type": "string"
     },
     "SandboxNetworkPayload": {
       "description": "`sandbox.network` — one account's sandbox egress: read the mode\nand allowlist (`get`, the default when no command is sent), set\nthe mode (`set` + network), or edit the allowlist (`allow` /\n`remove` + domain). The spelled mode and domain validity are\nthe daemon's call; this layer only shapes the request.",
@@ -4104,6 +4432,26 @@
     "SessionMeta": {
       "description": "Saved-record fields shared by a full view and a patch view: everything\n`SavedSession` carries except `entries`, `conversation`, and\n`conversationArchive` (the conversation arrays never leave the host).\n\nUsed directly as `patch.session`; [`SessionView`] flattens it together with\n`entries` for snapshot sessions.",
       "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "automaticWakeHeld": {
           "description": "Owner stop/Esc policy survives host restarts.",
           "type": [
@@ -4231,6 +4579,17 @@
             "array",
             "null"
           ]
+        },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The session's own sandbox/approval stamp: each axis is\nindependently optional, and an absent axis resolves from the\nseed defaults. A present axis always wins over the seeds."
         },
         "showReasoning": {
           "type": [
@@ -4464,6 +4823,26 @@
     "SessionRecordWindow": {
       "description": "A saved record with a transcript tail window (`session.load`).\n\n`entriesFrom`/`totalEntries` are present only when the caller asked\nfor a window; their absence means the full transcript — the shape an\nolder client always received. A record that outgrows the frame cap\ncan therefore still be opened: the tail travels in the load answer and\nolder pages come from `session.entries-range`.",
       "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "automaticWakeHeld": {
           "description": "Owner stop/Esc policy survives host restarts.",
           "type": [
@@ -4605,6 +4984,17 @@
             "array",
             "null"
           ]
+        },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The session's own sandbox/approval stamp: each axis is\nindependently optional, and an absent axis resolves from the\nseed defaults. A present axis always wins over the seeds."
         },
         "showReasoning": {
           "type": [
@@ -4860,6 +5250,48 @@
       ],
       "type": "object"
     },
+    "SessionSetPolicyPayload": {
+      "description": "`session.set-policy` — stamp axes onto one session: the named\nsession, or the attached one when `sessionId` is absent. Absent\naxes keep their stored values.",
+      "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sessionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "SessionSnapshotData": {
       "description": "Wire snapshot of a session (TS `SessionSnapshotData`): the record with\nentries, the run state, and the window markers.\n\n`entriesFrom`/`totalEntries` are present only when the host sent a tail\nwindow; their absence means *full transcript*, which is what an older\nclient that never asked for a window always received.",
       "properties": {
@@ -5037,6 +5469,26 @@
     "SessionView": {
       "description": "A session record with its transcript — `patch` and window math address the\nentries by absolute host index.",
       "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "automaticWakeHeld": {
           "description": "Owner stop/Esc policy survives host restarts.",
           "type": [
@@ -5171,6 +5623,17 @@
             "null"
           ]
         },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The session's own sandbox/approval stamp: each axis is\nindependently optional, and an absent axis resolves from the\nseed defaults. A present axis always wins over the seeds."
+        },
         "showReasoning": {
           "type": [
             "boolean",
@@ -5276,6 +5739,50 @@
           "type": [
             "string",
             "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SetPolicyPayload": {
+      "description": "`settings.set-policy` — any subset of the policy axes as the\nhost seed defaults for new sessions, plus the reviewer timeouts\nand model the flag grammar already carried (`permissions.manage`).\nThe timeout values stay lenient here (the daemon's ladder owns\ntheir grammar, exactly as it did); the axes are closed sets.",
+      "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalTimeoutSeconds": true,
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewTimeoutSeconds": true,
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },

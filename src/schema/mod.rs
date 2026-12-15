@@ -48,7 +48,10 @@ pub struct WireTypes<'wire> {
     pub session_summary: crate::session::SessionSummary,
     pub session_view: crate::session::SessionView,
     // runtime
-    pub approval_mode: crate::runtime::ApprovalMode,
+    pub sandbox_mode: crate::runtime::SandboxMode,
+    pub approval_policy: crate::runtime::ApprovalPolicy,
+    pub approvals_reviewer: crate::runtime::ApprovalsReviewer,
+    pub granular_policy: crate::runtime::GranularPolicy,
     pub daemon_status: crate::runtime::DaemonStatus,
     pub local_client_kind: crate::runtime::LocalClientKind,
     pub runtime_view_data: crate::runtime::RuntimeViewData,
@@ -65,6 +68,8 @@ pub struct WireTypes<'wire> {
     pub executor_origins_response: crate::payloads::identity::ExecutorOriginsResponse,
     pub job_output: crate::job::JobOutput,
     pub job_result: crate::job::JobResult,
+    pub job_run: crate::job::JobRun,
+    pub job_sandbox: crate::job::JobSandbox,
     pub host_open: crate::job::HostOpen,
     pub host_input: crate::job::HostInput,
     pub host_close: crate::job::HostClose,
@@ -86,6 +91,10 @@ pub struct WireTypes<'wire> {
     pub screen_line: crate::screen::ScreenLine,
     pub backend_target: crate::backend::BackendTarget,
     pub account_file: crate::backend::AccountFile,
+    // command rules answers
+    pub rule_decision: crate::payloads::integrations::RuleDecision,
+    pub rule_record: crate::payloads::integrations::RuleRecord,
+    pub rules_list_answer: crate::payloads::integrations::RulesListAnswer,
 }
 
 /// Every typed payload, one field per definition the SDK generates
@@ -146,6 +155,7 @@ pub struct PayloadTypes {
     pub session_search: crate::payloads::session::SessionSearchPayload,
     pub session_select_model: crate::payloads::session::SessionSelectModelPayload,
     pub session_send: crate::payloads::session::SessionSendPayload,
+    pub session_set_policy: crate::payloads::integrations::SessionSetPolicyPayload,
     pub session_stop: crate::payloads::session::SessionStopPayload,
     // observability family
     pub audit_query: crate::payloads::observability::AuditQueryPayload,
@@ -172,6 +182,9 @@ pub struct PayloadTypes {
     pub notifications_mark_read: crate::payloads::integrations::NotificationsMarkReadPayload,
     pub permissions_manage: crate::payloads::integrations::PermissionsManagePayload,
     pub permissions_set_mode: crate::payloads::integrations::PermissionsSetModePayload,
+    pub rules_manage: crate::payloads::integrations::RulesManagePayload,
+    pub runtime_save_policy: crate::payloads::integrations::RuntimeSavePolicyPayload,
+    pub set_policy: crate::payloads::integrations::SetPolicyPayload,
     pub runtime_save_approval_mode: crate::payloads::integrations::RuntimeSaveApprovalModePayload,
     pub runtime_save_reasoning: crate::payloads::integrations::RuntimeSaveReasoningPayload,
     pub runtime_save_show_reasoning: crate::payloads::integrations::RuntimeSaveShowReasoningPayload,

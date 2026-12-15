@@ -156,7 +156,7 @@ fn only_attach_opens_a_live_stream() {
 
 #[test]
 fn every_action_declares_a_capability() {
-    // The contract at full detail: 67 actions, 11 keys, exact mapping. A
+    // The contract at full detail: 71 actions, 11 keys, exact mapping. A
     // capability reassignment is a permission change, so it must fail here
     // rather than land inside an unrelated refactor.
     let expected: &[(&str, Capability)] = &[
@@ -216,6 +216,8 @@ fn every_action_declares_a_capability() {
         ("runtime.save-reasoning", Capability::SessionsWrite),
         ("runtime.save-show-reasoning", Capability::SessionsWrite),
         ("runtime.save-approval-mode", Capability::SessionsWrite),
+        ("runtime.save-policy", Capability::SessionsWrite),
+        ("session.set-policy", Capability::SessionsWrite),
         ("auto_review.approve", Capability::SessionsWrite),
         ("ledger.events", Capability::LogsRead),
         ("ledger.actions", Capability::LogsRead),
@@ -227,11 +229,13 @@ fn every_action_declares_a_capability() {
         ("oauth.begin", Capability::McpManage),
         ("oauth.complete", Capability::McpManage),
         ("sandbox.network", Capability::Identity),
+        ("rules.manage", Capability::Identity),
         ("schedule.manage", Capability::SettingsManage),
         ("logs.tail", Capability::LogsRead),
         ("logs.query", Capability::LogsRead),
         ("logs.set-level", Capability::SettingsManage),
         ("settings.set-update", Capability::SettingsManage),
+        ("settings.set-policy", Capability::SettingsManage),
         ("audit.query", Capability::LogsRead),
         ("notifications.emit", Capability::Notifications),
         ("notifications.list", Capability::Notifications),
@@ -498,7 +502,10 @@ fn only_real_subcommand_differences_are_published() {
         .filter(|action| action.commands.is_some())
         .map(|action| action.name)
         .collect();
-    assert_eq!(with_commands, vec!["mcp.manage", "schedule.manage"]);
+    assert_eq!(
+        with_commands,
+        vec!["mcp.manage", "rules.manage", "schedule.manage"]
+    );
 
     for action in ACTIONS {
         let Some(commands) = action.commands else {

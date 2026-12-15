@@ -186,4 +186,24 @@ pub enum ValidationError {
     /// `status` actions was present, non-null, and not an array of strings.
     #[error("actions must be an array of action names.")]
     PayloadActionsShape,
+    /// `sandboxMode` was outside the closed axis set.
+    #[error("sandboxMode must be read-only, workspace-write, or danger-full-access.")]
+    PayloadSandboxMode,
+    /// `approvalPolicy` was outside the closed axis set (a granular
+    /// object must carry every category as a boolean).
+    #[error("approvalPolicy must be on-request, never, or granular.")]
+    PayloadApprovalPolicy,
+    /// `approvalsReviewer` was outside the closed axis set.
+    #[error("approvalsReviewer must be user or auto-review.")]
+    PayloadApprovalsReviewer,
+    /// `rules.manage` command was outside the closed set.
+    #[error("rules.manage action must be add, list, or remove.")]
+    PayloadRulesCommand,
+    /// `rules.manage` pattern was missing, empty, or violated the
+    /// token/alternative bounds.
+    #[error("pattern must be a non-empty list of token alternatives.")]
+    PayloadRulePattern,
+    /// `rules.manage` decision was outside the closed set.
+    #[error("decision must be allow, prompt, or forbidden.")]
+    PayloadRuleDecision,
 }

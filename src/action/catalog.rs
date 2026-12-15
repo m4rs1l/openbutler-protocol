@@ -24,6 +24,12 @@ const SCHEDULE_COMMANDS: &[CommandExposure] = &[
     CommandExposure::new("disable", Remote, true),
 ];
 
+const RULES_COMMANDS: &[CommandExposure] = &[
+    CommandExposure::new("list", Remote, false),
+    CommandExposure::new("add", Remote, true),
+    CommandExposure::new("remove", Remote, true),
+];
+
 /// Every action the host accepts, in domain order.
 pub const ACTIONS: &[Action] = &[
     // Host state.
@@ -121,6 +127,16 @@ pub const ACTIONS: &[Action] = &[
     ),
     Action::new(
         "settings.set-update",
+        Remote,
+        true,
+        false,
+        Capability::SettingsManage,
+    ),
+    // The host seed policy axes: any subset, replacing the
+    // axes half of permissions.manage (which stays until the
+    // daemon's removal pass).
+    Action::new(
+        "settings.set-policy",
         Remote,
         true,
         false,
@@ -332,6 +348,22 @@ pub const ACTIONS: &[Action] = &[
         false,
         Capability::SessionsWrite,
     ),
+    // The account seed axes replacing the approval-mode save.
+    Action::new(
+        "runtime.save-policy",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
+    // Stamp axes onto one session (named, or the attached one).
+    Action::new(
+        "session.set-policy",
+        Remote,
+        true,
+        false,
+        Capability::SessionsWrite,
+    ),
     // Review and the ledgers.
     Action::new(
         "auto_review.approve",
@@ -361,6 +393,11 @@ pub const ACTIONS: &[Action] = &[
     // identity key is the gate: every signed-in account and the
     // machine identity hold it, nobody else does.
     Action::new("sandbox.network", Remote, true, false, Capability::Identity),
+    // Per-account command-prefix rules for the approval gate:
+    // own account by default, the machine identity names another.
+    // The identity key is the gate, like sandbox.network.
+    Action::new("rules.manage", Remote, true, false, Capability::Identity)
+        .with_commands(RULES_COMMANDS),
     // Schedules and team.
     Action::new(
         "schedule.manage",
