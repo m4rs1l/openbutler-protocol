@@ -188,7 +188,12 @@ fn extract_zip(
         let mut member = archive.by_index(index).map_err(|error| {
             UpdateError::Archive(format!("cannot read archive member: {error}"))
         })?;
-        let member_path = member.name().replace('\\', "/");
+        let member_path = member
+            .name()
+            .map_err(|error| {
+                UpdateError::Archive(format!("cannot read archive member name: {error}"))
+            })?
+            .replace('\\', "/");
         let matches = if is_dir_entry {
             member_path.starts_with(entry) && member_path.len() > entry.len()
         } else {

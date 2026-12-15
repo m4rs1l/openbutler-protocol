@@ -201,7 +201,10 @@ fn contains_entry(bytes: &[u8], format: ArchiveFormat, entry: &str) -> bool {
                 let Ok(member) = archive.by_index(index) else {
                     return false;
                 };
-                let path = member.name().replace('\\', "/");
+                let Ok(name) = member.name() else {
+                    return false;
+                };
+                let path = name.replace('\\', "/");
                 if is_dir {
                     path.starts_with(entry) && path.len() > entry.len()
                 } else {
