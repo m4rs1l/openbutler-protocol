@@ -11,7 +11,11 @@ use serde_json::{Map, Value};
 
 use crate::error::ValidationError;
 use crate::payload::{require_integer, require_string};
-use crate::runtime::LocalClientKind;
+use crate::runtime::{ApprovalPolicy, ApprovalsReviewer, LocalClientKind, SandboxMode};
+
+use super::integrations::{
+    optional_approval_policy, optional_approvals_reviewer, optional_sandbox_mode,
+};
 use crate::session::read::{self, EntriesRangeRequest};
 
 use super::Payload;
@@ -56,6 +60,12 @@ pub struct AttachPayload {
     /// the draft at creation. Both or neither; there is no default.
     pub provider_id: Option<String>,
     pub model_id: Option<String>,
+    /// The fresh chat's policy axes, stamped on the draft at
+    /// creation (and re-stamped on a continued chat when present);
+    /// absent axes keep the seed/session values.
+    pub sandbox_mode: Option<SandboxMode>,
+    pub approval_policy: Option<ApprovalPolicy>,
+    pub approvals_reviewer: Option<ApprovalsReviewer>,
     pub isolated_session: Option<bool>,
     pub new_chat_session: Option<bool>,
     // Lenient branch fields: the daemon's ladder validates these where
@@ -139,6 +149,9 @@ impl Payload for AttachPayload {
             None | Some(Value::Null) => None,
             Some(value) => Some(require_string(Some(value), "modelId", 512)?),
         };
+        let sandbox_mode = optional_sandbox_mode(payload)?;
+        let approval_policy = optional_approval_policy(payload)?;
+        let approvals_reviewer = optional_approvals_reviewer(payload)?;
         Ok(Self {
             client_kind,
             entries_window,
@@ -146,6 +159,9 @@ impl Payload for AttachPayload {
             origin_id,
             provider_id,
             model_id,
+            sandbox_mode,
+            approval_policy,
+            approvals_reviewer,
             isolated_session,
             new_chat_session,
             chat_session_id: payload

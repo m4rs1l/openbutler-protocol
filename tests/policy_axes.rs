@@ -9,6 +9,7 @@ use openbutler_protocol::payloads::integrations::{
     RuleDecision, RuleRecord, RulesListAnswer, RulesManagePayload, RuntimeSavePolicyPayload,
     SessionSetPolicyPayload, SetPolicyPayload,
 };
+use openbutler_protocol::payloads::session::AttachPayload;
 use openbutler_protocol::runtime::{
     ApprovalPolicy, ApprovalsReviewer, GranularPolicy, RuntimeViewData, SandboxMode,
 };
@@ -428,4 +429,45 @@ fn policy_actions_are_catalogued_with_their_authority() {
     assert!(commands[1].mutates);
     assert_eq!(commands[2].name, "remove");
     assert!(commands[2].mutates);
+}
+
+#[test]
+fn attach_carries_policy_axes_and_refuses_bad_spellings() {
+    let parsed = AttachPayload::parse(&payload(json!({
+        "sandboxMode": "read-only",
+        "approvalPolicy": {"granular": {
+            "sandboxApproval": false,
+            "rules": true,
+            "mcp": false,
+            "requestPermissions": true,
+            "skillScripts": true
+        }},
+        "approvalsReviewer": "auto-review"
+    })))
+    .unwrap();
+    assert_eq!(parsed.sandbox_mode, Some(SandboxMode::ReadOnly));
+    assert_eq!(
+        parsed.approval_policy,
+        Some(ApprovalPolicy::Granular(GranularPolicy {
+            sandbox_approval: false,
+            rules: true,
+            mcp: false,
+            request_permissions: true,
+            skill_scripts: true,
+        }))
+    );
+    assert_eq!(
+        parsed.approvals_reviewer,
+        Some(ApprovalsReviewer::AutoReview)
+    );
+
+    let absent = AttachPayload::parse(&payload(json!({}))).unwrap();
+    assert_eq!(absent.sandbox_mode, None);
+    assert_eq!(absent.approval_policy, None);
+    assert_eq!(absent.approvals_reviewer, None);
+
+    assert_eq!(
+        sentence::<AttachPayload>(json!({ "sandboxMode": "open" })),
+        "sandboxMode must be read-only, workspace-write, or danger-full-access."
+    );
 }

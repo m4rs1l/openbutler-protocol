@@ -940,6 +940,26 @@
     "AttachPayload": {
       "description": "`attach` — the six position-stable top fields, validated here in the\ndaemon's order; the branch ladder's fields ride along leniently.",
       "properties": {
+        "approvalPolicy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalsReviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApprovalsReviewer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "chatSessionId": {
           "type": [
             "string",
@@ -998,6 +1018,17 @@
             "string",
             "null"
           ]
+        },
+        "sandboxMode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SandboxMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The fresh chat's policy axes, stamped on the draft at\ncreation (and re-stamped on a continued chat when present);\nabsent axes keep the seed/session values."
         },
         "scheduleId": {
           "type": [

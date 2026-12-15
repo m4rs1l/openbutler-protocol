@@ -466,7 +466,7 @@ impl Payload for SandboxNetworkPayload {
 
 /// An optional `sandboxMode` axis: absent or null means "leave it",
 /// anything else must spell one of the three closed values.
-fn optional_sandbox_mode(
+pub(super) fn optional_sandbox_mode(
     payload: &Map<String, Value>,
 ) -> Result<Option<SandboxMode>, ValidationError> {
     match payload.get("sandboxMode") {
@@ -478,7 +478,7 @@ fn optional_sandbox_mode(
 }
 
 /// An optional `approvalPolicy` axis, granular object included.
-fn optional_approval_policy(
+pub(super) fn optional_approval_policy(
     payload: &Map<String, Value>,
 ) -> Result<Option<ApprovalPolicy>, ValidationError> {
     match payload.get("approvalPolicy") {
@@ -490,7 +490,7 @@ fn optional_approval_policy(
 }
 
 /// An optional `approvalsReviewer` axis.
-fn optional_approvals_reviewer(
+pub(super) fn optional_approvals_reviewer(
     payload: &Map<String, Value>,
 ) -> Result<Option<ApprovalsReviewer>, ValidationError> {
     match payload.get("approvalsReviewer") {
