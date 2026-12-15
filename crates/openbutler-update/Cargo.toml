@@ -23,5 +23,9 @@ sha2 = "0.10"
 tar = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
+[[bin]]
+name = "openbutler-release-contract"
+path = "src/bin/openbutler-release-contract.rs"
+
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
