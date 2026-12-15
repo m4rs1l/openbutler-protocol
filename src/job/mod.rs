@@ -12,6 +12,14 @@ use serde::{Deserialize, Serialize};
 /// The origin registers itself on the WebSocket door with this action.
 pub const EXECUTOR_SUBSCRIBE: &str = "executor.subscribe";
 
+/// The origin reports that its hosted-server definitions changed
+/// while it stayed subscribed (a definition was added or removed
+/// on that machine). Payload: `{ "hostedServers": [...] }` with
+/// the same lenient shape subscribe carries. The daemon replaces
+/// the origin's reported list in place; running sessions keep the
+/// set they registered with.
+pub const EXECUTOR_HOSTED_CHANGED: &str = "executor.hosted-changed";
+
 /// The origin opens with this frame to negotiate the wire version
 /// before auth (packaging spec section 7). Read leniently by the door:
 /// it is the one frame allowed to arrive outside the strict envelope
