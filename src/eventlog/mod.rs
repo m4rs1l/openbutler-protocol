@@ -228,6 +228,125 @@ pub const EVENTS: &[LogEvent] = &[
         name: "provider.compact_failed",
         description: "A compaction ended in failure; the error text is attached.",
     },
+    // Connection lifecycle and lease.
+    LogEvent {
+        name: "connection.dropped",
+        description: "A client connection ended; the reason is attached.",
+    },
+    LogEvent {
+        name: "connection.lease_transient",
+        description: "Session lease re-verification hit a transient store error; the connection stays up.",
+    },
+    LogEvent {
+        name: "connection.dispatch_panicked",
+        description: "A socket dispatch panicked; the request was answered with a failure.",
+    },
+    LogEvent {
+        name: "http.dispatch_panicked",
+        description: "An HTTP dispatch panicked; the request was answered with a failure.",
+    },
+    // MCP: discovery, definitions and relay.
+    LogEvent {
+        name: "mcp.discovery_failed",
+        description: "MCP discovery for an account failed; its tools were not offered.",
+    },
+    LogEvent {
+        name: "mcp.definitions_unreadable",
+        description: "An account's MCP definitions could not be read; its set is treated as empty.",
+    },
+    LogEvent {
+        name: "mcp.server_unavailable",
+        description: "An MCP server could not be connected or reported an error.",
+    },
+    LogEvent {
+        name: "mcp.tool_skipped",
+        description: "An MCP tool was skipped (bad schema or name collision).",
+    },
+    LogEvent {
+        name: "mcp.origin_refused",
+        description: "An origin claimed by another account had its hosted servers refused.",
+    },
+    LogEvent {
+        name: "oauth.token_unavailable",
+        description: "An OAuth token was missing, expired without refresh, or could not be resolved.",
+    },
+    LogEvent {
+        name: "oauth.header_replaced",
+        description: "An OAuth token replaced a configured Authorization header.",
+    },
+    LogEvent {
+        name: "oauth.refresh_rejected",
+        description: "An OAuth refresh token was rejected; the stored token was dropped.",
+    },
+    LogEvent {
+        name: "relay.forward_failed",
+        description: "Forwarding relay bytes to the sidecar failed.",
+    },
+    LogEvent {
+        name: "relay.boundary_none",
+        description: "A hosted session runs without a sandbox boundary on its origin.",
+    },
+    // Sandbox and supervisor lifecycle failures.
+    LogEvent {
+        name: "sandbox.heal_failed",
+        description: "Boot heal could not bring an account container up.",
+    },
+    LogEvent {
+        name: "supervisor.heal_failed",
+        description: "The supervisor could not bring the host up.",
+    },
+    LogEvent {
+        name: "host.listen_failed",
+        description: "The daemon could not listen or serve its endpoint.",
+    },
+    LogEvent {
+        name: "host.migration_failed",
+        description: "A boot-time migration or settings reload failed.",
+    },
+    LogEvent {
+        name: "host.backup_restore_failed",
+        description: "A backup restore step failed.",
+    },
+    LogEvent {
+        name: "provider.catalog_load_failed",
+        description: "The provider catalog could not be loaded.",
+    },
+    LogEvent {
+        name: "schedule.pump_failed",
+        description: "One schedule pump pass failed.",
+    },
+    LogEvent {
+        name: "session.model_record_failed",
+        description: "The picked provider/model could not be recorded.",
+    },
+    // Ledger and usage writes.
+    LogEvent {
+        name: "ledger.write_failed",
+        description: "A ledger or usage write failed; the record is lost.",
+    },
+    LogEvent {
+        name: "ledger.open_failed",
+        description: "The usage ledger could not be opened for this run.",
+    },
+    // Settings stores: invalid lines skipped, legacy rows unimported.
+    LogEvent {
+        name: "settings.allowlist_skipped",
+        description: "An allowlist line was skipped because it is not a domain name.",
+    },
+    LogEvent {
+        name: "store.legacy_import_failed",
+        description: "A legacy session document could not be imported; it stays out of listings.",
+    },
+    // Sidecar protocol hygiene.
+    LogEvent {
+        name: "sidecar.protocol_violation",
+        description: "The sidecar sent something the door does not speak; it was ignored.",
+    },
+    // Update checks that changed nothing.
+    LogEvent {
+        name: "update.checked",
+        description: "A background update check ran and changed nothing.",
+    },
     // Audit stream (separate append-only file, hash-chained; the
     // operational log never carries these and vice versa).
     LogEvent {
@@ -264,7 +383,7 @@ pub const EVENTS: &[LogEvent] = &[
     },
     LogEvent {
         name: "audit.sandbox_lifecycle",
-        description: "An account container was created, started, stopped or inspected.",
+        description: "An account container was created, started, stopped, removed or network-changed (inspect and exec are not audited).",
     },
     LogEvent {
         name: "audit.root_warning_ack",
