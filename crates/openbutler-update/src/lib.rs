@@ -1,14 +1,45 @@
-//! Shared GitHub-release self-update primitives for the OpenButler
-//! binaries: bounded fetching (with the User-Agent GitHub's API
-//! requires), latest-release lookup, checksum-verified downloads,
-//! and atomic binary replacement with rollback.
+//! The product update engine: signed release manifest, bounded fetching,
+//! artifact verification, safe archive extraction and one journaled apply
+//! transaction across daemon, cli and executor with rollback.
 //!
-//! Policy stays with the caller: when an update may run (daemon
-//! patch staging, executor idle checks), how the replacement is
-//! launched and smoke-verified, and every sentence the operator
-//! reads. This crate owns the transport and integrity mechanics
-//! exactly once, so a fix (like the User-Agent rule) cannot land
-//! in one binary and miss in another.
+//! The engine is transport-agnostic and policy-free. It knows no GitHub
+//! URLs, no asset-name conventions and no install paths: the signed
+//! manifest declares every target, format, entry and hash, and the caller
+//! owns lifecycle (service stop/start, health checks) plus the decision to
+//! apply. Transport and integrity mechanics live here exactly once, so a
+//! fix (like the User-Agent rule) cannot land in one binary and miss in
+//! another.
+//!
+//! The legacy GitHub-release helpers at the bottom of this file remain only
+//! until the daemon/executor migrate to the manifest engine; the new
+//! [`manifest`] surface is the contract.
+
+pub mod archive;
+pub mod error;
+pub mod journal;
+pub mod manifest;
+pub mod plan;
+pub mod signature;
+pub mod source;
+pub mod transaction;
+
+pub use archive::extract_declared;
+pub use error::UpdateError;
+pub use journal::{ComponentJournal, Journal, Phase};
+pub use manifest::{
+    ArchiveFormat, Asset, Components, Manifest, ProtocolRange, Target, UpdateAssets,
+    compare_versions, host_target, parse_version_triple,
+};
+pub use plan::{InstallState, PlanDecision, PlanRefusal, UpdatePlan, plan};
+pub use signature::{TrustedKey, verify_manifest};
+pub use source::{
+    HttpSource, ManifestSource, MemorySource, fetch_manifest, fetch_verified_artifact,
+    version_staging_dir,
+};
+pub use transaction::{
+    ApplyOutcome, ComponentDestinations, Lifecycle, StagedSet, execute, fetch_and_stage,
+    journal_for, recover,
+};
 
 use std::path::Path;
 use std::time::Duration;
