@@ -228,6 +228,11 @@ pub const EVENTS: &[LogEvent] = &[
         name: "provider.compact_failed",
         description: "A compaction ended in failure; the error text is attached.",
     },
+    // Auto-review decisions.
+    LogEvent {
+        name: "review.decided",
+        description: "The auto-reviewer answered a gated call; the outcome is attached.",
+    },
     // Connection lifecycle and lease.
     LogEvent {
         name: "connection.dropped",
