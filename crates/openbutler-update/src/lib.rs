@@ -10,9 +10,9 @@
 //! fix (like the User-Agent rule) cannot land in one binary and miss in
 //! another.
 //!
-//! The legacy GitHub-release helpers at the bottom of this file remain only
-//! until the daemon/executor migrate to the manifest engine; the new
-//! [`manifest`] surface is the contract.
+//! The bounded-fetch and binary-swap primitives at the bottom of this file
+//! are the transport the engine rides on; there is no per-component
+//! GitHub-release surface left.
 
 pub mod archive;
 pub mod error;
@@ -44,7 +44,6 @@ pub use transaction::{
 use std::path::Path;
 use std::time::Duration;
 
-use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 /// Why a bounded fetch refused, in transport terms.
@@ -130,74 +129,6 @@ pub async fn get_bounded(
     Ok(body)
 }
 
-/// A GitHub release index, as far as an update check reads it.
-#[derive(Debug, Deserialize)]
-pub struct Release {
-    pub tag_name: String,
-    pub assets: Vec<ReleaseAsset>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct ReleaseAsset {
-    pub name: String,
-    pub browser_download_url: String,
-}
-
-/// The latest-release URL for an `api_base` ROOT (production GitHub
-/// or a loopback test server).
-pub fn release_index_url(api_base: &str) -> String {
-    format!("{}/releases/latest", api_base.trim_end_matches('/'))
-}
-
-/// Reads the latest release at `api_base` through a bounded fetch.
-pub async fn latest_release(
-    client: &reqwest::Client,
-    api_base: &str,
-    user_agent: Option<&str>,
-    ceiling: u64,
-) -> Result<Release, FetchError> {
-    let body = get_bounded(client, &release_index_url(api_base), ceiling, user_agent).await?;
-    serde_json::from_slice(&body)
-        .map_err(|error| FetchError::Transport(format!("release index: {error}")))
-}
-
-/// The latest release's tag (`vX.Y.Z`) at `api_base`.
-pub async fn latest_tag(
-    client: &reqwest::Client,
-    api_base: &str,
-    user_agent: Option<&str>,
-    ceiling: u64,
-) -> Result<String, FetchError> {
-    Ok(latest_release(client, api_base, user_agent, ceiling)
-        .await?
-        .tag_name)
-}
-
-/// `(major, minor, patch)` from a tag like `v0.0.13`.
-pub fn parse_version(tag: &str) -> Option<(u64, u64, u64)> {
-    let mut parts = tag.trim().trim_start_matches('v').split('.');
-    let major = parts.next()?.parse().ok()?;
-    let minor = parts.next()?.parse().ok()?;
-    let patch = parts.next()?.parse().ok()?;
-    Some((major, minor, patch))
-}
-
-/// The release asset name for one binary prefix and version:
-/// `<prefix>-<version>-<os>-<arch>.tar.gz`, with the release
-/// workflows' spellings (`darwin`, `amd64`, `arm64`).
-pub fn platform_asset_name(prefix: &str, version: &str) -> String {
-    let os = match std::env::consts::OS {
-        "macos" => "darwin",
-        other => other,
-    };
-    let arch = match std::env::consts::ARCH {
-        "x86_64" => "amd64",
-        "aarch64" => "arm64",
-        other => other,
-    };
-    format!("{prefix}-{version}-{os}-{arch}.tar.gz")
-}
-
 /// The `SHA256SUMS` line for `file`: `<hex>  <file>`, lowercased.
 pub fn expected_digest(sums: &[u8], file: &str) -> Option<String> {
     let text = std::str::from_utf8(sums).ok()?;
@@ -229,27 +160,6 @@ pub fn verify_digest(bytes: &[u8], sums: &[u8], file: &str) -> Result<(), String
         ));
     }
     Ok(())
-}
-
-/// Fetches `asset_name` and its `SHA256SUMS` from a release
-/// download base (no trailing slash needed), refusing before a
-/// byte is handed back on any mismatch.
-pub async fn fetch_verified(
-    client: &reqwest::Client,
-    base_url: &str,
-    asset_name: &str,
-    ceiling: u64,
-    user_agent: Option<&str>,
-) -> Result<Vec<u8>, String> {
-    let base = base_url.trim_end_matches('/');
-    let sums = get_bounded(client, &format!("{base}/SHA256SUMS"), ceiling, user_agent)
-        .await
-        .map_err(|error| format!("could not fetch SHA256SUMS: {error}"))?;
-    let bytes = get_bounded(client, &format!("{base}/{asset_name}"), ceiling, user_agent)
-        .await
-        .map_err(|error| format!("could not fetch {asset_name}: {error}"))?;
-    verify_digest(&bytes, &sums, asset_name)?;
-    Ok(bytes)
 }
 
 /// Give a freshly written binary the execute bit. `fs::write` and
@@ -299,7 +209,6 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
-    use std::io::{Read, Write};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
 
@@ -328,39 +237,6 @@ mod tests {
             request
         });
         (format!("http://{addr}/"), server)
-    }
-
-    /// Serves a small file map over loopback HTTP until dropped.
-    fn serve_files(files: std::collections::HashMap<String, Vec<u8>>) -> String {
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind test server");
-        let port = listener.local_addr().expect("addr").port();
-        std::thread::spawn(move || {
-            for stream in listener.incoming() {
-                let Ok(mut stream) = stream else { break };
-                let mut request = [0u8; 4096];
-                let read = stream.read(&mut request).unwrap_or(0);
-                let text = String::from_utf8_lossy(&request[..read]);
-                let path = text
-                    .split_whitespace()
-                    .nth(1)
-                    .unwrap_or("/")
-                    .trim_start_matches('/')
-                    .to_owned();
-                let body = files.get(&path).cloned().unwrap_or_default();
-                let status = if files.contains_key(&path) {
-                    "200 OK"
-                } else {
-                    "404 Not Found"
-                };
-                let head = format!(
-                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
-                );
-                let _ = stream.write_all(head.as_bytes());
-                let _ = stream.write_all(&body);
-            }
-        });
-        format!("http://127.0.0.1:{port}")
     }
 
     #[tokio::test]
@@ -433,78 +309,6 @@ mod tests {
             .expect_err("a streamed body over the ceiling must refuse");
         assert_eq!(error, FetchError::BodyTooLarge { ceiling: 10 });
         let _ = server.await;
-    }
-
-    #[tokio::test]
-    async fn latest_release_resolves_the_tag_and_assets() {
-        let mut files = std::collections::HashMap::new();
-        files.insert(
-            "releases/latest".to_owned(),
-            br#"{"tag_name":"v9.9.9","assets":[{"name":"a.tar.gz","browser_download_url":"http://x/a.tar.gz"}]}"#
-                .to_vec(),
-        );
-        let base = serve_files(files);
-        let client =
-            http_client("openbutler-update/test", Some(Duration::from_secs(5))).expect("client");
-        let release = latest_release(&client, &base, Some("openbutler-update/test"), 1024)
-            .await
-            .expect("the index resolves");
-        assert_eq!(release.tag_name, "v9.9.9");
-        assert_eq!(release.assets[0].name, "a.tar.gz");
-        assert_eq!(
-            latest_tag(&client, &base, Some("openbutler-update/test"), 1024)
-                .await
-                .expect("the tag resolves"),
-            "v9.9.9"
-        );
-    }
-
-    #[tokio::test]
-    async fn fetch_verified_returns_bytes_only_on_digest_match() {
-        let asset = b"payload-bytes".to_vec();
-        let mut files = std::collections::HashMap::new();
-        files.insert(
-            "SHA256SUMS".to_owned(),
-            format!("{}  a.tar.gz\n", sha256_hex(&asset)).into_bytes(),
-        );
-        files.insert("a.tar.gz".to_owned(), asset.clone());
-        let base = serve_files(files);
-        let client = reqwest::Client::new();
-        let got = fetch_verified(&client, &base, "a.tar.gz", 1024, None)
-            .await
-            .expect("the verified fetch succeeds");
-        assert_eq!(got, asset);
-    }
-
-    #[tokio::test]
-    async fn fetch_verified_refuses_a_digest_mismatch() {
-        let mut files = std::collections::HashMap::new();
-        files.insert("a.tar.gz".to_owned(), b"payload".to_vec());
-        files.insert(
-            "SHA256SUMS".to_owned(),
-            format!("{}  a.tar.gz\n", "0".repeat(64)).into_bytes(),
-        );
-        let base = serve_files(files);
-        let error = fetch_verified(&reqwest::Client::new(), &base, "a.tar.gz", 1024, None)
-            .await
-            .expect_err("a mismatch refuses");
-        assert!(error.contains("checksum mismatch"), "{error}");
-    }
-
-    #[test]
-    fn versions_parse_and_assets_name_by_platform_conventions() {
-        assert_eq!(parse_version("v0.2.6"), Some((0, 2, 6)));
-        assert_eq!(parse_version("0.2.6"), Some((0, 2, 6)));
-        assert_eq!(parse_version("v1"), None);
-        let name = platform_asset_name("openbutlerd", "0.2.6");
-        assert!(name.starts_with("openbutlerd-0.2.6-"), "{name}");
-        assert!(name.ends_with(".tar.gz"), "{name}");
-        #[cfg(target_os = "macos")]
-        assert!(name.contains("-darwin-"), "{name}");
-        #[cfg(target_arch = "aarch64")]
-        assert!(name.contains("-arm64"), "{name}");
-        #[cfg(target_arch = "x86_64")]
-        assert!(name.contains("-amd64"), "{name}");
     }
 
     #[test]
