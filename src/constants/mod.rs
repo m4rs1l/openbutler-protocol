@@ -7,6 +7,14 @@
 /// Wire version carried by every frame (TS `DAEMON_PROTOCOL_VERSION`).
 pub const DAEMON_PROTOCOL_VERSION: u32 = 2;
 
+/// Which product this wire belongs to. The client asks the door (`hello`)
+/// and refuses anything else before the first real frame: the namespace
+/// keeps a foreign daemon out of reach, and this answer proves the peer
+/// even when the door was reached some other way - the guard against the
+/// 2026-12-17 incident where a shared name and a shared protocol let a
+/// stale environment variable stop the legacy daemon.
+pub const PRODUCT: &str = "openbutlerd";
+
 /// Hard frame cap in both directions (TS `MAX_DAEMON_FRAME_BYTES`).
 /// Exceeding it destroys the connection with a named error; frames are never
 /// silently truncated.

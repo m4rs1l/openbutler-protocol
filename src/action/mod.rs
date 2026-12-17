@@ -23,8 +23,9 @@
 //! other direction with a test of its own — every routed name is catalogued
 //! and every catalogued name is routed — so a name cannot be advertised
 //! without an implementation, and an implementation cannot exist off the
-//! books. Frame steps that precede the request (`login`, `auth`, `pair`) are
-//! not actions: they are admission, decided before any action is read.
+//! books. Frame steps that precede the request (`hello`, `login`, `auth`,
+//! `pair`) are not actions: they are admission, decided before any action is
+//! read.
 
 mod catalog;
 

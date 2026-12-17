@@ -61,7 +61,7 @@ fn find_answers_the_catalogued_entry_and_nothing_else() {
 fn admission_steps_are_not_actions() {
     // login/auth/pair are decided before any action is read; cataloguing them
     // would let a client believe they run through the dispatcher.
-    for step in ["login", "auth", "pair", "attach.first-frame"] {
+    for step in ["hello", "login", "auth", "pair", "attach.first-frame"] {
         assert!(!is_known(step), "{step} is admission, not an action");
     }
 }
