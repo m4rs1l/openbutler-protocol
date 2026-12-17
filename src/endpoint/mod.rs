@@ -7,9 +7,10 @@
 //! `server/socket/endpoint.rs` (read 2026-11-22), which stays as a
 //! re-export of this module.
 //!
-//! Data-directory *resolution* (the `OPENBUTLER_DATA_DIR` rung) stays with
+//! Data-directory *resolution* (the `OPENBUTLERD_DATA_DIR` rung) stays with
 //! each side's own config module: this module takes the directory as
-//! input and stays pure path math.
+//! input and stays pure path math. The former `OPENBUTLER_DATA_DIR` name is
+//! deliberately not consulted; it belonged to the legacy node product.
 
 use std::path::{Path, PathBuf};
 
@@ -61,7 +62,7 @@ pub fn endpoint_for(data_dir: &Path) -> ResolvedEndpoint {
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect();
-        Endpoint::NamedPipe(format!(r"\\.\pipe\openbutler-{suffix}"))
+        Endpoint::NamedPipe(format!(r"\\.\pipe\openbutlerd-{suffix}"))
     };
     #[cfg(not(windows))]
     let target = Endpoint::UnixSocket(data_dir.join("daemon.sock"));
